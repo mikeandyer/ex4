@@ -1,7 +1,7 @@
 Feature: DeploymentPipeline
   作為系統
   當使用者透過 POST /api/v1/websites 建立網站後
-  系統自動執行完整部署流程（DeploymentPipelineService）
+  系統自動執行完整部署流程（DeploymentPipeline）
   內部串接：StartDeployment → ProvisionInfrastructure → InstallWordPress → ConfigureWordPress → ConfigureDNS
   若任何步驟失敗，內部自動呼叫 HandleDeploymentFailure 記錄錯誤
   最終透過 GET /api/v1/websites/{id} 驗證結果
@@ -35,7 +35,7 @@ Feature: DeploymentPipeline
         | wpAdminUser           | (已設定)      |
         | wpAdminPassword       | (已設定)      |
 
-  # ========== 管線隔離測試：直接測試 DeploymentPipelineService ==========
+  # ========== 管線隔離測試：直接測試 DeploymentPipeline ==========
   # 以下測試直接建立網站記錄（不透過 API），避免觸發自動部署，
   # 以便在部署前設定 Fake 狀態來測試各種失敗場景。
 

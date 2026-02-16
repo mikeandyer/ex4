@@ -7,7 +7,7 @@ from app.models.website import Website
 
 @then('網站 "{website_id}" 的 progressPercentage 應為 {expected_value:d}')
 def step_impl(context, website_id, expected_value):
-    """[事件風暴部位: Aggregate - Website]"""
+
     db_session = context.db_session
 
     website = (

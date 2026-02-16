@@ -4,7 +4,7 @@ import enum
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models import Base
@@ -44,6 +44,17 @@ class IndustryType(str, enum.Enum):
     OTHER = "OTHER"
 
 
+class WebsiteSubStatus(str, enum.Enum):
+    """網站訂閱狀態。"""
+
+    NONE = "NONE"
+    TRIAL = "TRIAL"
+    TRIAL_EXPIRED = "TRIAL_EXPIRED"
+    ACTIVE = "ACTIVE"
+    PAST_DUE = "PAST_DUE"
+    CANCELED = "CANCELED"
+
+
 class Website(Base):
     """網站實體，代表用戶建立的 WordPress 網站。"""
 
@@ -70,6 +81,20 @@ class Website(Base):
     container_id: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     container_port: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     wp_status: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    dns_record_id: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    proxy_config_path: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    is_trial: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    subscription_status: Mapped[str] = mapped_column(
+        String, nullable=False, default=WebsiteSubStatus.NONE.value, server_default="NONE"
+    )
+    trial_started_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime, nullable=True
+    )
+    trial_ends_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime, nullable=True
+    )
     linked_domain: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     current_step: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     progress_percentage: Mapped[int] = mapped_column(
@@ -90,6 +115,12 @@ class Website(Base):
     user: Mapped["User"] = relationship("User", back_populates="websites")
     logs: Mapped[list["WebsiteLog"]] = relationship(
         "WebsiteLog", back_populates="website"
+    )
+    subscription: Mapped[Optional["Subscription"]] = relationship(
+        "Subscription", back_populates="website", uselist=False
+    )
+    domain_link: Mapped[Optional["Domain"]] = relationship(
+        "Domain", back_populates="website", uselist=False
     )
 
     __table_args__ = (

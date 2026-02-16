@@ -5,7 +5,7 @@ from behave import when
 
 @when('系統接收 WebsiteCreated 並對網站 "{website_id}" 啟動部署')
 def step_impl(context, website_id):
-    """[事件風暴部位: System Command - StartDeployment]"""
+
     service = context.services.start_deployment
 
     try:

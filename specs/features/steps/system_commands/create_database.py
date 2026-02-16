@@ -5,7 +5,7 @@ from behave import when
 
 @when('系統對網站 "{website_id}" 建立資料庫')
 def step_impl(context, website_id):
-    """[事件風暴部位: System Command - CreateDatabase]"""
+
     service = context.services.create_database
 
     try:

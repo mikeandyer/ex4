@@ -11,12 +11,16 @@ _FIELD_MAP = {
     "dbPassword": "db_password",
     "containerId": "container_id",
     "containerPort": "container_port",
+    "dnsRecordId": "dns_record_id",
+    "proxyConfigPath": "proxy_config_path",
+    "wordpressUrl": "wordpress_url",
+    "wpAdminUrl": "wp_admin_url",
 }
 
 
 @then('網站 "{website_id}" 的 {field} 應為非空值')
 def step_impl(context, website_id, field):
-    """[事件風暴部位: Aggregate - Website]"""
+
     db_session = context.db_session
 
     website = (

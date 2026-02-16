@@ -7,9 +7,7 @@ from app.models.website import Website
 
 @given('網站 "{website_id}" 的資料庫資訊為：')
 def step_impl(context, website_id):
-    """[事件風暴部位: Aggregate - Website]
-    使用 SQLAlchemy 寫入 db_name, db_user, db_password 到 websites 表。
-    """
+    """使用 SQLAlchemy 寫入 db_name, db_user, db_password 到 websites 表。"""
     db_session = context.db_session
 
     website = (

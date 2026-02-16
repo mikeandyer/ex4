@@ -8,7 +8,7 @@ from app.models.website import Website
 
 @given('系統中有以下網站：')
 def step_impl(context):
-    """[事件風暴部位: Aggregate - Website]"""
+
     db_session = context.db_session
 
     # 確保預設用戶存在（滿足 FK 約束）

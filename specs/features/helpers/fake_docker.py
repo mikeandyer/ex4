@@ -8,6 +8,8 @@ class FakeDocker:
         self._containers = {}
         self._available = True
         self._next_port = 8081
+        self._http_overrides = {}
+        self._check_http_global_override = None
 
     def run_wordpress_container(
         self,
@@ -38,6 +40,10 @@ class FakeDocker:
 
     def check_http(self, port: int) -> bool:
         """Fake HTTP 健康檢查。"""
+        if self._check_http_global_override is not None:
+            return self._check_http_global_override
+        if port in self._http_overrides:
+            return self._http_overrides[port]
         for container in self._containers.values():
             if container["port"] == port and container["running"]:
                 return True
@@ -48,3 +54,21 @@ class FakeDocker:
     def set_available(self, available: bool) -> None:
         """設定 Docker Engine 可用狀態（Given 步驟使用）。"""
         self._available = available
+
+    def register_container(
+        self, container_id: str, port: int, running: bool = True,
+    ) -> None:
+        """手動註冊容器（Given 步驟使用，用於設定前置狀態）。"""
+        self._containers[container_id] = {
+            "container_id": container_id,
+            "port": port,
+            "running": running,
+        }
+
+    def set_check_http_result(self, port: int, result: bool) -> None:
+        """覆寫特定 port 的 HTTP 健康檢查結果（Given 步驟使用）。"""
+        self._http_overrides[port] = result
+
+    def set_check_http_global_override(self, result: bool) -> None:
+        """覆寫所有 port 的 HTTP 健康檢查結果（Given 步驟使用）。"""
+        self._check_http_global_override = result

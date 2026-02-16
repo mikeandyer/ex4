@@ -7,7 +7,7 @@ use_step_matcher('re')
 
 @when('系統對網站 "(?P<website_id>[^"]+)" 處理部署失敗，步驟 "(?P<failed_step>[^"]*)"，原因 "(?P<error_message>[^"]*)"')
 def step_impl(context, website_id, failed_step, error_message):
-    """[事件風暴部位: System Command - HandleDeploymentFailure]"""
+
     service = context.services.handle_deployment_failure
 
     try:

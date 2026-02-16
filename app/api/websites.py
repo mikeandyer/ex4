@@ -106,18 +106,14 @@ import logging
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-import jwt as pyjwt
-# APIRouter: 用來建立一組相關的 API 端點（路由群組）
-# Depends: FastAPI 的依賴注入機制（見下方 📌 說明）
-# Header: 從 HTTP 請求的 header 中取得值（如 Authorization）
-# Request: FastAPI 的請求物件，可以取得請求的 body、header 等
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+from app.api.helpers import authenticate, error_response
 from app.core.deps import get_db
 from app.exceptions import BusinessError, InvalidArgumentError
+from app.models.user import User
 from app.models.website import Website
 from app.repositories.website_log_repository import WebsiteLogRepository
 from app.repositories.website_repository import WebsiteRepository
@@ -127,37 +123,6 @@ from app.services.website_service import WebsiteService, VALID_INDUSTRIES
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-
-
-def _error_response(status_code: int, code: str, message: str) -> JSONResponse:
-    return JSONResponse(
-        status_code=status_code,
-        content={
-            "success": False,
-            "error": {"code": code, "message": message},
-        },
-    )
-
-
-def _authenticate(
-    authorization: Optional[str],
-) -> tuple[str | None, JSONResponse | None]:
-    """Extract user_id from Bearer token. Returns (user_id, error_response)."""
-    if not authorization or not authorization.startswith("Bearer "):
-        return None, _error_response(401, "UNAUTHORIZED", "authentication required")
-
-    settings = get_settings()
-    token = authorization.split(" ", 1)[1]
-    try:
-        payload = pyjwt.decode(
-            token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM]
-        )
-        user_id = payload.get("sub")
-        if user_id is None:
-            return None, _error_response(401, "UNAUTHORIZED", "authentication required")
-        return str(user_id), None
-    except Exception:
-        return None, _error_response(401, "UNAUTHORIZED", "authentication required")
 
 
 # 📌 Depends() 是什麼？FastAPI 的「自動幫你準備東西」機制
@@ -207,7 +172,7 @@ def list_websites(
     db: Session = Depends(get_db),          # ← FastAPI 自動呼叫 get_db()，把結果放到 db
     authorization: Optional[str] = Header(None),  # ← FastAPI 自動從 header 取出 Authorization 的值
 ) -> dict[str, Any] | JSONResponse:
-    user_id, err = _authenticate(authorization)
+    user_id, err = authenticate(authorization)
     if err:
         return err
     assert user_id is not None
@@ -234,7 +199,7 @@ async def create_website(
 ) -> JSONResponse:
     body = await request.json()
 
-    user_id, err = _authenticate(authorization)
+    user_id, err = authenticate(authorization)
     if err:
         return err
     assert user_id is not None
@@ -256,14 +221,14 @@ async def create_website(
             industry=industry,
         )
     except InvalidArgumentError as e:
-        return _error_response(400, "VALIDATION_ERROR", str(e))
+        return error_response(400, "VALIDATION_ERROR", str(e))
     except BusinessError as e:
-        return _error_response(e.status_code, "BUSINESS_ERROR", e.message)
+        return error_response(e.status_code, "BUSINESS_ERROR", e.message)
 
     # 如果有部署參數，自動觸發部署流程
     cpu = body.get("cpu")
     if cpu is not None:
-        from app.services.create_website.deployment_pipeline_service import DeploymentPipelineService
+        from app.services.create_website.deployment_pipeline import DeploymentPipeline
         from app.services.create_website.start_deployment_service import StartDeploymentService
         from app.services.create_website.provision_infrastructure_service import ProvisionInfrastructureService
         from app.services.create_website.install_wordpress_service import InstallWordPressService
@@ -278,7 +243,7 @@ async def create_website(
         wp_port = FakeWordPress()
         dns_port = FakeDNS()
 
-        pipeline = DeploymentPipelineService(
+        pipeline = DeploymentPipeline(
             start_deployment=StartDeploymentService(website_repo, website_log_repo),
             provision_infrastructure=ProvisionInfrastructureService(
                 website_repo, website_log_repo, infra_port,
@@ -323,11 +288,39 @@ async def create_website(
 def get_logs_without_website_id(
     authorization: Optional[str] = Header(None),
 ) -> JSONResponse:
-    _, err = _authenticate(authorization)
+    _, err = authenticate(authorization)
     if err:
         return err
 
-    return _error_response(400, "WEBSITE_ID_REQUIRED", "websiteId is required")
+    return error_response(400, "WEBSITE_ID_REQUIRED", "websiteId is required")
+
+
+@router.get("/can-create", response_model=None)
+def check_can_create_website(
+    db: Session = Depends(get_db),
+    authorization: Optional[str] = Header(None),
+) -> dict[str, Any] | JSONResponse:
+    user_id, err = authenticate(authorization)
+    if err:
+        return err
+
+    user = db.query(User).filter_by(id=user_id).first()
+    if not user:
+        return error_response(404, "NOT_FOUND", "user not found")
+
+    trial_remaining = user.trial_sites_allowed - user.trial_sites_used
+    requires_payment = trial_remaining <= 0
+
+    result = {
+        "can_create": str(True).lower(),
+        "requires_payment": str(requires_payment).lower(),
+        "trial_sites_remaining": trial_remaining,
+    }
+
+    if requires_payment:
+        result["price_per_month"] = 1500
+
+    return {"success": True, "data": result}
 
 
 def _find_authorized_website(
@@ -337,7 +330,7 @@ def _find_authorized_website(
 
     Returns (user_id, website, error_response).
     """
-    user_id, err = _authenticate(authorization)
+    user_id, err = authenticate(authorization)
     if err:
         return None, None, err
 
@@ -345,10 +338,10 @@ def _find_authorized_website(
     website = website_repo.find_by_id(website_id)
 
     if not website:
-        return None, None, _error_response(404, "NOT_FOUND", "not found")
+        return None, None, error_response(404, "NOT_FOUND", "not found")
 
     if website.user_id != user_id:
-        return None, None, _error_response(403, "FORBIDDEN", "forbidden")
+        return None, None, error_response(403, "FORBIDDEN", "forbidden")
 
     return user_id, website, None
 
@@ -360,7 +353,7 @@ def get_website(
     authorization: Optional[str] = Header(None),
 ) -> dict[str, Any] | JSONResponse:
     if not website_id or not website_id.strip():
-        return _error_response(400, "WEBSITE_ID_REQUIRED", "websiteId is required")
+        return error_response(400, "WEBSITE_ID_REQUIRED", "websiteId is required")
 
     _, website, err = _find_authorized_website(db, authorization, website_id)
     if err:
@@ -433,11 +426,11 @@ def get_website_logs(
 async def delete_website_without_id(
     authorization: Optional[str] = Header(None),
 ) -> JSONResponse:
-    _, err = _authenticate(authorization)
+    _, err = authenticate(authorization)
     if err:
         return err
 
-    return _error_response(400, "WEBSITE_ID_REQUIRED", "websiteId is required")
+    return error_response(400, "WEBSITE_ID_REQUIRED", "websiteId is required")
 
 
 @router.delete("/{website_id}")

@@ -137,7 +137,10 @@
 """
 
 # Generator: 用來標註 get_db() 的回傳型別（yield 函式需要用 Generator 型別）
-from typing import Generator
+from typing import TYPE_CHECKING, Generator
+
+if TYPE_CHECKING:
+    from app.ports.stripe_port import StripePort
 
 # Session: SQLAlchemy 的資料庫連線物件，用來執行 SQL 查詢
 from sqlalchemy.orm import Session
@@ -166,6 +169,7 @@ from app.core.config import get_settings
 # 初始值為 None，必須由 set_session_factory() 設定後才能使用
 # 測試時由 environment.py 設定測試用資料庫，正式環境由應用程式啟動時設定
 _SessionLocal = None
+_stripe_port = None
 
 # 建立 HTTP Bearer Token 驗證方案
 # 這會讓 FastAPI 自動從請求的 Authorization header 中提取 "Bearer <token>" 的 token 部分
@@ -288,3 +292,19 @@ def get_current_user_id(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="無效的用戶 ID"
         )
+
+
+def set_stripe_port(stripe_port: "StripePort"):
+    """設定 Stripe Port（由測試環境或應用程式初始化時呼叫）。"""
+    global _stripe_port
+    _stripe_port = stripe_port
+
+
+def get_stripe_port() -> "StripePort":
+    """取得 Stripe Port。"""
+    if _stripe_port is None:
+        raise RuntimeError(
+            "Stripe port not initialized. "
+            "Call set_stripe_port() first."
+        )
+    return _stripe_port

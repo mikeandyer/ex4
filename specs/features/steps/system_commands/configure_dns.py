@@ -5,7 +5,7 @@ from behave import when
 
 @when('系統對網站 "{website_id}" 設定 DNS')
 def step_impl(context, website_id):
-    """[事件風暴部位: System Command - ConfigureDNS]"""
+
     service = context.services.configure_dns
 
     try:

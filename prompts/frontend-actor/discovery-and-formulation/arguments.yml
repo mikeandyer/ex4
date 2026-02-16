@@ -1,0 +1,31 @@
+
+# 事件風暴建模過程中，遵循 DFS 澄清原則 - 每批同時處理的 User Interaction / Page View 數量（00-es 用）
+DFS_BANDWIDTH: 3
+
+# User Interactions + Page Views 的總數上限（00-es 用）
+MAX_ES_ITEMS: 10
+
+# 所有前端規格產出物的根目錄
+SPECS_ROOT_DIR: specs-frontend
+
+# 後端規格根目錄（唯讀參考）
+BACKEND_SPECS_ROOT_DIR: specs
+
+# 事件風暴規格檔案（00-es 的產出，01-formulation 的輸入）
+# DOMAIN 由使用者提供，例如 websites、billing、domains
+ES_SPEC_PATH: ${SPECS_ROOT_DIR}/features/${DOMAIN}/es.md
+
+# Feature 檔案的存放目錄
+FEATURE_SPECS_DIR: ${SPECS_ROOT_DIR}/features
+
+# API 規範（唯讀，由後端擁有）
+API_SPECS_PATH: ${BACKEND_SPECS_ROOT_DIR}/api.yml
+
+# 實體規範（唯讀參考，由後端擁有）
+ENTITY_SPECS_PATH: ${BACKEND_SPECS_ROOT_DIR}/erm.dbml
+
+# 前端 Sitemap 規範（前端擁有，等同後端的 api.yml）
+SITEMAP_SPECS_PATH: ${SPECS_ROOT_DIR}/sitemap.yml
+
+# 每回合最多提問數（Sub-question 不計入）
+MAX_QUESTIONS_PER_ROUND: 10

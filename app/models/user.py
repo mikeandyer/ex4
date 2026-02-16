@@ -2,8 +2,9 @@
 
 import enum
 from datetime import datetime
+from typing import Optional
 
-from sqlalchemy import DateTime, Index, String, func
+from sqlalchemy import DateTime, Index, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models import Base
@@ -27,6 +28,15 @@ class User(Base):
     plan: Mapped[UserPlan] = mapped_column(
         String, nullable=False, default=UserPlan.FREE
     )
+    stripe_customer_id: Mapped[Optional[str]] = mapped_column(
+        String, nullable=True, unique=True
+    )
+    trial_sites_allowed: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default="1"
+    )
+    trial_sites_used: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now()
     )
@@ -35,5 +45,14 @@ class User(Base):
     websites: Mapped[list["Website"]] = relationship(
         "Website", back_populates="user"
     )
+    subscriptions: Mapped[list["Subscription"]] = relationship(
+        "Subscription", back_populates="user"
+    )
+    domains: Mapped[list["Domain"]] = relationship(
+        "Domain", back_populates="user"
+    )
 
-    __table_args__ = (Index("ix_users_email", "email", unique=True),)
+    __table_args__ = (
+        Index("ix_users_email", "email", unique=True),
+        Index("ix_users_stripe_customer_id", "stripe_customer_id", unique=True),
+    )

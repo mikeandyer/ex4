@@ -7,9 +7,7 @@ from app.models.website_log import WebsiteLog
 
 @given('網站 "{website_id}" 的部署日誌為：')
 def step_impl(context, website_id):
-    """[事件風暴部位: Aggregate - WebsiteLog]
-    使用 SQLAlchemy 寫入真實 PostgreSQL，建立部署日誌前置資料。
-    """
+    """使用 SQLAlchemy 寫入真實 PostgreSQL，建立部署日誌前置資料。"""
     db_session = context.db_session
 
     for row in context.table:

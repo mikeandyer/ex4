@@ -16,7 +16,7 @@ def _camel_to_snake(name):
 
 @then('回應中應包含：')
 def step_impl(context):
-    """[事件風暴部位: ReadModel - GetWebsite]"""
+
     response = context.last_response
     assert response is not None, "沒有 HTTP response"
     assert response.status_code == 200, \

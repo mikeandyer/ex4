@@ -314,6 +314,8 @@ _engine = None
 # SQLAlchemy SessionLocal：Session 工廠函式，每次呼叫 _SessionLocal() 會建立一個新的 DB Session（= 帶位員）
 # 這個變數會透過 set_session_factory() 傳給 deps.py，讓 API 端點也能用同一個工廠建立 session
 _SessionLocal = None
+# Adapter Strategy：管理外部服務的生命週期（Fake 或 Real Adapter）
+_adapter_strategy = None
 
 
 def before_all(context):
@@ -461,6 +463,19 @@ def before_all(context):
     # 呼叫 deps.py 的 set_session_factory()，把 _SessionLocal 存到 deps.py 的全域變數中
     set_session_factory(_SessionLocal)
 
+    # ══════════════════════════════════════════════════════════════
+    # 步驟 7：選擇 Adapter Strategy（Fake 或 Real Adapter）
+    # ══════════════════════════════════════════════════════════════
+    # Strategy Pattern：if/else 只出現在這裡，其餘透過多態呼叫
+    global _adapter_strategy
+    if os.environ.get("USE_REAL_ADAPTERS") == "1":
+        from helpers.real_adapter_strategy import RealAdapterStrategy
+        _adapter_strategy = RealAdapterStrategy()
+    else:
+        from helpers.fake_adapter_strategy import FakeAdapterStrategy
+        _adapter_strategy = FakeAdapterStrategy()
+    _adapter_strategy.setup()
+
 
 def before_scenario(context, scenario):
     """每個 Scenario 執行前初始化。
@@ -559,31 +574,35 @@ def before_scenario(context, scenario):
     # ══════════════════════════════════════════════════════════════
     from app.repositories.website_repository import WebsiteRepository
     from app.repositories.website_log_repository import WebsiteLogRepository
+    from app.repositories.subscription_repository import SubscriptionRepository
+    from app.repositories.domain_repository import DomainRepository
 
     # 用 SimpleNamespace 包裝，讓 Step Definitions 可以用 context.repos.website 存取
     # 每個 Repository 都需要一個 DB Session 來執行 SQL 查詢
     context.repos = SimpleNamespace(
         website=WebsiteRepository(context.db_session),       # Website 資料表的存取器
         website_log=WebsiteLogRepository(context.db_session), # WebsiteLog 資料表的存取器
+        subscription=SubscriptionRepository(context.db_session),  # Subscription 資料表的存取器
+        domain=DomainRepository(context.db_session),         # Domain 資料表的存取器
     )
 
     # ══════════════════════════════════════════════════════════════
-    # System-Actor 測試工具：外部服務 Fakes（假的外部服務）
+    # System-Actor 測試工具：外部服務（Strategy Pattern 委派）
     # ══════════════════════════════════════════════════════════════
-    # 在測試中，我們不想真的去呼叫外部服務（如 AWS、GCP）
-    # 所以用 Fake 物件來模擬外部服務的行為，測試時可以控制它回傳什麼結果
-    from helpers.fake_infrastructure import FakeInfrastructure
-    from helpers.fake_wordpress import FakeWordPress
-    from helpers.fake_dns import FakeDNS
-    from helpers.fake_mysql import FakeMySQL
-    from helpers.fake_docker import FakeDocker
-    context.external = SimpleNamespace(
-        infrastructure=FakeInfrastructure(),  # 假的基礎設施服務（模擬伺服器部署等操作）
-        wordpress=FakeWordPress(),            # 假的 WordPress 服務（模擬安裝/設定等操作）
-        dns=FakeDNS(),                        # 假的 DNS 服務（模擬 DNS 記錄操作）
-        mysql=FakeMySQL(),                    # 假的共享 MySQL 服務（InstallWordPress 子系統）
-        docker=FakeDocker(),                  # 假的 Docker Engine 服務（InstallWordPress 子系統）
-    )
+    # 由 AdapterStrategy 決定建立 Fake 或 Real Adapter
+    # Fake 模式（預設）：全部使用 Fake 物件
+    # Real Adapter 模式（USE_REAL_ADAPTERS=1）：MySQL + Docker 使用真實實作
+    context.external = _adapter_strategy.create_externals()
+
+    # ══════════════════════════════════════════════════════════════
+    # Billing 測試工具：Stripe Port（由 AdapterStrategy 提供）
+    # ══════════════════════════════════════════════════════════════
+    # Stripe Port 也透過 AdapterStrategy 統一管理，
+    # 同時注入到 deps.py 供 FastAPI API 端點使用
+    context.fake_stripe = context.external.stripe
+
+    from app.core.deps import set_stripe_port
+    set_stripe_port(context.external.stripe)
 
     # ══════════════════════════════════════════════════════════════
     # System-Actor 測試工具：Domain Services（商業邏輯服務）
@@ -608,8 +627,8 @@ def before_scenario(context, scenario):
     from app.services.create_website.handle_deployment_failure_service import (
         HandleDeploymentFailureService,
     )
-    from app.services.create_website.deployment_pipeline_service import (
-        DeploymentPipelineService,
+    from app.services.create_website.deployment_pipeline import (
+        DeploymentPipeline,
     )
     from app.services.create_website.install_wordpress.create_database_service import (
         CreateDatabaseService,
@@ -619,6 +638,21 @@ def before_scenario(context, scenario):
     )
     from app.services.create_website.install_wordpress.verify_installation_service import (
         VerifyInstallationService,
+    )
+    from app.services.create_website.configure_dns.create_dns_record_service import (
+        CreateDNSRecordService,
+    )
+    from app.services.create_website.configure_dns.register_subdomain_route_service import (
+        RegisterSubdomainRouteService,
+    )
+    from app.services.create_website.configure_dns.verify_dns_access_service import (
+        VerifyDNSAccessService,
+    )
+    from app.services.create_website.install_wordpress_pipeline import (
+        InstallWordPressPipeline,
+    )
+    from app.services.create_website.configure_dns_pipeline import (
+        ConfigureDNSPipeline,
     )
     context.services = SimpleNamespace(
         start_deployment=StartDeploymentService(
@@ -673,16 +707,44 @@ def before_scenario(context, scenario):
             website_log_repo=context.repos.website_log,
             docker_port=context.external.docker,
         ),
+        # ConfigureDNS 子系統 Services
+        create_dns_record=CreateDNSRecordService(
+            website_repo=context.repos.website,
+            website_log_repo=context.repos.website_log,
+            dns_port=context.external.dns,
+        ),
+        register_subdomain_route=RegisterSubdomainRouteService(
+            website_repo=context.repos.website,
+            website_log_repo=context.repos.website_log,
+            nginx_port=context.external.nginx,
+        ),
+        verify_dns_access=VerifyDNSAccessService(
+            website_repo=context.repos.website,
+            website_log_repo=context.repos.website_log,
+            http_health_check_port=context.external.http_health_check,
+        ),
     )
 
-    # Orchestrator Service（串接既有 Domain Services）
-    context.services.deployment_pipeline = DeploymentPipelineService(
+    # Orchestrator Pipeline（串接既有 Domain Services）
+    context.services.deployment_pipeline = DeploymentPipeline(
         start_deployment=context.services.start_deployment,
         provision_infrastructure=context.services.provision_infrastructure,
         install_wordpress=context.services.install_wordpress,
         configure_wordpress=context.services.configure_wordpress,
         configure_dns=context.services.configure_dns,
         handle_deployment_failure=context.services.handle_deployment_failure,
+    )
+
+    # Sub-Pipelines（串接既有 Domain Services 的子管線）
+    context.services.install_wordpress_pipeline = InstallWordPressPipeline(
+        create_database=context.services.create_database,
+        deploy_wordpress_container=context.services.deploy_wordpress_container,
+        verify_installation=context.services.verify_installation,
+    )
+    context.services.configure_dns_pipeline = ConfigureDNSPipeline(
+        create_dns_record=context.services.create_dns_record,
+        register_subdomain_route=context.services.register_subdomain_route,
+        verify_dns_access=context.services.verify_dns_access,
     )
 
 
@@ -702,6 +764,14 @@ def after_scenario(context, scenario):
     # inspect: SQLAlchemy 的反射工具，可以查詢資料庫有哪些 tables
     # text: 用來寫原生 SQL 語句（SQLAlchemy 需要用 text() 包裝純 SQL 字串）
     from sqlalchemy import inspect, text
+
+    # ══════════════════════════════════════════════════════════════
+    # 步驟 0：清理 Real Adapter 資源（Strategy Pattern 委派）
+    # ══════════════════════════════════════════════════════════════
+    # Real Adapter 模式：先清理 Docker 容器再清理 MySQL 資料庫
+    # Fake 模式：無操作
+    if _adapter_strategy and hasattr(context, 'external'):
+        _adapter_strategy.cleanup_scenario(context.external)
 
     # ══════════════════════════════════════════════════════════════
     # 步驟 1：Rollback 未提交的變更
@@ -752,6 +822,10 @@ def after_scenario(context, scenario):
     context.ids.clear()
     context.memo.clear()
 
+    # 清空共享 DNS 狀態（測試用的傳播率和供應商資訊）
+    from app.core.dns_state import clear as clear_dns_state
+    clear_dns_state()
+
 
 def after_all(context):
     """關閉 PostgreSQL 容器（整個測試 session 結束後執行）。
@@ -763,6 +837,10 @@ def after_all(context):
     """
     # global 讓我們可以存取模組層級的變數
     global _postgres_container, _engine
+
+    # 清理 Adapter Strategy 資源（如 MySQL Testcontainer）
+    if _adapter_strategy:
+        _adapter_strategy.teardown()
 
     # 先關閉 Engine（釋放所有資料庫連線回到連線池，然後關閉連線池）
     # dispose() 會關閉所有底層的資料庫連線，確保沒有連線殘留

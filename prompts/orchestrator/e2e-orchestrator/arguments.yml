@@ -1,0 +1,50 @@
+
+# 所有規格產出物的根目錄
+SPECS_ROOT_DIR: specs
+
+# ===== 以下參數由使用者提供 =====
+
+# 目標 Orchestrator Feature 檔案的存放目錄
+# 範例：
+#   DeploymentPipeline        → ${SPECS_ROOT_DIR}/features/orchestrator
+#   InstallWordPressPipeline  → ${SPECS_ROOT_DIR}/features/orchestrator
+FEATURE_DIR: <由使用者提供>
+ALL_FEATURES_DIR: ${SPECS_ROOT_DIR}/features
+
+# Orchestrator Feature 目錄（所有 Pipeline Feature 統一放在此目錄）
+ORCHESTRATOR_FEATURE_DIR: ${ALL_FEATURES_DIR}/orchestrator
+
+# Step Definitions 的存放目錄
+STEP_DEFINITIONS_DIR: ${ALL_FEATURES_DIR}/steps
+
+# 測試輔助工具的存放目錄（Fakes, Strategy 等）
+HELPERS_DIR: ${ALL_FEATURES_DIR}/helpers
+
+# 目標 Service Module（Pipeline 所屬的 domain module）
+# 範例：create_website
+SERVICE_MODULE: <由使用者提供>
+
+# Domain Services 的存放路徑（Pipeline 和 Domain Services 共存）
+SERVICES_DIR: app/services/${SERVICE_MODULE}
+
+# Behave 環境設定檔
+ENVIRONMENT_PY_PATH: ${ALL_FEATURES_DIR}/environment.py
+
+# Python 套件依賴清單
+REQUIREMENTS_TXT_PATH: requirements.txt
+
+# ===== Orchestrator 專用 =====
+
+# 編排決策文件（由 discovery-and-formulation 階段產出）
+ORCH_DECISION_PATH: ${ORCHESTRATOR_FEATURE_DIR}/orch.md
+
+# ===== 05-Real-Adapter 用 =====
+
+# Port Interface 的存放目錄
+PORTS_DIR: app/ports
+
+# Real Adapter 的存放目錄
+ADAPTERS_DIR: app/adapters
+
+# 基礎設施技術決策文件（System-Actor 05 的產出，共用）
+INFRA_DECISION_PATH: ${SPECS_ROOT_DIR}/infra.md

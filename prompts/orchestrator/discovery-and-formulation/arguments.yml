@@ -1,19 +1,10 @@
 
-# 所有規格產出物的根目錄
+# 所有規格產出物的根目錄（唯一必須的路徑）
 SPECS_ROOT_DIR: specs
 
-# 父層 ES 規格檔案（包含觸發事件、Downstream Flows、Read Models）
-PARENT_ES_SPEC_PATH: (用戶提供) or ${SPECS_ROOT_DIR}/features/es.md
-
-# 子層 ES 規格檔案（包含 Predecessors 鏈、錯誤處理 Command、後置條件驗證對應）
-CHILD_ES_SPEC_PATH: (用戶提供) or ${SPECS_ROOT_DIR}/features/websites-system/es.md
-
-# Orchestrator Feature File 的存放目錄
-ORCHESTRATOR_FEATURE_DIR: (用戶提供) or ${SPECS_ROOT_DIR}/features/orchestrator
-
-# 既有 Feature Files 的目錄（用於掃描可重用的步驟）
-# 多個目錄以逗號分隔
-EXISTING_FEATURE_DIRS: (用戶提供) or ${SPECS_ROOT_DIR}/features,${SPECS_ROOT_DIR}/features/websites-system
+# 編排決策文件（00-discovery 的產出，01-formulation 的輸入）
+# 預設存放於 orchestrator 目錄下，檔名由 AI 根據 Pipeline 名稱決定
+ORCH_DECISION_PATH: (AI 自動決定) or ${SPECS_ROOT_DIR}/features/orchestrator/orch.md
 
 # 每回合最多提問數（Sub-question 不計入）
 MAX_QUESTIONS_PER_ROUND: 10

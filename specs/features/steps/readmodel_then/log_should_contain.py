@@ -5,7 +5,7 @@ from behave import then
 
 @then('日誌應包含：')
 def step_impl(context):
-    """[事件風暴部位: ReadModel - WebsiteLogs]"""
+
     response = context.last_response
     assert response is not None, "沒有 HTTP response"
     assert response.status_code == 200, \

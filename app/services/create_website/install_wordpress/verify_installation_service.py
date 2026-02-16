@@ -33,6 +33,14 @@ class VerifyInstallationService:
         if website.container_port is None:
             raise ValueError(f"網站 {website_id} 缺少 containerPort")
 
-        # 4. 設定 wpStatus 為 running
+        # 4. 前置條件（外部）：WordPress 容器必須正在運行中
+        if not self.docker_port.is_container_running(website.container_id):
+            raise ValueError(f"網站 {website_id} 的容器 {website.container_id} 未在運行中")
+
+        # 5. 前置條件（外部）：容器 HTTP 健康檢查必須通過
+        if not self.docker_port.check_http(website.container_port):
+            raise ValueError(f"網站 {website_id} 的容器健康檢查失敗 (port {website.container_port})")
+
+        # 6. 設定 wpStatus 為 running
         website.wp_status = "running"
         self.website_repo.save(website)

@@ -5,7 +5,7 @@ from behave import when
 
 @when('系統對網站 "{website_id}" 安裝 WordPress')
 def step_impl(context, website_id):
-    """[事件風暴部位: System Command - InstallWordPress]"""
+
     service = context.services.install_wordpress
 
     try:

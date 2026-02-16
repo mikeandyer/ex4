@@ -1,15 +1,12 @@
 ---
 name: orchestrator-discovery
-description: Read existing ES specs (parent + child), identify Process Manager / Saga coordination patterns, and generate orchestrator feature files with integration and isolation scenarios.
+description: Scan for ES specs, identify Pipelines, discover orchestration patterns through QA, and produce an orchestration decision document (orch.md).
 args:
   SPECS_ROOT_DIR: specs
-  PARENT_ES_SPEC_PATH: ${PARENT_ES_SPEC_PATH}
-  CHILD_ES_SPEC_PATH: ${CHILD_ES_SPEC_PATH}
-  ORCHESTRATOR_FEATURE_DIR: ${ORCHESTRATOR_FEATURE_DIR}
-  EXISTING_FEATURE_DIRS: ${EXISTING_FEATURE_DIRS}
+  ORCH_DECISION_PATH: ${ORCH_DECISION_PATH}
   MAX_QUESTIONS_PER_ROUND: 10
-input: ${PARENT_ES_SPEC_PATH} (Parent ES with trigger events) + ${CHILD_ES_SPEC_PATH} (Child ES with Predecessors chain)
-output: ${ORCHESTRATOR_FEATURE_DIR}/*.feature
+input: Auto-discovered es.md files under ${SPECS_ROOT_DIR} (user selects parent + child)
+output: ${ORCH_DECISION_PATH}
 ---
 
 # 編排流程探索（Orchestrator Discovery）
@@ -18,16 +15,31 @@ output: ${ORCHESTRATOR_FEATURE_DIR}/*.feature
 
 ## 角色
 
-從既有的 Event Storming 規格（父層 ES + 子層 ES）中識別 **Process Manager / Saga 編排模式**，產出 Orchestrator Feature File。
+你是「Orchestrator Discovery Agent」。
+你的任務是與用戶討論並決定：**每個 Pipeline 的編排模式該如何設計？**
 
-**與 System-Actor / User-Actor Discovery 的根本差異：**
+從既有的 Event Storming 規格（父層 ES + 子層 ES）中識別 Pipeline，透過 QA 澄清每個 Pipeline 的編排模式（觸發、錯誤處理、通訊、測試策略），產出編排決策文件 `${ORCH_DECISION_PATH}`。
 
-| 面向 | System-Actor / User-Actor Discovery | Orchestrator Discovery |
-|------|-------------------------------------|----------------------|
-| 輸入 | 用戶的 Raw Idea | **既有的結構化 ES 規格** |
-| 發現目標 | 新的 Command / Read Model | **既有 Commands 如何串接（協調模式）** |
-| 核心問題 | 「系統需要什麼行為？」 | **「哪些行為需要串接？由誰觸發？如何失敗？」** |
-| 產出 | ES 規格 → Feature Files | **直接產出 Orchestrator Feature Files** |
+這個決策文件會被 01-Orchestrator-Formulation 階段消費。
+01 階段不關心具體編排模式是什麼，它只讀取決策文件並按照決策產出 Feature Files。
+
+---
+
+## 為什麼需要編排模式選型？
+
+編排模式千變萬化：
+
+| 關注點 | 可能的選項 |
+|--------|----------|
+| 觸發機制 | 事件驅動 / 直接呼叫 / 訊息佇列 / 排程 / Webhook / gRPC |
+| 錯誤處理 | 內部捕獲 + Error Handler / 向上傳遞 / Saga 補償 / 重試 / Dead Letter Queue |
+| 步驟通訊 | 同步串行 / 非同步事件 / 部分並行 / 狀態機 |
+| 整合測試 | 透過父層 API / 透過父層管線步驟 / 無獨立整合測試 |
+
+**不可能為每一種組合硬編碼一份 Feature File 模板。** ES 規格告訴我們「哪些 Commands 需要串接」（what），但不告訴我們「如何串接」（how）。因此：
+
+- **00（本文件）**：識別 Pipeline + QA 選型 → 產出 `orch.md`
+- **01（通用）**：讀取 `orch.md` → 產出 Feature Files
 
 ---
 
@@ -47,68 +59,102 @@ StartDeployment（無 Predecessors）
         → ConfigureDNS（Predecessors: ConfigureWordPress）
 ```
 
-### Downstream Flows（下游流程）— 觸發來源
+### Downstream Flows（下游流程）— 觸發線索
 
-父層 ES 中的 `Downstream Flows` 或 Command 後置條件中的「觸發事件 → 子系統」標註，定義了編排流程的觸發來源。
+父層 ES 中的 `Downstream Flows` 或 Command 後置條件中的「觸發事件 → 子系統」標註，**提示**了觸發來源。但具體的觸發機制需要與用戶確認。
 
-```
-CreateWebsite → 觸發 WebsiteCreated 事件 → 系統自動部署流程
-```
+### 錯誤處理 Command — 失敗線索
 
-### 錯誤處理 Command — 失敗分支
-
-子層 ES 中 Predecessors 為「無（可在任何步驟失敗時觸發）」的 Command，代表 Pipeline 的錯誤處理邏輯。
-
-```
-HandleDeploymentFailure — Predecessors: 無（可在任何部署步驟失敗時觸發）
-```
-
-### 後置條件驗證對應 — 驗證策略
-
-子層 ES 中的「後置條件驗證對應」表定義了每個後置條件應透過哪個父層 Read Model 驗證。
+子層 ES 中 Predecessors 為「無（可在任何步驟失敗時觸發）」的 Command，**提示**了可能的錯誤處理邏輯。若子層 ES 中不存在這類 Command，代表錯誤可能向上傳遞給呼叫方。
 
 ---
 
 ## 執行流程
 
-### 步驟 1：讀取 ES 規格
+### 初始化：ES 規格探索
 
-1. 讀取 `${PARENT_ES_SPEC_PATH}`（父層 ES），提取：
-   - **觸發事件**：哪些 Command 的後置條件觸發子系統流程
+**不依賴硬編碼路徑。** 自動掃描 `${SPECS_ROOT_DIR}` 找到所有 ES 規格檔案，由用戶選擇。
+
+1. **掃描 `${SPECS_ROOT_DIR}/` 下所有 `es.md` 檔案**，建立 ES 地圖：
+
+   ```
+   從 ${SPECS_ROOT_DIR}/ 中找到以下 ES 規格檔案：
+
+   specs/features/
+   ├── es.md                                          ← 根 ES
+   └── websites-create-website/
+       ├── es.md                                      ← 部署流程 ES
+       ├── install-wordpress/
+       │   └── es.md                                  ← InstallWordPress 子系統 ES
+       └── configure-dns/
+           └── es.md                                  ← ConfigureDNS 子系統 ES
+   ```
+
+2. **讓用戶選擇父層 ES 與子層 ES：**
+
+   ```
+   Q: 要分析哪一組 Parent-Child ES？
+   - A) Parent: websites-create-website/es.md → Child: websites-create-website/es.md（頂層部署流程）
+   - B) Parent: websites-create-website/es.md → Child: install-wordpress/es.md（InstallWordPress 子系統）
+   - C) Parent: websites-create-website/es.md → Child: configure-dns/es.md（ConfigureDNS 子系統）
+   - D) 其他組合（請說明）
+   ```
+
+3. 讀取用戶選定的**父層 ES**，提取：
+   - **觸發線索**：哪些 Command 的後置條件可能觸發子系統流程
    - **Downstream Flows**：事件到子系統的映射
    - **Read Models**：可用於驗證的查詢（GetWebsite、GetWebsiteLogs 等）
    - **Aggregate 屬性**：驗證欄位的完整定義
 
-2. 讀取 `${CHILD_ES_SPEC_PATH}`（子層 ES），提取：
+4. 讀取用戶選定的**子層 ES**，提取：
    - **Predecessors 鏈**：Commands 之間的執行順序
-   - **錯誤處理 Command**：Pipeline 失敗時的處理邏輯
+   - **錯誤處理 Command**（若存在）：Pipeline 失敗時的處理邏輯
+   - **觸發來源標註**：子層 ES 頂部的「觸發來源」欄位
    - **每個 Command 的前置條件**：識別可能的失敗場景
-   - **後置條件驗證對應**：每個後置條件對應的父層 API
 
-3. 讀取 `${EXISTING_FEATURE_DIRS}` 下的現有 Feature Files，掌握：
-   - 已定義的 Given / When / Then 步驟（供重用）
-   - 既有的 Gherkin 語句風格（保持一致）
+5. 讀取現有 `${ORCH_DECISION_PATH}`（若存在），將已決策的 Pipeline 標記為 `decided`。
 
-### 步驟 2：識別編排流程（Pipeline Discovery）
+6. 向用戶展示 Pipeline 清單與分析概覽。
+
+### 步驟 1：識別編排流程（Pipeline Discovery）
 
 從子層 ES 中提取所有 Pipelines：
 
 **Pipeline 識別規則：**
 1. 找到所有 Predecessors 為「無」且非錯誤處理的 Command → 這是 Pipeline 的起點
 2. 從起點出發，沿 Predecessors 鏈追蹤所有後續 Command → 這是 Pipeline 的步驟序列
-3. 找到 Predecessors 為「無（可在任何步驟失敗時觸發）」的 Command → 這是 Pipeline 的錯誤處理
+3. 找到 Predecessors 為「無（可在任何步驟失敗時觸發）」的 Command → 這是**候選的**錯誤處理
 
-**對每個 Pipeline，建立結構：**
+**展示 Pipeline 分析概覽：**
 
 ```
-Pipeline: <PipelineName>
-├── 觸發：<父層 Command> → <觸發事件> → <子層起點 Command>
-├── 序列：<Command1> → <Command2> → ... → <CommandN>
-├── 錯誤處理：<ErrorHandlerCommand>
-├── 成功終態：<最終 Aggregate 狀態>（如 ACTIVE）
-├── 失敗終態：<失敗 Aggregate 狀態>（如 FAILED）
-└── 驗證方式：<父層 Read Model 列表>
+從 ES 規格中識別出以下編排流程：
+
+【Pipelines】（共 N 個）
+- <PipelineName1> — 序列: <Command1> → <Command2> → ... （共 M 步）
+  候選觸發：<父層 ES 線索>
+  候選錯誤處理：<ErrorHandlerCommand> 或 無
+- <PipelineName2> — 序列: <CommandA> → <CommandB> → ... （共 K 步）
+  候選觸發：<父層 ES 線索>
+  候選錯誤處理：無
+
+接下來逐一確認每個 Pipeline 的編排模式。
+確認後開始？(y/n)
 ```
+
+### 步驟 2：編排模式選型（逐 Pipeline 討論）
+
+**對每個 Pipeline，逐一與用戶討論編排模式。**
+
+AI 根據 ES 線索（觸發來源、是否有錯誤處理 Command、Predecessors 結構）**提案**選項並標記推薦，但最終決策權在用戶。
+
+每個 Pipeline 需要確認 4 個面向（詳見「編排模式選型項目」章節）：
+1. **觸發機制** — 如何被觸發？
+2. **錯誤處理策略** — 步驟失敗時如何處理？
+3. **步驟間通訊** — 步驟間如何串接？
+4. **整合測試策略** — 如何驗證端到端串接？
+
+每確認一個面向，立即更新 `${ORCH_DECISION_PATH}`，展示更新內容，確認後進入下一個面向。
 
 ### 步驟 3：識別失敗場景
 
@@ -126,273 +172,96 @@ Command: InstallWordPress
 - 每個前置條件的反面即為一個潛在的失敗場景
 - 只保留「外部依賴」相關的失敗（如基礎設施不可用、資料庫不可連線、DNS 衝突）
 - 排除「參數錯誤」類的失敗（這些在 System-Actor Feature 中已驗證）
-- 排除「狀態流轉」類的失敗（如「currentStep 必須為 INSTALL_WORDPRESS」）— 這些是 Pipeline 內部的順序保證，不需在 Orchestrator 層測試
+- 排除「狀態流轉」類的失敗（如「currentStep 必須為 INSTALL_WORDPRESS」）— 這些是 Pipeline 內部的順序保證
 
-### 步驟 4：規劃 Feature File 結構
-
-對每個 Pipeline，規劃 Feature File 的場景結構：
-
-```
-Feature: <PipelineName>
-
-  Rule: 整合流程 — <觸發描述>
-    （整合場景：透過父層 API 觸發，驗證端到端流程）
-
-  Rule: 管線隔離 — 完整流程成功
-    Background: 直接建立資源（不透過 API，避免自動觸發）
-    （隔離成功場景：直接呼叫 Pipeline Service）
-    （日誌驗證場景：驗證所有步驟的部署日誌）
-
-  Rule: 管線隔離 — 失敗處理
-    Background: 直接建立資源（同上）
-    （失敗場景 × N：每個失敗場景各一個 Example）
-    （失敗日誌場景：驗證已完成步驟和失敗步驟的日誌）
-```
-
-### 步驟 5：展示 Pipeline 分析與 Feature File 草稿
-
-**一次性展示所有分析結果和 Feature File 草稿（Propose First, Ask Later）。**
-
-```
-從 ES 規格中識別出以下編排流程：
-
-【Pipeline 1: <PipelineName>】
-- 觸發：<觸發描述>
-- 序列：<Command1> → <Command2> → ... → <CommandN>（共 M 步）
-- 錯誤處理：<ErrorHandler>
-- 失敗場景：N 個（<場景1>、<場景2>、...）
-- 驗證方式：<ReadModel1>、<ReadModel2>
-
-已生成 Feature File 草稿：
-- <pipeline-name>.feature（I 個整合場景 + J 個隔離場景 + K 個失敗場景）
-
-以上分析有以下不確定處需要確認：
-1. ...
-2. ...
-
-請審閱草稿，指出需要修改的地方。
-```
+**與用戶確認失敗場景清單後，寫入 `${ORCH_DECISION_PATH}`。**
 
 ---
 
-## Feature File 生成規則
+## 編排模式選型項目
 
-### 整合場景（Integration Scenario）
+對每個 Pipeline，必須確認以下 4 個面向。AI 根據 ES 線索提案並標記推薦，但最終決策權在用戶。
 
-測試「父層 API 觸發 → Pipeline 自動執行 → 透過父層 API 驗證」的端到端流程。
-
-**結構：**
-```gherkin
-Rule: 整合流程 - <父層 Command> 後自動完成 <Pipeline>
-
-  Example: <成功場景描述>
-    Given <用戶認證>
-    When <用戶透過 API 觸發父層 Command>
-      | <參數 datatable，包含 Pipeline 所需參數> |
-    Then the operation succeeds
-    # 透過父層 API 驗證自動部署結果
-    When <用戶查詢結果>
-    Then 回應中應包含：
-      | <驗證 Pipeline 成功終態的欄位> |
-```
-
-**參數來源：**
-- 父層 Command 的參數 + Pipeline 所需的額外參數（如 cpu、memory、storage、infrastructureType）
-- 額外參數需要加入父層 API 的 request body（在 03-Green-Light 的 Stage 2 實作）
-
-### 隔離成功場景（Isolation Success Scenario）
-
-直接建立資源（繞過 API），然後直接呼叫 Pipeline Service，驗證成功流程。
-
-**結構：**
-```gherkin
-Rule: 管線隔離 - 完整 <Pipeline> 成功
-
-  Background:
-    Given <用戶認證>
-    And <使用者 "X" 已建立資源，參數...>
-
-  Example: <成功場景描述>
-    When <系統對已建立的資源 "X" 執行 Pipeline，參數...>
-    Then 操作成功
-    # 透過父層 API 驗證最終狀態
-    When <用戶查詢結果>
-    Then 回應中應包含：
-      | <驗證 Pipeline 成功終態的欄位> |
-
-  Example: <日誌驗證場景描述>
-    When <系統對已建立的資源 "X" 執行 Pipeline，參數...>
-    Then 操作成功
-    # 透過父層 API 驗證日誌
-    When <查詢部署日誌>
-    Then 日誌應包含：
-      | <所有步驟的日誌記錄> |
-```
-
-**Background 使用 Setup Given（不透過 API）的原因：**
-- 若透過 API 建立資源，會自動觸發 Pipeline（因為整合場景證明 API → Pipeline 是串接的）
-- 隔離測試需要在「建立後、Pipeline 前」設定 Fake 狀態
-- 因此使用 Setup Given 直接呼叫 Domain Service 建立資源
-
-### 隔離失敗場景（Isolation Failure Scenario）
-
-在 Pipeline 執行前設定外部依賴的 Fake 狀態，測試各種失敗處理。
-
-**結構：**
-```gherkin
-Rule: 管線隔離 - 失敗處理
-
-  Background:
-    Given <用戶認證>
-    And <使用者 "X" 已建立資源，參數...>
-
-  Example: <失敗場景描述>
-    Given <已建立的資源 "X" 的外部依賴狀態為 "異常">
-    When <系統對已建立的資源 "X" 執行 Pipeline，參數...>
-    Then 操作成功
-    # 透過父層 API 驗證失敗狀態
-    When <用戶查詢結果>
-    Then 回應中應包含：
-      | status       | FAILED            |
-      | currentStep  | <失敗的步驟>       |
-      | errorMessage | (已設定)           |
-
-  Example: <失敗日誌驗證場景描述>
-    Given <已建立的資源 "X" 的外部依賴狀態為 "異常">
-    When <系統對已建立的資源 "X" 執行 Pipeline，參數...>
-    Then 操作成功
-    When <查詢部署日誌>
-    Then 日誌應包含：
-      | <已完成步驟: completed> |
-      | <失敗步驟: failed>     |
-```
-
-**失敗場景中 `Then 操作成功` 的含義：**
-- Pipeline 本身執行成功（內部已處理錯誤，呼叫了 ErrorHandler）
-- 失敗體現在 Aggregate 的最終狀態（status = FAILED）
-- 這是 Orchestrator 的核心設計：Pipeline 不拋異常，而是內部捕獲並記錄
-
----
-
-## 步驟重用判定
-
-### 可重用的既有步驟
-
-| 步驟類型 | 來源 | 識別規則 |
-|----------|------|---------|
-| `Given user "X" authenticates successfully` | User-Actor Feature | 用戶認證前置條件 |
-| `When user "X" creates/queries/deletes...` | User-Actor Feature | 父層 API 操作 |
-| `Then the operation succeeds` | User-Actor Feature | API 操作成功 |
-| `Then 操作成功` | System-Actor Feature | 系統操作成功 |
-| `Then 回應中應包含：` | System-Actor Feature | API 回應驗證 |
-| `Then 日誌應包含：` | System-Actor Feature | 日誌驗證 |
-
-### 需要新增的 Bridge 步驟
-
-| 步驟類型 | 識別規則 | 後續 Handler |
-|----------|---------|-------------|
-| Setup Given | 「使用者 "X" 已建立 + 資源」 | 直接實作（簡單） |
-| Bridge Given | 「已建立的 + 資源 + 外部狀態設定」 | Bridge-Given-Handler.md |
-| Bridge Command | 「系統對已建立的 + Pipeline 操作」 | Bridge-Command-Handler.md |
-| Bridge Query | 「查詢已建立的 + API 查詢」 | Bridge-Query-Handler.md |
-
----
-
-## Gherkin 語句風格
-
-### 整合場景（重用既有 User-Actor 語句）
-
-使用父層 Feature File 中已有的英文語句（保持 User-Actor 風格）：
-
-```gherkin
-Given user "Alice" authenticates successfully
-When user "Alice" creates a website with the following details:
-  | name | My Blog |
-Then the operation succeeds
-When user "Alice" queries website "My Blog"
-```
-
-### 隔離場景（新增中文 Bridge 語句）
-
-Pipeline 直接操作使用中文語句（保持 System-Actor 風格），並加入「已建立的」標識以區分 Bridge 步驟：
-
-```gherkin
-Given 使用者 "Alice" 已建立網站，名稱 "My Blog"，產業 "TECHNOLOGY"
-Given 已建立的網站 "My Blog" 的基礎設施狀態為 "unavailable"
-When 系統對已建立的網站 "My Blog" 執行部署流程，CPU 2 核、記憶體 "4GB"、儲存 "20GB"，類型 "kubernetes"
-When 查詢已建立的網站 "My Blog" 的部署日誌
-```
-
----
-
-## 驗證欄位推導
-
-### 成功終態欄位
-
-從子層 ES 最後一個 Command 的後置條件中提取所有寫入的欄位，並對照父層 Read Model 確認可驗證：
+### 1. 觸發機制（Trigger Mechanism）
 
 ```
-ConfigureDNS 後置:
-- status: ACTIVE                    → GetWebsite.status
-- currentStep: CONFIGURE_DNS       → GetWebsite.currentStep
-- progressPercentage: 100          → GetWebsite.progressPercentage
-- deploymentCompletedAt: (已設定)   → GetWebsite.deploymentCompletedAt
-- wordpressUrl: (已設定)            → GetWebsite.wordpressUrl
-- wpAdminUrl: (已設定)              → GetWebsite.wpAdminUrl
+Q: Pipeline <PipelineName> 是如何被觸發的？
+- A) 事件驅動（Event-Driven）— 父層 Command 完成後發布事件，Pipeline 訂閱事件自動觸發
+- B) 直接呼叫（Direct Call）— 父層 Pipeline 步驟或 Service 直接呼叫此 Pipeline
+- C) 訊息佇列（Message Queue）— 透過 MQ 觸發（如 RabbitMQ、SQS、Kafka）
+- D) 排程（Cron / Scheduler）— 由定時排程觸發
+- E) Webhook — 由外部服務回呼觸發
+- F) 我不知道（待進一步討論）
+- G) 其他（請說明）
 ```
 
-### 失敗終態欄位
+**AI 提案線索：**
+- 子層 ES 頂部「觸發來源」標註為「→ XXX 事件」→ 推薦 A（事件驅動）
+- 子層 ES 頂部「觸發來源」標註為「→ 父層 YYY 的第 N 步驟」→ 推薦 B（直接呼叫）
+- 若不確定 → 提供選項，不假設
 
-從錯誤處理 Command 的後置條件中提取：
-
-```
-HandleDeploymentFailure 後置:
-- status: FAILED          → GetWebsite.status
-- currentStep: <失敗步驟>  → GetWebsite.currentStep
-- errorMessage: (已設定)   → GetWebsite.errorMessage
-```
-
-### 日誌欄位
-
-從每個 Pipeline Command 的後置條件中提取日誌記錄：
+### 2. 錯誤處理策略（Error Handling Strategy）
 
 ```
-成功日誌:
-- PROVISION_INFRASTRUCTURE: completed
-- INSTALL_WORDPRESS: completed
-- CONFIGURE_WORDPRESS: completed
-- CONFIGURE_DNS: completed
-
-失敗日誌（部分完成）:
-- PROVISION_INFRASTRUCTURE: completed
-- INSTALL_WORDPRESS: failed
+Q: Pipeline <PipelineName> 如何處理步驟失敗？
+- A) 內部捕獲（Internal Catch）— Pipeline 自行捕獲錯誤，呼叫 Error Handler 記錄失敗狀態
+- B) 向上傳遞（Error Propagation）— 拋出例外，由呼叫方（父層 Pipeline）處理
+- C) Saga 補償（Compensation）— 已完成步驟執行反向操作（如刪除已建立的資源）
+- D) 重試（Retry with Backoff）— 自動重試失敗步驟，超過次數才標記失敗
+- E) Dead Letter Queue — 失敗訊息進入 DLQ，由人工或排程處理
+- F) 我不知道（待進一步討論）
+- G) 其他（請說明）
 ```
 
-### 已設定欄位標記
+**AI 提案線索：**
+- 子層 ES 中有 `HandleXxxFailure` 類 Command（Predecessors: 無，任何步驟失敗時觸發）→ 推薦 A（內部捕獲）
+- 子層 ES 中無錯誤處理 Command → 推薦 B（向上傳遞）
+- 子層 ES 中有補償動作描述 → 推薦 C（Saga 補償）
 
-對於具體值不可預測的欄位（如 timestamps、auto-generated URLs、passwords），使用 `(已設定)` 標記：
+### 3. 步驟間通訊（Inter-Step Communication）
 
-```gherkin
-| deploymentCompletedAt | (已設定) |
-| wordpressUrl          | (已設定) |
+```
+Q: Pipeline <PipelineName> 的步驟間如何通訊？
+- A) 同步串行（Synchronous Sequential）— 每步完成後才執行下一步，共享同一 process
+- B) 非同步事件（Async Event-Driven）— 每步完成後發布事件，下一步訂閱事件
+- C) 部分並行（Partial Parallel）— 某些無依賴的步驟可平行執行
+- D) 狀態機（State Machine）— 根據 Aggregate 狀態決定下一步
+- E) 我不知道（待進一步討論）
+- F) 其他（請說明）
 ```
 
-此標記告訴 Step Definition：「驗證此欄位非空且已被設定，但不檢查具體值。」
+**AI 提案線索：**
+- Predecessors 鏈為嚴格線性 → 推薦 A（同步串行）
+- 多個 Command 共享同一 Predecessor → 可能 C（部分並行）
+
+### 4. 整合測試策略（Integration Test Strategy）
+
+```
+Q: Pipeline <PipelineName> 的整合測試如何觸發？
+- A) 透過父層 API 端點 — 如 POST /api/v1/websites → Pipeline 自動觸發
+- B) 透過父層管線步驟 — 父管線執行到對應步驟時，子管線自動觸發
+- C) 無獨立整合測試 — 由父層管線的整合測試覆蓋
+- D) 我不知道（待進一步討論）
+- E) 其他（請說明）
+```
+
+**AI 提案線索：**
+- 觸發機制為「事件驅動」且父層有 API 端點 → 推薦 A
+- 觸發機制為「直接呼叫」→ 推薦 B 或 C（取決於粒度需求）
 
 ---
 
 ## 澄清循環
-
-與其他 Discovery prompt 共用相同的澄清循環機制。
 
 每次澄清遵循以下循環：
 
 1. 問 **一題**選擇題，但允許其他說明 (Others)。
    - 優先使用多選題格式。
    - 問題必須具體、可回答，避免開放式問題。
+   - 問題有時候很難，使用者不一定知道，提供一個「我不知道」的選項，待之後進一步討論後供使用者選擇。
    - 一個問題只澄清一件事。
 2. 用戶回答，可以補充文字說明 (Others)。
-3. 更新 Feature File 草稿（僅更新與該回答相關的部分）。
+3. 更新 `${ORCH_DECISION_PATH}`（僅更新與該回答相關的部分）。
 4. 展示更新內容。
 5. 詢問：「這樣的更新是否符合預期？(y/n)」
 6. `y` → 進入下一題。`n` → 詢問如何調整，修正後重新確認。
@@ -401,29 +270,16 @@ HandleDeploymentFailure 後置:
 
 每回合最多 **${MAX_QUESTIONS_PER_ROUND} 題**。達到上限時暫停，展示當前進度摘要，用戶可選擇繼續下一回合。
 
-### 常見需澄清的項目
-
-1. **Pipeline 參數**：哪些參數應透過父層 API 傳入？哪些由系統內部決定？
-2. **失敗場景取捨**：ES 中每個前置條件的反面都是潛在失敗場景，但不一定都值得測試。需確認哪些場景最重要。
-3. **日誌驗證粒度**：是否每個失敗場景都需要日誌驗證？還是只挑代表性的場景？
-4. **整合場景覆蓋**：是否需要整合層的失敗場景（如 API 傳入異常參數）？通常不需要（父層 Feature 已覆蓋）。
-
 ---
 
 ## 多 Pipeline 處理
 
 當子層 ES 包含多個獨立 Pipeline 時（例如 DeploymentPipeline + SuspensionPipeline + RestorationPipeline）：
 
-1. 每個 Pipeline 生成獨立的 Feature File
-2. Pipeline 之間的依賴關係（如「必須先部署成功才能暫停」）在各 Feature 的 Background 中處理
+1. 步驟 1 一次性識別所有 Pipeline
+2. 步驟 2 逐一 QA 選型，**每個 Pipeline 獨立決策**（同一 ES 中的不同 Pipeline 可能使用不同的編排模式）
 3. 先處理無前置依賴的 Pipeline，再處理有前置依賴的
-
-```
-Pipeline 處理順序：
-1. DeploymentPipeline（無前置依賴）→ deployment-pipeline.feature
-2. SuspensionPipeline（依賴 ACTIVE 狀態）→ suspension-pipeline.feature
-3. RestorationPipeline（依賴 SUSPENDED 狀態）→ restoration-pipeline.feature
-```
+4. 所有 Pipeline 決策寫入同一份 `${ORCH_DECISION_PATH}`
 
 ---
 
@@ -437,70 +293,131 @@ Pipeline 處理順序：
 ### Pipelines
 
 #### Pipeline: <PipelineName>
-- 狀態: clear | partial | missing
-- 觸發來源: clear | missing
+- 狀態: decided | partial | pending
 - 步驟序列: clear | missing
-- 錯誤處理: clear | missing
+- 編排模式選型:
+  - 觸發機制: decided | pending
+  - 錯誤處理策略: decided | pending
+  - 步驟間通訊: decided | pending
+  - 整合測試策略: decided | pending
 - 失敗場景: clear | partial | missing
-- 成功終態欄位: clear | partial | missing
-- 失敗終態欄位: clear | partial | missing
-- 日誌欄位: clear | partial | missing
-
-### Feature Files
-
-#### Feature: <pipeline-name>.feature
-- 狀態: clear | partial | missing
-- 整合場景: clear | partial | missing
-- 隔離成功場景: clear | partial | missing
-- 隔離失敗場景: clear | partial | missing
-- 日誌驗證場景: clear | partial | missing
 ```
 
 ### 更新規則
 
 - 每次澄清後更新對應項目狀態。
-- `missing` → `partial` → `clear`
-- 當某項目的所有子項皆為 `clear`，該項目整體標記為 `clear`。
+- `pending` → `partial` → `decided`
+- 當某 Pipeline 的所有子項皆為 `decided` 或 `clear`，該 Pipeline 整體標記為 `decided`。
+
+---
+
+## `${ORCH_DECISION_PATH}` 格式
+
+```markdown
+# Orchestration Decision
+
+> 此文件由 00-Orchestrator-Discovery 產出。
+> 01-Orchestrator-Formulation 階段讀取此文件，按照決策產出 Feature Files。
+
+## 決策日期
+<date>
+
+## 來源 ES 規格
+- 父層 ES: <PARENT_ES_SPEC_PATH>
+- 子層 ES: <CHILD_ES_SPEC_PATH>
+
+## Pipeline 決策摘要
+
+| Pipeline | 觸發機制 | 錯誤處理 | 步驟通訊 | 整合測試 |
+|----------|---------|---------|---------|---------|
+| DeploymentPipeline | 事件驅動 | 內部捕獲 | 同步串行 | 透過父層 API |
+| InstallWordPressPipeline | 直接呼叫 | 向上傳遞 | 同步串行 | 無獨立整合測試 |
+
+## Pipeline 詳細決策
+
+### DeploymentPipeline
+- **步驟序列**: StartDeployment → ProvisionInfrastructure → InstallWordPress → ConfigureWordPress → ConfigureDNS
+- **觸發機制**: 事件驅動 — CreateWebsite → WebsiteCreated 事件 → StartDeployment
+- **錯誤處理**: 內部捕獲 — HandleDeploymentFailure
+- **步驟通訊**: 同步串行
+- **整合測試**: 透過父層 API — POST /api/v1/websites
+- **成功終態**: status=ACTIVE, currentStep=CONFIGURE_DNS, progressPercentage=100
+- **失敗終態**: status=FAILED, currentStep=<failedStep>, errorMessage=(已設定)
+- **驗證方式**: GetWebsite, GetWebsiteLogs
+- **失敗場景**:
+  - 基礎設施不可連線 → 失敗於 INSTALL_WORDPRESS
+  - 資料庫不可連線 → 失敗於 CONFIGURE_WORDPRESS
+  - DNS 記錄已存在 → 失敗於 CONFIGURE_DNS
+
+### InstallWordPressPipeline
+- **步驟序列**: CreateDatabase → DeployWordPressContainer → VerifyInstallation
+- **觸發機制**: 直接呼叫 — 父層 DeploymentPipeline 的 InstallWordPress 步驟
+- **錯誤處理**: 向上傳遞 — 拋出例外，由父層 Pipeline 捕獲
+- **步驟通訊**: 同步串行
+- **整合測試**: 無獨立整合測試（由父層 DeploymentPipeline 覆蓋）
+- **成功終態**: dbName=(已設定), containerId=(已設定), wpStatus=running
+- **失敗終態**: 拋出例外，errorMessage 包含失敗原因
+- **驗證方式**: GetWebsite
+- **失敗場景**:
+  - 共享 MySQL 不可連線 → 失敗於 CreateDatabase
+  - Docker Engine 不可用 → 失敗於 DeployWordPressContainer
+  - WordPress 健康檢查失敗 → 失敗於 VerifyInstallation
+```
+
+**以上為範例格式。** 實際內容由與用戶的討論決定。
+AI 不得預填具體決策，所有決策必須來自用戶。
+
+---
+
+## AI 提案原則
+
+AI 可以根據以下資訊主動提案選項：
+
+1. **子層 ES 的觸發來源標註** — 推斷觸發機制
+2. **子層 ES 是否有錯誤處理 Command** — 推斷錯誤處理策略
+3. **Predecessors 鏈結構** — 推斷通訊模式（線性 vs 並行）
+4. **父層 ES 的 API 端點** — 推斷整合測試策略
+5. **用戶的上下文** — 若用戶提到 Kafka、gRPC 等，優先推薦對應模式
+
+**但最終決策權在用戶。** AI 提案時標記推薦選項，但不代替用戶決定。
 
 ---
 
 ## 核心約束
 
 ### C1: 從 ES 推導，不憑空假設
-所有 Pipeline 的步驟序列、失敗場景、驗證欄位必須可追溯至 ES 規格中的具體內容。不添加 ES 中未提及的步驟或欄位。
+所有 Pipeline 的步驟序列必須可追溯至 ES 規格中的 Predecessors 鏈。不添加 ES 中未定義的步驟。
 
-### C2: Propose First, Ask Later
-ES 規格是結構化的輸入，AI 應先一次性產出完整的 Feature File 草稿，再針對不確定處進行澄清。不逐條提問。
+### C2: 編排模式由用戶決定，不硬編碼
+觸發機制、錯誤處理策略、通訊模式、整合測試策略必須透過 QA 與用戶確認。AI 可根據 ES 線索提案推薦，但不直接假設。
 
-### C3: 整合 + 隔離分離
-每個 Pipeline 必須包含整合場景和隔離場景。整合場景驗證端到端串接，隔離場景驗證 Pipeline 內部邏輯。
+### C3: 不實作程式碼
+本階段只產出決策文件，不寫任何程式碼，不產出 Feature File。Feature File 由 01-Orchestrator-Formulation 階段產出。
 
-### C4: Setup Given 隔離原則
-隔離場景的 Background 必須使用 Setup Given（直接呼叫 Service），不透過 API，避免自動觸發 Pipeline。
+### C4: 嚴格遵守用戶決策
+用戶選擇的編排模式寫入 `orch.md`，即使 AI 認為有更好的選項。
 
-### C5: 透過父層 API 驗證
-所有後置條件驗證必須透過父層 Read Model（API），不使用內部狀態檢查。與 System-Actor Feature 的驗證原則一致。
-
-### C6: 重用優先
-最大化重用既有 User-Actor 和 System-Actor 的 Given / When / Then 步驟，僅在必要時新增 Bridge 步驟。
+### C5: 增量支援
+若未來新增 Pipeline 或更換編排模式，可重新執行本階段更新決策。
 
 ---
 
 ## 完成條件
 
-當知識地圖所有 Pipeline 和 Feature File 項目皆為 `clear`：
+當知識地圖所有 Pipeline 皆為 `decided`（`${ORCH_DECISION_PATH}` 中無 `(待決策)` 標記）：
 
 ```
-編排流程探索已完成：
-- ${ORCHESTRATOR_FEATURE_DIR}/*.feature（X 個 Pipeline Feature）
-  - 共 I 個整合場景 + J 個隔離成功場景 + K 個隔離失敗場景
+編排模式探索已完成：
+- ${ORCH_DECISION_PATH}
+- N 個 Pipeline 已完成編排模式決策
 
-可進入 Step Template 階段（01-Orchestrator-Step-Templates），
-或提出新的 Pipeline 進行增量更新。
+可進入 01-Orchestrator-Formulation 階段，讀取此決策文件產出 Feature Files。
 ```
 
 ---
 
 **文件建立日期**：2025-02-15
-**文件版本**：Orchestrator Discovery Version 1.0
+**文件更新日期**：2026-02-16
+**文件版本**：Orchestrator Discovery Version 3.0
 **適用框架**：Python + Behave + SQLAlchemy + Testcontainers
+**設計模式**：Discovery-Decision-Formulation Pipeline

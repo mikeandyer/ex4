@@ -5,7 +5,7 @@ from behave import when
 
 @when('系統對網站 "{website_id}" 驗證 WordPress 安裝')
 def step_impl(context, website_id):
-    """[事件風暴部位: System Command - VerifyInstallation]"""
+
     service = context.services.verify_installation
 
     try:

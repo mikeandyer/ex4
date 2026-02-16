@@ -17,8 +17,10 @@ class Base(DeclarativeBase):
 
 # 匯入所有 Models（讓 Alembic 可以偵測）
 from app.models.user import User, UserPlan
-from app.models.website import Website, WebsiteStatus, IndustryType
+from app.models.website import Website, WebsiteStatus, IndustryType, WebsiteSubStatus
 from app.models.website_log import WebsiteLog, LogType, LogStatus
+from app.models.subscription import Subscription, SubscriptionStatus
+from app.models.domain import Domain, DomainStatus
 
 __all__ = [
     "Base",
@@ -27,7 +29,12 @@ __all__ = [
     "Website",
     "WebsiteStatus",
     "IndustryType",
+    "WebsiteSubStatus",
     "WebsiteLog",
     "LogType",
     "LogStatus",
+    "Subscription",
+    "SubscriptionStatus",
+    "Domain",
+    "DomainStatus",
 ]

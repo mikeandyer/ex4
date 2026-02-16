@@ -7,7 +7,7 @@ from app.models.website_log import WebsiteLog
 
 @then('網站 "{website_id}" 的部署日誌應包含：')
 def step_impl(context, website_id):
-    """[事件風暴部位: Aggregate - WebsiteLog (DEPLOYMENT)]"""
+
     db_session = context.db_session
 
     # 查詢該網站的部署日誌

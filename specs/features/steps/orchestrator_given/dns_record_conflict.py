@@ -5,7 +5,7 @@ from behave import given
 
 @given('已建立的網站 "{website_name}" 的子網域已有 DNS 記錄')
 def step_impl(context, website_name):
-    """[事件風暴部位: Bridge Given - DNS Record Conflict]"""
+
 
     # Bridge: Name → ID 查找
     website_id = context.ids.get(website_name)

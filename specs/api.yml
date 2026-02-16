@@ -13,8 +13,16 @@ servers:
 tags:
   - name: Websites
     description: 網站管理相關操作
+  - name: Billing
+    description: 付款與訂閱管理
+  - name: Domains
+    description: 自訂網域管理
 
 paths:
+  # ==========================================
+  # Websites
+  # ==========================================
+
   /websites:
     post:
       tags:
@@ -419,6 +427,1234 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /websites/can-create:
+    get:
+      tags:
+        - Websites
+        - Billing
+      summary: 用戶 {string} 檢查是否可建立新網站
+      description: |
+        檢查用戶是否可以建立新網站，以及需要試用還是付費
+
+        **對應 Feature**: billing-check-can-create-website.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 依據試用額度判斷是否需要付費
+      operationId: checkCanCreateWebsite
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      can_create:
+                        type: boolean
+                        description: 是否可以建立網站
+                        example: true
+                      requires_payment:
+                        type: boolean
+                        description: 是否需要付費
+                        example: false
+                      trial_sites_remaining:
+                        type: integer
+                        description: 剩餘免費試用名額
+                        example: 2
+                      price_per_month:
+                        type: integer
+                        description: 每月價格（單位：分），僅在 requires_payment=true 時回傳
+                        example: 1500
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # ==========================================
+  # Billing
+  # ==========================================
+
+  /billing/prices:
+    get:
+      tags:
+        - Billing
+      summary: 查詢可用的付費方案
+      description: |
+        查詢系統提供的付費方案與價格（公開端點）
+
+        **對應 Feature**: billing-get-pricing-plans.feature
+
+        **業務規則**:
+        - 不需認證
+        - 回傳所有有效的 Stripe Price 清單
+      operationId: getPricingPlans
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PricingPlan'
+
+  /billing/checkout-sessions:
+    post:
+      tags:
+        - Billing
+      summary: 用戶 {string} 建立結帳工作階段
+      description: |
+        建立 Stripe Checkout Session，回傳結帳頁面 URL
+
+        **對應 Feature**: billing-create-checkout-session.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - price_id 必填且須為有效的 Stripe Price
+        - 若用戶無 Stripe Customer，自動建立
+      operationId: createCheckoutSession
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - price_id
+              properties:
+                price_id:
+                  type: string
+                  description: Stripe Price ID
+                  example: price_site_hosting_monthly
+                website_id:
+                  type: string
+                  description: 綁定的網站 ID（選填）
+                  example: ws_abc123
+      responses:
+        '200':
+          description: Checkout Session 建立成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      checkout_url:
+                        type: string
+                        description: Stripe 結帳頁面 URL
+                        example: "https://checkout.stripe.com/c/pay/cs_test_abc123"
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                priceIdRequired:
+                  value:
+                    success: false
+                    error:
+                      code: PRICE_ID_REQUIRED
+                      message: price_id is required
+                invalidPriceId:
+                  value:
+                    success: false
+                    error:
+                      code: INVALID_PRICE_ID
+                      message: invalid price_id
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /billing/portal-sessions:
+    post:
+      tags:
+        - Billing
+      summary: 用戶 {string} 建立帳單管理工作階段
+      description: |
+        建立 Stripe Billing Portal Session，回傳管理頁面 URL
+
+        **對應 Feature**: billing-create-billing-portal-session.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 用戶必須有 Stripe Customer 記錄
+      operationId: createBillingPortalSession
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                return_url:
+                  type: string
+                  description: 返回 URL（選填，預設導回帳單設定頁）
+                  example: "https://console.example.com/settings/billing"
+      responses:
+        '200':
+          description: Portal Session 建立成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      portal_url:
+                        type: string
+                        description: Stripe Billing Portal URL
+                        example: "https://billing.stripe.com/p/session/test_abc123"
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 無帳單帳戶
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: NO_BILLING_ACCOUNT
+                  message: no billing account found
+
+  /billing/subscription:
+    get:
+      tags:
+        - Billing
+      summary: 用戶 {string} 查詢訂閱狀態
+      description: |
+        查詢用戶當前的訂閱狀態
+
+        **對應 Feature**: billing-get-subscription.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 回傳有效訂閱（ACTIVE, TRIALING, PAST_DUE）或 null
+      operationId: getSubscription
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    nullable: true
+                    $ref: '#/components/schemas/SubscriptionDetails'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /billing/invoices:
+    get:
+      tags:
+        - Billing
+      summary: 用戶 {string} 查詢發票紀錄
+      description: |
+        查詢用戶的歷史發票清單
+
+        **對應 Feature**: billing-get-invoices.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 用戶須有 Stripe Customer 記錄
+        - 支援 limit 參數
+      operationId: getInvoices
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: 回傳筆數上限
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+            example: 10
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Invoice'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /billing/payment-methods:
+    get:
+      tags:
+        - Billing
+      summary: 用戶 {string} 查詢已儲存的付款方式
+      description: |
+        查詢用戶已儲存的付款方式（信用卡）
+
+        **對應 Feature**: billing-get-payment-methods.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 用戶須有 Stripe Customer 記錄
+      operationId: getPaymentMethods
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PaymentMethod'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /billing/webhook:
+    post:
+      tags:
+        - Billing
+      summary: Stripe webhook 回呼端點
+      description: |
+        接收 Stripe webhook 事件通知
+
+        **對應 Feature**: billing-handle-stripe-webhook.feature
+
+        **業務規則**:
+        - webhook 簽章必須驗證通過
+        - 處理事件：checkout.session.completed, customer.subscription.updated, customer.subscription.deleted
+        - 不支援的事件類型回傳 200 但不做狀態變更
+      operationId: handleStripeWebhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Stripe Event 原始 payload（需 raw body 進行簽章驗證）
+      responses:
+        '200':
+          description: 事件已處理
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  received:
+                    type: boolean
+                    example: true
+        '400':
+          description: 簽章驗證失敗
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: INVALID_SIGNATURE
+                  message: invalid webhook signature
+
+  # ==========================================
+  # Domains
+  # ==========================================
+
+  /domains:
+    post:
+      tags:
+        - Domains
+      summary: 用戶 {string} 註冊網域 {string}
+      description: |
+        註冊一個自訂網域，偵測 DNS 供應商並回傳 DNS 設定指引
+
+        **對應 Feature**: domains-register-domain.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - domain 必填且須為有效格式
+        - 同一 domain 不可被其他用戶註冊
+      operationId: registerDomain
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - domain
+              properties:
+                domain:
+                  type: string
+                  description: 網域名稱
+                  example: example.com
+      responses:
+        '201':
+          description: 網域註冊成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: dom_abc123
+                      domain:
+                        type: string
+                        example: example.com
+                      status:
+                        $ref: '#/components/schemas/DomainStatus'
+                      setup_instructions:
+                        $ref: '#/components/schemas/DNSSetupInstructions'
+                      provider:
+                        $ref: '#/components/schemas/DNSProviderInfo'
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                domainRequired:
+                  value:
+                    success: false
+                    error:
+                      code: DOMAIN_REQUIRED
+                      message: domain is required
+                invalidFormat:
+                  value:
+                    success: false
+                    error:
+                      code: INVALID_DOMAIN_FORMAT
+                      message: invalid domain format
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 網域已被註冊
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: DOMAIN_ALREADY_REGISTERED
+                  message: domain already registered
+
+    get:
+      tags:
+        - Domains
+      summary: 用戶 {string} 查詢其網域清單
+      description: |
+        查詢用戶擁有的所有網域清單
+
+        **對應 Feature**: domains-list-domains.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 回傳所有未軟刪除的網域
+      operationId: listDomains
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      domains:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/DomainSummary'
+                      total:
+                        type: integer
+                        example: 2
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /domains/quota:
+    get:
+      tags:
+        - Domains
+      summary: 用戶 {string} 查詢網域配額
+      description: |
+        查詢用戶的網域配額資訊
+
+        **對應 Feature**: domains-get-domain-quota.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 配額公式：2 + (付費網站數 × 2)
+      operationId: getDomainQuota
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                        description: 配額上限
+                        example: 4
+                      used:
+                        type: integer
+                        description: 已使用（已驗證網域數）
+                        example: 1
+                      remaining:
+                        type: integer
+                        description: 剩餘配額
+                        example: 3
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /domains/detect-provider:
+    get:
+      tags:
+        - Domains
+      summary: 用戶 {string} 偵測網域 {string} 的 DNS 供應商
+      description: |
+        透過 nameserver 查詢偵測 DNS 供應商
+
+        **對應 Feature**: domains-detect-dns-provider.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 不需已註冊網域，直接接受 domain 字串
+      operationId: detectDNSProvider
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain
+          in: query
+          required: true
+          description: 網域名稱
+          schema:
+            type: string
+            example: example.com
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/DNSProviderInfo'
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /domains/{domain_id}:
+    get:
+      tags:
+        - Domains
+      summary: 用戶 {string} 查詢網域 {string} 的詳細資訊
+      description: |
+        查詢單一網域的完整詳細資訊
+
+        **對應 Feature**: domains-get-domain.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 用戶必須擁有該網域
+        - PENDING_DNS 狀態附帶設定指引
+      operationId: getDomain
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain_id
+          in: path
+          required: true
+          description: 網域 ID
+          schema:
+            type: string
+            example: dom_abc123
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/DomainDetails'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 網域不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Domains
+      summary: 用戶 {string} 刪除網域 {string}
+      description: |
+        軟刪除網域，清除 Cloudflare 主機名稱
+
+        **對應 Feature**: domains-delete-domain.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 用戶必須擁有該網域
+        - 網域不可處於 LINKED 狀態
+      operationId: deleteDomain
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain_id
+          in: path
+          required: true
+          description: 網域 ID
+          schema:
+            type: string
+            example: dom_abc123
+      responses:
+        '200':
+          description: 刪除成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      domain_id:
+                        type: string
+                        example: dom_abc123
+                      deleted_at:
+                        type: string
+                        format: date-time
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足或網域仍在綁定中
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                forbidden:
+                  value:
+                    success: false
+                    error:
+                      code: FORBIDDEN
+                      message: forbidden
+                stillLinked:
+                  value:
+                    success: false
+                    error:
+                      code: DOMAIN_STILL_LINKED
+                      message: domain must be unlinked before deletion
+        '404':
+          description: 網域不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /domains/{domain_id}/check-dns:
+    post:
+      tags:
+        - Domains
+      summary: 用戶 {string} 檢查網域 {string} 的 DNS 傳播
+      description: |
+        查詢 DNS 傳播狀態，檢查 A 記錄與 CNAME 傳播率
+
+        **對應 Feature**: domains-check-dns-propagation.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 用戶必須擁有該網域
+        - 網域狀態必須為 PENDING_DNS
+        - 查詢 10 個公開 DNS 解析器
+      operationId: checkDNSPropagation
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain_id
+          in: path
+          required: true
+          description: 網域 ID
+          schema:
+            type: string
+            example: dom_abc123
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/DNSPropagationResult'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足或狀態不符
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /domains/{domain_id}/verify-dns:
+    post:
+      tags:
+        - Domains
+      summary: 用戶 {string} 驗證網域 {string} 的 DNS
+      description: |
+        驗證 DNS 傳播並建立 Cloudflare 自訂主機名稱
+
+        **對應 Feature**: domains-verify-dns.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 網域狀態必須為 PENDING_DNS
+        - DNS 傳播率須達 50% 以上
+        - 網域配額不可超限
+      operationId: verifyDNS
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain_id
+          in: path
+          required: true
+          description: 網域 ID
+          schema:
+            type: string
+            example: dom_abc123
+      responses:
+        '200':
+          description: 驗證成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      domain_id:
+                        type: string
+                        example: dom_abc123
+                      status:
+                        $ref: '#/components/schemas/DomainStatus'
+                      verified_at:
+                        type: string
+                        format: date-time
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足、狀態不符、傳播率不足或配額超限
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                insufficientPropagation:
+                  value:
+                    success: false
+                    error:
+                      code: DNS_PROPAGATION_INSUFFICIENT
+                      message: "DNS propagation insufficient: A record 30%, CNAME 20%"
+                quotaExceeded:
+                  value:
+                    success: false
+                    error:
+                      code: DOMAIN_QUOTA_EXCEEDED
+                      message: "domain quota exceeded: 2/2 verified domains"
+
+  /domains/{domain_id}/link:
+    post:
+      tags:
+        - Domains
+      summary: 用戶 {string} 將網域 {string} 綁定至網站 {string}
+      description: |
+        將已驗證的網域綁定至指定網站（非同步操作）
+
+        **對應 Feature**: domains-link-domain-to-website.feature
+
+        **業務規則**:
+        - 網域狀態必須為 VERIFIED
+        - 網站狀態必須為 ACTIVE
+        - 網站尚未綁定其他網域
+        - 綁定為非同步操作，進度透過 SSE 推送
+      operationId: linkDomainToWebsite
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain_id
+          in: path
+          required: true
+          description: 網域 ID
+          schema:
+            type: string
+            example: dom_abc123
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - website_id
+              properties:
+                website_id:
+                  type: string
+                  description: 要綁定的網站 ID
+                  example: ws_abc123
+      responses:
+        '202':
+          description: 綁定操作已接受（非同步處理中）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      domain_id:
+                        type: string
+                        example: dom_abc123
+                      website_id:
+                        type: string
+                        example: ws_abc123
+                      message:
+                        type: string
+                        example: link operation started
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足或狀態不符
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /domains/{domain_id}/unlink:
+    post:
+      tags:
+        - Domains
+      summary: 用戶 {string} 將網域 {string} 從網站解綁
+      description: |
+        將網域從網站解綁（非同步操作）
+
+        **對應 Feature**: domains-unlink-domain-from-website.feature
+
+        **業務規則**:
+        - 網域狀態必須為 LINKED
+        - 解綁為非同步操作，進度透過 SSE 推送
+      operationId: unlinkDomainFromWebsite
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain_id
+          in: path
+          required: true
+          description: 網域 ID
+          schema:
+            type: string
+            example: dom_abc123
+      responses:
+        '202':
+          description: 解綁操作已接受（非同步處理中）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      domain_id:
+                        type: string
+                        example: dom_abc123
+                      message:
+                        type: string
+                        example: unlink operation started
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足或狀態不符
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /domains/{domain_id}/relink:
+    post:
+      tags:
+        - Domains
+      summary: 用戶 {string} 將網域 {string} 移轉至網站 {string}
+      description: |
+        將已綁定的網域移轉至另一個網站（非同步操作）
+
+        **對應 Feature**: domains-relink-domain-to-website.feature
+
+        **業務規則**:
+        - 網域狀態必須為 LINKED
+        - 目標網站須為 ACTIVE 且未綁定其他網域
+        - 目標不可與目前綁定的網站相同
+      operationId: relinkDomainToWebsite
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain_id
+          in: path
+          required: true
+          description: 網域 ID
+          schema:
+            type: string
+            example: dom_abc123
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - new_website_id
+              properties:
+                new_website_id:
+                  type: string
+                  description: 目標網站 ID
+                  example: ws_def456
+      responses:
+        '202':
+          description: 移轉操作已接受（非同步處理中）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      domain_id:
+                        type: string
+                        example: dom_abc123
+                      new_website_id:
+                        type: string
+                        example: ws_def456
+                      message:
+                        type: string
+                        example: relink operation started
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足或狀態不符
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /domains/{domain_id}/link-progress:
+    get:
+      tags:
+        - Domains
+      summary: 用戶 {string} 訂閱網域 {string} 的綁定進度
+      description: |
+        透過 SSE 即時串流綁定操作的進度
+
+        **對應 Feature**: domains-get-link-progress.feature
+      operationId: getLinkProgress
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: SSE 串流
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/DomainProgressEvent'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /domains/{domain_id}/unlink-progress:
+    get:
+      tags:
+        - Domains
+      summary: 用戶 {string} 訂閱網域 {string} 的解綁進度
+      description: |
+        透過 SSE 即時串流解綁操作的進度
+
+        **對應 Feature**: domains-get-unlink-progress.feature
+      operationId: getUnlinkProgress
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: SSE 串流
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/DomainProgressEvent'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /domains/{domain_id}/relink-progress:
+    get:
+      tags:
+        - Domains
+      summary: 用戶 {string} 訂閱網域 {string} 的移轉進度
+      description: |
+        透過 SSE 即時串流移轉操作的進度
+
+        **對應 Feature**: domains-get-relink-progress.feature
+      operationId: getRelinkProgress
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: domain_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: SSE 串流
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/DomainProgressEvent'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
 components:
   schemas:
     Error:
@@ -443,6 +1679,16 @@ components:
       type: string
       enum: [PROVISIONING, DEPLOYING, ACTIVE, SUSPENDED, FAILED, DELETED]
       description: 網站狀態
+
+    WebsiteSubStatus:
+      type: string
+      enum: [NONE, TRIAL, TRIAL_EXPIRED, ACTIVE, PAST_DUE, CANCELED]
+      description: 網站訂閱狀態
+
+    SubscriptionStatus:
+      type: string
+      enum: [INCOMPLETE, TRIALING, ACTIVE, PAST_DUE, CANCELED, UNPAID, PAUSED]
+      description: 訂閱狀態
 
     IndustryType:
       type: string
@@ -490,6 +1736,8 @@ components:
           example: my-blog-abc123
         status:
           $ref: '#/components/schemas/WebsiteStatus'
+        subscription_status:
+          $ref: '#/components/schemas/WebsiteSubStatus'
         current_step:
           type: string
           description: 目前部署步驟
@@ -536,6 +1784,116 @@ components:
           description: 部署完成時間
           example: "2024-01-15T10:35:00Z"
 
+    PricingPlan:
+      type: object
+      properties:
+        price_id:
+          type: string
+          description: Stripe Price ID
+          example: price_site_hosting_monthly
+        product_name:
+          type: string
+          description: 產品名稱
+          example: Site Hosting
+        amount:
+          type: integer
+          description: 價格（單位：分）
+          example: 1500
+        currency:
+          type: string
+          description: 幣別
+          example: usd
+        interval:
+          type: string
+          description: 收費週期
+          enum: [month, year]
+          example: month
+
+    SubscriptionDetails:
+      type: object
+      properties:
+        subscription_id:
+          type: string
+          description: Stripe Subscription ID
+          example: sub_hosting_001
+        status:
+          $ref: '#/components/schemas/SubscriptionStatus'
+        price_id:
+          type: string
+          description: Stripe Price ID
+          example: price_site_hosting_monthly
+        website_id:
+          type: string
+          description: 綁定的網站 ID
+          example: ws_abc123
+        current_period_start:
+          type: string
+          format: date-time
+          example: "2024-01-15T00:00:00Z"
+        current_period_end:
+          type: string
+          format: date-time
+          example: "2024-02-15T00:00:00Z"
+        cancel_at_period_end:
+          type: boolean
+          description: 是否在週期結束時取消
+          example: false
+
+    Invoice:
+      type: object
+      properties:
+        invoice_id:
+          type: string
+          description: Stripe Invoice ID
+          example: inv_001
+        amount:
+          type: integer
+          description: 金額（單位：分）
+          example: 1500
+        currency:
+          type: string
+          example: usd
+        status:
+          type: string
+          enum: [draft, open, paid, uncollectible, void]
+          example: paid
+        created_at:
+          type: string
+          format: date-time
+          example: "2024-01-15T00:00:00Z"
+        pdf_url:
+          type: string
+          description: 發票 PDF 下載 URL
+          example: "https://pay.stripe.com/invoice/acct_123/test_456/pdf"
+
+    PaymentMethod:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Stripe Payment Method ID
+          example: pm_visa1
+        brand:
+          type: string
+          description: 卡片品牌
+          example: visa
+        last4:
+          type: string
+          description: 卡號末四碼
+          example: "4242"
+        exp_month:
+          type: integer
+          description: 到期月份
+          example: 12
+        exp_year:
+          type: integer
+          description: 到期年份
+          example: 2025
+        is_default:
+          type: boolean
+          description: 是否為預設付款方式
+          example: true
+
     LogEntry:
       type: object
       properties:
@@ -562,6 +1920,176 @@ components:
           format: date-time
           description: 日誌時間
           example: "2024-01-15T10:31:30Z"
+
+    DomainStatus:
+      type: string
+      enum: [PENDING_DNS, VERIFIED, LINKED, FAILED]
+      description: 網域狀態
+
+    DomainSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          example: dom_abc123
+        domain:
+          type: string
+          example: example.com
+        status:
+          $ref: '#/components/schemas/DomainStatus'
+        website_id:
+          type: string
+          nullable: true
+          example: ws_abc123
+        website_name:
+          type: string
+          nullable: true
+          example: My Blog
+        linked_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    DomainDetails:
+      type: object
+      properties:
+        id:
+          type: string
+          example: dom_abc123
+        domain:
+          type: string
+          example: example.com
+        status:
+          $ref: '#/components/schemas/DomainStatus'
+        verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        error:
+          type: string
+          nullable: true
+        website_id:
+          type: string
+          nullable: true
+        website_name:
+          type: string
+          nullable: true
+        linked_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        setup_instructions:
+          $ref: '#/components/schemas/DNSSetupInstructions'
+
+    DNSSetupInstructions:
+      type: object
+      properties:
+        a_record:
+          type: object
+          properties:
+            host:
+              type: string
+              description: A 記錄 host（root domain）
+              example: example.com
+            value:
+              type: string
+              description: A 記錄指向 IP
+              example: 203.0.113.50
+        cname_record:
+          type: object
+          properties:
+            host:
+              type: string
+              description: CNAME host（www 子網域）
+              example: www
+            value:
+              type: string
+              description: CNAME 指向目標
+              example: pointing.clouba.net
+
+    DNSProviderInfo:
+      type: object
+      properties:
+        domain:
+          type: string
+          example: example.com
+        provider:
+          type: string
+          description: 供應商名稱
+          example: GoDaddy
+        nameservers:
+          type: array
+          items:
+            type: string
+          example: ["ns1.godaddy.com", "ns2.godaddy.com"]
+        dns_settings_url:
+          type: string
+          description: 供應商 DNS 設定頁面 URL
+          nullable: true
+          example: "https://dcc.godaddy.com/manage/example.com/dns"
+        instructions:
+          type: string
+          description: 逐步設定說明
+          example: "1. 登入 GoDaddy DNS 管理頁面 2. 新增 A 記錄..."
+
+    DNSPropagationResult:
+      type: object
+      properties:
+        domain:
+          type: string
+          example: example.com
+        a_record_propagation:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: A 記錄傳播率（百分比）
+          example: 80
+        cname_propagation:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: CNAME 傳播率（百分比）
+          example: 60
+        ready_to_verify:
+          type: boolean
+          description: 是否可進行驗證（任一達 50% 以上）
+          example: true
+
+    DomainProgressEvent:
+      type: object
+      description: SSE 進度事件
+      properties:
+        domain_id:
+          type: string
+          example: dom_abc123
+        operation:
+          type: string
+          enum: [link, unlink, relink]
+        current_step:
+          type: string
+          description: 目前步驟名稱
+          example: updating_proxy
+        progress_percentage:
+          type: integer
+          minimum: 0
+          maximum: 100
+          example: 60
+        status:
+          type: string
+          enum: [in_progress, completed, failed]
+          example: in_progress
+        error:
+          type: string
+          nullable: true
 
   securitySchemes:
     BearerAuth:

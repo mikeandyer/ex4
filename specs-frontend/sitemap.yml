@@ -1,0 +1,128 @@
+# Frontend Sitemap - Single Source of Truth for all pages
+# 等同於後端的 api.yml，定義前端所有頁面的路由合約
+
+pages:
+  # ==========================================
+  # Websites
+  # ==========================================
+
+  - path: /websites
+    name: 網站列表
+    auth: required
+    api_calls:
+      - GET /websites
+    components:
+      - WebsiteCard
+    features:
+      - list-websites.feature
+
+  - path: /websites/new
+    name: 建立網站
+    auth: required
+    api_calls:
+      - GET /websites/can-create
+      - POST /websites
+    components:
+      - CreateWebsiteForm
+    features:
+      - create-website.feature
+
+  - path: /websites/:id
+    name: 網站詳情
+    auth: required
+    params:
+      - id: website_id
+    api_calls:
+      - GET /websites/{website_id}
+      - DELETE /websites/{website_id}
+    components:
+      - WebsiteDetail
+      - DeploymentProgress
+    features:
+      - view-website-detail.feature
+      - delete-website.feature
+
+  # ==========================================
+  # Billing
+  # ==========================================
+
+  - path: /billing/pricing
+    name: 方案定價
+    auth: none
+    api_calls:
+      - GET /billing/prices
+      - POST /billing/checkout-sessions
+    components:
+      - PricingCard
+    features:
+      - view-pricing.feature
+      - start-checkout.feature
+
+  - path: /billing
+    name: 帳務總覽
+    auth: required
+    api_calls:
+      - GET /billing/subscription
+      - GET /billing/invoices
+      - GET /billing/payment-methods
+      - POST /billing/portal-sessions
+    components:
+      - SubscriptionStatusCard
+      - InvoiceList
+      - PaymentMethodCard
+    features:
+      - manage-billing.feature
+
+  # ==========================================
+  # Domains
+  # ==========================================
+
+  - path: /domains
+    name: 網域列表
+    auth: required
+    api_calls:
+      - GET /domains
+      - GET /domains/quota
+    components:
+      - DomainCard
+      - DomainQuota
+    features:
+      - list-domains.feature
+
+  - path: /domains/new
+    name: 註冊網域
+    auth: required
+    api_calls:
+      - POST /domains
+    components:
+      - RegisterDomainForm
+    features:
+      - register-domain.feature
+
+  - path: /domains/:id
+    name: 網域詳情
+    auth: required
+    params:
+      - id: domain_id
+    api_calls:
+      - GET /domains/{domain_id}
+      - DELETE /domains/{domain_id}
+      - POST /domains/{domain_id}/check-dns
+      - POST /domains/{domain_id}/verify-dns
+      - POST /domains/{domain_id}/link
+      - POST /domains/{domain_id}/unlink
+      - POST /domains/{domain_id}/relink
+      - GET /domains/{domain_id}/link-progress
+      - GET /domains/{domain_id}/unlink-progress
+      - GET /domains/{domain_id}/relink-progress
+    components:
+      - DNSSetupInstructions
+      - DNSPropagationStatus
+      - DomainLinkProgress
+    features:
+      - view-domain-detail.feature
+      - setup-dns.feature
+      - link-domain.feature
+      - unlink-domain.feature
+      - relink-domain.feature
+      - delete-domain.feature

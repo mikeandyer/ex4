@@ -1,0 +1,36 @@
+
+# 所有前端規格產出物的根目錄
+SPECS_ROOT_DIR: specs-frontend
+
+# 後端規格根目錄（唯讀參考）
+BACKEND_SPECS_ROOT_DIR: specs
+
+# API 規範（唯讀，由後端擁有）
+API_SPECS_PATH: ${BACKEND_SPECS_ROOT_DIR}/api.yml
+
+# 前端 Sitemap 規範（前端擁有）
+SITEMAP_SPECS_PATH: ${SPECS_ROOT_DIR}/sitemap.yml
+
+# ===== 以下參數由使用者提供 =====
+
+# 目標 Feature 檔案的存放目錄（此次 BDD 要處理的 feature 群組）
+# 範例：
+#   建立網站 Journey  → ${SPECS_ROOT_DIR}/features/websites
+#   結帳 Journey      → ${SPECS_ROOT_DIR}/features/billing
+FEATURE_DIR: <由使用者提供> or ${SPECS_ROOT_DIR}/features
+ALL_FEATURES_DIR: ${SPECS_ROOT_DIR}/features
+
+# Step Definitions 的存放目錄
+STEP_DEFINITIONS_DIR: ${ALL_FEATURES_DIR}/steps
+
+# Fixtures 目錄（Page Objects, Auth helpers, API mocks）
+FIXTURES_DIR: ${SPECS_ROOT_DIR}/fixtures
+
+# Page Objects 目錄
+PAGE_OBJECTS_DIR: ${FIXTURES_DIR}/page-objects
+
+# Playwright 設定檔路徑
+PLAYWRIGHT_CONFIG_PATH: ${SPECS_ROOT_DIR}/playwright.config.ts
+
+# React 原始碼目錄（綠燈階段實作 React 組件的位置）
+SRC_DIR: src

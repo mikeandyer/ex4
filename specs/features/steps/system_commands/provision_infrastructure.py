@@ -7,7 +7,7 @@ use_step_matcher('re')
 
 @when('系統對網站 "(?P<website_id>[^"]*)" 配置基礎設施，CPU (?P<cpu>\\d+) 核、記憶體 "(?P<memory>[^"]*)"、儲存 "(?P<storage>[^"]*)"，類型 "(?P<infra_type>[^"]*)"')
 def step_impl(context, website_id, cpu, memory, storage, infra_type):
-    """[事件風暴部位: System Command - ProvisionInfrastructure]"""
+
     service = context.services.provision_infrastructure
     cpu = int(cpu)
 

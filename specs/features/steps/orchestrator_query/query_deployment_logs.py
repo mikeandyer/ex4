@@ -5,7 +5,7 @@ from behave import when
 
 @when('查詢已建立的網站 "{website_name}" 的部署日誌')
 def step_impl(context, website_name):
-    """[事件風暴部位: Bridge Query - GetWebsiteDeploymentLogs]"""
+
 
     # Bridge: Name → ID 查找
     website_id = context.ids.get(website_name)

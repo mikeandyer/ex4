@@ -5,7 +5,7 @@ from behave import when
 
 @when('系統對網站 "{website_id}" 部署 WordPress 容器')
 def step_impl(context, website_id):
-    """[事件風暴部位: System Command - DeployWordPressContainer]"""
+
     service = context.services.deploy_wordpress_container
 
     try:

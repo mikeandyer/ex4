@@ -54,9 +54,35 @@ Enum deployment_step {
   CONFIGURE_DNS [note: '設定 DNS']
 }
 
+Enum domain_status {
+  PENDING_DNS [note: '等待 DNS 設定']
+  VERIFIED [note: 'DNS 已驗證']
+  LINKED [note: '已綁定網站']
+  FAILED [note: '失敗']
+}
+
 Enum user_plan {
   FREE [note: '免費方案']
   PAID [note: '付費方案']
+}
+
+Enum subscription_status {
+  INCOMPLETE [note: '建立中']
+  TRIALING [note: '試用中']
+  ACTIVE [note: '有效']
+  PAST_DUE [note: '逾期']
+  CANCELED [note: '已取消']
+  UNPAID [note: '未付款']
+  PAUSED [note: '已暫停']
+}
+
+Enum website_sub_status {
+  NONE [note: '無訂閱']
+  TRIAL [note: '試用中']
+  TRIAL_EXPIRED [note: '試用到期']
+  ACTIVE [note: '訂閱有效']
+  PAST_DUE [note: '訂閱逾期']
+  CANCELED [note: '訂閱已取消']
 }
 
 // =========
@@ -68,10 +94,14 @@ Table users {
   name varchar [not null, note: '用戶名稱']
   email varchar [not null, unique, note: '電子郵件']
   plan user_plan [not null, default: 'FREE', note: '用戶方案']
+  stripe_customer_id varchar [null, unique, note: 'Stripe 客戶 ID']
+  trial_sites_allowed integer [not null, default: 1, note: '允許的免費試用網站數']
+  trial_sites_used integer [not null, default: 0, note: '已使用的免費試用網站數']
   created_at timestamp [default: `now()`, note: '建立時間']
 
   indexes {
     email [unique]
+    stripe_customer_id [unique]
   }
 
   Note: '''
@@ -79,6 +109,8 @@ Table users {
 
   約束（規格層）：
   - 免費方案用戶最多只能建立 1 個網站
+  - 前 1 個網站為免費試用（trial_sites_allowed 預設 1）
+  - 試用額度用完後需付費建立新網站
   '''
 }
 
@@ -106,6 +138,12 @@ Table websites {
   container_id varchar [null, note: 'WordPress Docker container ID']
   container_port integer [null, note: '自動分配的 port']
   wp_status varchar [null, note: 'WordPress 實例運行狀態（如 running、stopped）']
+  dns_record_id varchar [null, note: 'Cloudflare DNS 記錄 ID（用於更新或刪除 DNS 記錄）']
+  proxy_config_path varchar [null, note: 'Nginx 反向代理設定檔路徑（如 /etc/nginx/conf.d/{subdomain}.conf）']
+  is_trial boolean [not null, default: false, note: '是否為試用網站']
+  subscription_status website_sub_status [not null, default: 'NONE', note: '網站訂閱狀態']
+  trial_started_at timestamp [null, note: '試用開始時間']
+  trial_ends_at timestamp [null, note: '試用結束時間']
   linked_domain varchar [null, note: '綁定的自訂網域']
   error_message varchar [null, note: '部署失敗時的錯誤訊息']
   created_at timestamp [default: `now()`, note: '建立時間']
@@ -161,5 +199,91 @@ Table website_logs {
   約束（規格層）：
   - type 為 DEPLOYMENT 時，step 對應 deployment_step 的值
   - 日誌依時間排序
+  '''
+}
+
+// =========
+// 訂閱
+// =========
+
+Table subscriptions {
+  id varchar [primary key, note: '訂閱唯一識別碼']
+  stripe_subscription_id varchar [not null, unique, note: 'Stripe 訂閱 ID']
+  stripe_price_id varchar [not null, note: 'Stripe 價格 ID']
+  user_id varchar [ref: > users.id, not null, note: '所屬用戶 ID']
+  website_id varchar [ref: - websites.id, null, unique, note: '綁定的網站 ID（每個網站最多一筆訂閱）']
+  status subscription_status [not null, default: 'INCOMPLETE', note: '訂閱狀態']
+  current_period_start timestamp [null, note: '當期開始時間']
+  current_period_end timestamp [null, note: '當期結束時間']
+  cancel_at_period_end boolean [not null, default: false, note: '是否在週期結束時取消']
+  canceled_at timestamp [null, note: '取消時間']
+  created_at timestamp [default: `now()`, note: '建立時間']
+
+  indexes {
+    stripe_subscription_id [unique]
+    user_id
+    website_id [unique]
+  }
+
+  Note: '''
+  訂閱實體，記錄用戶針對特定網站的付費訂閱
+
+  狀態流轉（規格層）：
+  - INCOMPLETE → ACTIVE（結帳完成）
+  - ACTIVE → PAST_DUE（付款失敗）
+  - ACTIVE → CANCELED（用戶取消或 Stripe 終止）
+  - PAST_DUE → ACTIVE（重新付款成功）
+  - PAST_DUE → CANCELED（付款持續失敗）
+
+  約束（規格層）：
+  - 每個網站最多綁定一筆訂閱（website_id unique）
+  - 訂閱取消後，對應網站的 subscription_status 更新為 CANCELED
+  - 用戶無任何有效訂閱時，plan 降級為 FREE
+  '''
+}
+
+// =========
+// 網域
+// =========
+
+Table domains {
+  id varchar [primary key, note: '網域唯一識別碼']
+  user_id varchar [ref: > users.id, not null, note: '所屬用戶 ID']
+  domain varchar [not null, unique, note: '網域名稱（如 example.com）']
+  status domain_status [not null, default: 'PENDING_DNS', note: '網域狀態']
+  verified_at timestamp [null, note: 'DNS 驗證通過時間']
+  error varchar [null, note: '錯誤訊息']
+  cloudflare_hostname_id varchar [null, note: 'Cloudflare 自訂主機名稱 ID（用於 www 子網域 SSL）']
+  website_id varchar [ref: - websites.id, null, unique, note: '綁定的網站 ID（LINKED 狀態時）']
+  linked_at timestamp [null, note: '綁定網站的時間']
+  cname_target varchar [null, note: 'CNAME 指向目標（如 pointing.clouba.net）']
+  ingress_ip varchar [null, note: 'A 記錄指向的 IP 位址']
+  created_at timestamp [default: `now()`, note: '建立時間']
+  updated_at timestamp [default: `now()`, note: '更新時間']
+  deleted_at timestamp [null, note: '軟刪除時間']
+
+  indexes {
+    user_id
+    domain [unique]
+    website_id [unique]
+    status
+  }
+
+  Note: '''
+  獨立網域實體，用戶註冊的自訂網域，可綁定至網站
+
+  狀態流轉（規格層）：
+  - PENDING_DNS → VERIFIED（DNS 驗證通過）
+  - VERIFIED → LINKED（綁定至網站）
+  - LINKED → VERIFIED（從網站解綁）
+  - 任何狀態 → FAILED（操作失敗）
+
+  約束（規格層）：
+  - 每個網域名稱全域唯一（domain unique）
+  - 每個網站最多綁定一個網域（website_id unique）
+  - LINKED 狀態的網域不可刪除，須先解綁
+  - 網域配額：2 + (付費網站數 × 2)
+  - DNS 驗證需傳播率達 50% 以上（A 或 CNAME 任一達標）
+  - 刪除為軟刪除（deleted_at），同用戶可重新註冊
   '''
 }

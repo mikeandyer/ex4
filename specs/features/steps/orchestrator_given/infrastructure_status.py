@@ -5,7 +5,7 @@ from behave import given
 
 @given('已建立的網站 "{website_name}" 的基礎設施狀態為 "{status}"')
 def step_impl(context, website_name, status):
-    """[事件風暴部位: Bridge Given - Infrastructure State]"""
+
 
     # Bridge: Name → ID 查找
     website_id = context.ids.get(website_name)

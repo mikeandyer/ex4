@@ -23,8 +23,18 @@ psycopg[binary]>=3.1.0
 alembic>=1.13.0
 
 # Testing Infrastructure
-testcontainers[postgres]>=3.7.0
+testcontainers[postgres,mysql]>=3.7.0
 httpx>=0.26.0
+
+# Real Adapters (InstallWordPress sub-system)
+PyMySQL>=1.1.0
+docker>=7.0.0
+
+# Real Adapters (ConfigureDNS sub-system)
+cloudflare>=3.0.0
+
+# Real Adapters (Billing sub-system)
+stripe>=7.0.0
 
 # Authentication
 PyJWT>=2.8.0

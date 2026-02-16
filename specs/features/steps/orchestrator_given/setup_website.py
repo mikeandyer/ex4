@@ -15,9 +15,7 @@ _INDUSTRY_MAP = {v.upper().replace(" ", "_").replace("&", "AND"): v for v in VAL
 
 @given('使用者 "{user_name}" 已建立網站，名稱 "{name}"，產業 "{industry}"')
 def step_impl(context, user_name, name, industry):
-    """[事件風暴部位: Setup Given - Direct Website Creation]
-    直接透過 WebsiteService 建立網站，不透過 API，不觸發自動部署。
-    """
+    """直接透過 WebsiteService 建立網站，不透過 API，不觸發自動部署。"""
 
     # 取得使用者 ID
     user_id = context.ids.get(user_name)
