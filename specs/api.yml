@@ -1,0 +1,574 @@
+openapi: 3.0.3
+info:
+  title: Website Builder API
+  description: Website Builder 平台的 RESTful API 規範
+  version: 1.0.0
+
+servers:
+  - url: https://api.website-builder.com/v1
+    description: 生產環境
+  - url: https://api-staging.website-builder.com/v1
+    description: 測試環境
+
+tags:
+  - name: Websites
+    description: 網站管理相關操作
+
+paths:
+  /websites:
+    post:
+      tags:
+        - Websites
+      summary: 用戶 {string} 建立網站 {string}
+      description: |
+        建立新的 WordPress 網站
+
+        **對應 Feature**: websites-create-website.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 免費方案用戶最多只能建立 1 個網站
+        - name 必填，最多 100 字元
+        - description 若提供，須至少 3 個字且最多 100 個字
+        - industry 若提供，須為有效的 IndustryType
+      operationId: createWebsite
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                  description: 網站名稱
+                  example: My Blog
+                description:
+                  type: string
+                  maxLength: 1000
+                  description: 網站描述（3-100 個 words）
+                  example: A personal blog about technology
+                industry:
+                  $ref: '#/components/schemas/IndustryType'
+      responses:
+        '201':
+          description: 網站建立成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        description: 網站唯一識別碼
+                        example: "ws_abc123"
+                      name:
+                        type: string
+                        example: My Blog
+                      subdomain:
+                        type: string
+                        description: 自動生成的子網域
+                        example: my-blog-abc123
+                      status:
+                        $ref: '#/components/schemas/WebsiteStatus'
+                      created_at:
+                        type: string
+                        format: date-time
+                        example: "2024-01-15T10:30:00Z"
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                nameRequired:
+                  value:
+                    success: false
+                    error:
+                      code: NAME_REQUIRED
+                      message: name is required
+                nameTooLong:
+                  value:
+                    success: false
+                    error:
+                      code: NAME_TOO_LONG
+                      message: name must not exceed 100 characters
+                descriptionTooShort:
+                  value:
+                    success: false
+                    error:
+                      code: DESCRIPTION_TOO_SHORT
+                      message: description must be at least 3 words
+                invalidIndustry:
+                  value:
+                    success: false
+                    error:
+                      code: INVALID_INDUSTRY
+                      message: industry must be a valid IndustryType
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: UNAUTHORIZED
+                  message: authentication required
+        '403':
+          description: 權限不足（免費方案已達上限）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: FREE_PLAN_LIMIT
+                  message: free plan allows only 1 website
+
+    get:
+      tags:
+        - Websites
+      summary: 用戶 {string} 查詢其網站清單
+      description: |
+        查詢用戶擁有的所有網站清單
+
+        **對應 Feature**: websites-list-websites.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 回傳用戶所有網站的清單（含 name, status）
+      operationId: listWebsites
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: "ws_abc123"
+                        name:
+                          type: string
+                          example: My Blog
+                        status:
+                          $ref: '#/components/schemas/WebsiteStatus'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /websites/{website_id}:
+    get:
+      tags:
+        - Websites
+      summary: 用戶 {string} 查詢網站 {string} 的詳細資訊
+      description: |
+        查詢單一網站的完整詳細資訊
+
+        **對應 Feature**: websites-get-website.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 用戶必須擁有該網站
+        - 網站必須存在
+        - 根據網站狀態回傳對應欄位
+      operationId: getWebsite
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: website_id
+          in: path
+          required: true
+          description: 網站 ID
+          schema:
+            type: string
+            example: ws_abc123
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/WebsiteDetails'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: FORBIDDEN
+                  message: forbidden
+        '404':
+          description: 網站不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: NOT_FOUND
+                  message: not found
+
+    delete:
+      tags:
+        - Websites
+      summary: 用戶 {string} 永久刪除網站 {string}
+      description: |
+        永久刪除網站，移除所有託管資源
+
+        **對應 Feature**: websites-permanently-delete-website.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 用戶必須擁有該網站
+        - 網站必須存在
+        - 刪除後所有託管資源被清除
+      operationId: permanentlyDeleteWebsite
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: website_id
+          in: path
+          required: true
+          description: 網站 ID
+          schema:
+            type: string
+            example: ws_abc123
+      responses:
+        '200':
+          description: 刪除成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      website_id:
+                        type: string
+                        example: ws_abc123
+                      deleted_at:
+                        type: string
+                        format: date-time
+                        example: "2024-01-15T10:30:00Z"
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: FORBIDDEN
+                  message: forbidden
+        '404':
+          description: 網站不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                error:
+                  code: NOT_FOUND
+                  message: not found
+
+  /websites/{website_id}/logs:
+    get:
+      tags:
+        - Websites
+      summary: 用戶 {string} 查詢網站 {string} 的日誌
+      description: |
+        查詢網站的部署/運行日誌
+
+        **對應 Feature**: websites-get-website-logs.feature
+
+        **業務規則**:
+        - 用戶必須已認證
+        - 用戶必須擁有該網站
+        - 支援依 type 篩選（deployment / runtime）
+        - 支援分頁（limit, offset）
+      operationId: getWebsiteLogs
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: website_id
+          in: path
+          required: true
+          description: 網站 ID
+          schema:
+            type: string
+            example: ws_abc123
+        - name: type
+          in: query
+          required: false
+          description: 日誌類型篩選
+          schema:
+            type: string
+            enum: [deployment, runtime]
+        - name: limit
+          in: query
+          required: false
+          description: 每頁筆數
+          schema:
+            type: integer
+            default: 50
+            example: 50
+        - name: offset
+          in: query
+          required: false
+          description: 跳過筆數
+          schema:
+            type: integer
+            default: 0
+            example: 0
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      logs:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/LogEntry'
+                      total:
+                        type: integer
+                        description: 總筆數
+                        example: 150
+                      limit:
+                        type: integer
+                        example: 50
+                      offset:
+                        type: integer
+                        example: 0
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              description: 錯誤代碼
+              example: UNAUTHORIZED
+            message:
+              type: string
+              description: 錯誤訊息
+              example: authentication required
+
+    WebsiteStatus:
+      type: string
+      enum: [PROVISIONING, DEPLOYING, ACTIVE, SUSPENDED, FAILED, DELETED]
+      description: 網站狀態
+
+    IndustryType:
+      type: string
+      enum:
+        - Food & Beverage
+        - Technology
+        - Healthcare
+        - Education
+        - Retail
+        - Professional Services
+        - Real Estate
+        - Beauty & Wellness
+        - Travel & Hospitality
+        - Creative & Design
+        - Arts & Entertainment
+        - Finance & Insurance
+        - Construction
+        - Nonprofit
+        - Automotive
+        - Sports & Fitness
+        - Media & Publishing
+        - Other
+      description: 產業類別（共 18 種）
+
+    WebsiteDetails:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 網站唯一識別碼
+          example: ws_abc123
+        name:
+          type: string
+          description: 網站名稱
+          example: My Blog
+        description:
+          type: string
+          description: 網站描述
+          example: A personal blog
+        industry:
+          $ref: '#/components/schemas/IndustryType'
+        subdomain:
+          type: string
+          description: 子網域
+          example: my-blog-abc123
+        status:
+          $ref: '#/components/schemas/WebsiteStatus'
+        current_step:
+          type: string
+          description: 目前部署步驟
+          example: Installing WordPress
+        progress_percentage:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: 部署進度百分比
+          example: 75
+        wordpress_url:
+          type: string
+          description: WordPress 網站 URL（部署完成後）
+          example: https://my-blog-abc123.website-builder.com
+        wp_admin_url:
+          type: string
+          description: WP 管理後台 URL（部署完成後）
+          example: https://my-blog-abc123.website-builder.com/wp-admin
+        wp_admin_user:
+          type: string
+          description: WP 管理員帳號（部署完成後）
+          example: admin
+        linked_domain:
+          type: string
+          description: 綁定的自訂網域
+          example: myblog.com
+        error_message:
+          type: string
+          description: 部署失敗時的錯誤訊息
+          example: Resource limit exceeded
+        created_at:
+          type: string
+          format: date-time
+          description: 建立時間
+          example: "2024-01-15T10:30:00Z"
+        deployment_started_at:
+          type: string
+          format: date-time
+          description: 部署開始時間
+          example: "2024-01-15T10:31:00Z"
+        deployment_completed_at:
+          type: string
+          format: date-time
+          description: 部署完成時間
+          example: "2024-01-15T10:35:00Z"
+
+    LogEntry:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [deployment, runtime]
+          description: 日誌類型
+          example: deployment
+        step:
+          type: integer
+          description: 部署步驟編號（僅 deployment 類型）
+          example: 1
+        status:
+          type: string
+          enum: [running, completed, failed]
+          description: 步驟狀態
+          example: completed
+        message:
+          type: string
+          description: 日誌訊息
+          example: Installing WordPress core
+        timestamp:
+          type: string
+          format: date-time
+          description: 日誌時間
+          example: "2024-01-15T10:31:30Z"
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Bearer Token 認證
+
+security:
+  - BearerAuth: []

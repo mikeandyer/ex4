@@ -1,0 +1,165 @@
+// Website Builder - Entity Relationship Model
+// 從 ES Aggregates 與 Feature Files 推導
+
+// =========
+// 列舉型別
+// =========
+
+Enum website_status {
+  PROVISIONING [note: '建立中']
+  DEPLOYING [note: '部署中']
+  ACTIVE [note: '上線中']
+  SUSPENDED [note: '已暫停']
+  FAILED [note: '部署失敗']
+  DELETED [note: '已刪除']
+}
+
+Enum industry_type {
+  FOOD_BEVERAGE [note: 'Food & Beverage（餐飲）']
+  TECHNOLOGY [note: 'Technology（科技）']
+  HEALTHCARE [note: 'Healthcare（醫療健康）']
+  EDUCATION [note: 'Education（教育）']
+  RETAIL [note: 'Retail（零售）']
+  PROFESSIONAL_SERVICES [note: 'Professional Services（專業服務）']
+  REAL_ESTATE [note: 'Real Estate（房地產）']
+  BEAUTY_WELLNESS [note: 'Beauty & Wellness（美容保健）']
+  TRAVEL_HOSPITALITY [note: 'Travel & Hospitality（旅遊餐旅）']
+  CREATIVE_DESIGN [note: 'Creative & Design（創意設計）']
+  ARTS_ENTERTAINMENT [note: 'Arts & Entertainment（藝術娛樂）']
+  FINANCE_INSURANCE [note: 'Finance & Insurance（金融保險）']
+  CONSTRUCTION [note: 'Construction（營建工程）']
+  NONPROFIT [note: 'Nonprofit（非營利組織）']
+  AUTOMOTIVE [note: 'Automotive（汽車）']
+  SPORTS_FITNESS [note: 'Sports & Fitness（運動健身）']
+  MEDIA_PUBLISHING [note: 'Media & Publishing（媒體出版）']
+  OTHER [note: 'Other（其他）']
+}
+
+Enum log_type {
+  DEPLOYMENT [note: '部署日誌']
+  RUNTIME [note: '運行日誌']
+}
+
+Enum log_status {
+  RUNNING [note: '執行中']
+  COMPLETED [note: '已完成']
+  FAILED [note: '失敗']
+}
+
+Enum deployment_step {
+  START_DEPLOYMENT [note: '啟動部署']
+  PROVISION_INFRASTRUCTURE [note: '配置基礎設施']
+  INSTALL_WORDPRESS [note: '安裝 WordPress']
+  CONFIGURE_WORDPRESS [note: '設定 WordPress']
+  CONFIGURE_DNS [note: '設定 DNS']
+}
+
+Enum user_plan {
+  FREE [note: '免費方案']
+  PAID [note: '付費方案']
+}
+
+// =========
+// 用戶
+// =========
+
+Table users {
+  id varchar [primary key, note: '用戶唯一識別碼']
+  name varchar [not null, note: '用戶名稱']
+  email varchar [not null, unique, note: '電子郵件']
+  plan user_plan [not null, default: 'FREE', note: '用戶方案']
+  created_at timestamp [default: `now()`, note: '建立時間']
+
+  indexes {
+    email [unique]
+  }
+
+  Note: '''
+  用戶實體
+
+  約束（規格層）：
+  - 免費方案用戶最多只能建立 1 個網站
+  '''
+}
+
+// =========
+// 網站
+// =========
+
+Table websites {
+  id varchar [primary key, note: '網站唯一識別碼']
+  user_id varchar [ref: > users.id, not null, note: '擁有者用戶 ID']
+  name varchar(100) [not null, note: '網站名稱，最多 100 字元']
+  description varchar(1000) [null, note: '網站描述，3-100 個字（words）']
+  industry industry_type [null, note: '產業類別']
+  subdomain varchar [not null, unique, note: '自動生成的子網域']
+  status website_status [not null, default: 'PROVISIONING', note: '網站狀態']
+  current_step varchar [null, note: '目前部署步驟']
+  progress_percentage integer [not null, default: 0, note: '部署進度百分比 0-100']
+  wordpress_url varchar [null, note: 'WordPress 網站 URL（部署完成後）']
+  wp_admin_url varchar [null, note: 'WP 管理後台 URL（部署完成後）']
+  wp_admin_user varchar [null, note: 'WP 管理員帳號（部署完成後）']
+  wp_admin_password varchar [null, note: 'WP 管理員密碼（部署完成後）']
+  db_name varchar [null, note: 'MySQL database 名稱（隨機 UUID 生成）']
+  db_user varchar [null, note: 'MySQL 帳號（隨機 UUID 生成）']
+  db_password varchar [null, note: 'MySQL 密碼（隨機 UUID 生成）']
+  container_id varchar [null, note: 'WordPress Docker container ID']
+  container_port integer [null, note: '自動分配的 port']
+  wp_status varchar [null, note: 'WordPress 實例運行狀態（如 running、stopped）']
+  linked_domain varchar [null, note: '綁定的自訂網域']
+  error_message varchar [null, note: '部署失敗時的錯誤訊息']
+  created_at timestamp [default: `now()`, note: '建立時間']
+  deployment_started_at timestamp [null, note: '部署開始時間']
+  deployment_completed_at timestamp [null, note: '部署完成時間']
+
+  indexes {
+    user_id
+    subdomain [unique]
+    status
+  }
+
+  Note: '''
+  網站實體，代表用戶建立的 WordPress 網站
+
+  狀態流轉（規格層）：
+  - PROVISIONING → DEPLOYING → ACTIVE
+  - PROVISIONING → DEPLOYING → FAILED
+  - ACTIVE → SUSPENDED
+  - SUSPENDED → ACTIVE
+  - 任何狀態 → DELETED（永久刪除）
+
+  約束（規格層）：
+  - name 必填，最多 100 字元
+  - description 若提供，須至少 3 個 words 且最多 100 個 words
+  - subdomain 必須唯一
+  '''
+}
+
+// =========
+// 網站日誌
+// =========
+
+Table website_logs {
+  id integer [primary key, increment, note: '日誌唯一識別碼']
+  website_id varchar [ref: > websites.id, not null, note: '所屬網站 ID']
+  type log_type [not null, note: '日誌類型']
+  step varchar [null, note: '部署步驟名稱（type 為 DEPLOYMENT 時使用）']
+  status log_status [null, note: '步驟狀態（type 為 DEPLOYMENT 時使用）']
+  message varchar [not null, note: '日誌訊息']
+  timestamp timestamp [default: `now()`, note: '日誌時間']
+
+  indexes {
+    website_id
+    type
+    step
+    timestamp
+  }
+
+  Note: '''
+  網站日誌實體，記錄部署日誌與運行日誌
+
+  約束（規格層）：
+  - type 為 DEPLOYMENT 時，step 對應 deployment_step 的值
+  - 日誌依時間排序
+  '''
+}

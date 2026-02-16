@@ -1,0 +1,91 @@
+# ============================================================================
+# Docker Compose 設定檔（docker-compose.yml）
+# ============================================================================
+#
+# 📌 這個檔案是什麼？
+#    Docker Compose 是用來「一鍵啟動」多個 Docker 容器的工具
+#    這個檔案定義了開發時需要的服務（目前只有 PostgreSQL 資料庫）
+#
+# 📌 這個檔案是給「開發」用的，不是給「測試」用的！
+#
+#    docker-compose.yml（你現在看的）       environment.py（testcontainers）
+#    ═══════════════════════════════       ═══════════════════════════════
+#    給「開發」用的                          給「測試」用的
+#
+#    你手動啟動：                            Behave 自動啟動：
+#      docker compose up                     behave specs/features/
+#
+#    建立一個「長期」的 PostgreSQL            建立一個「暫時」的 PostgreSQL
+#      - 名稱：chapter04-postgres              - 名稱：隨機（如 tc-postgres-xyz）
+#      - 埠號：5432（固定）                     - 埠號：隨機（如 54321）
+#      - 資料庫：chapter04_dev                  - 資料庫：test
+#      - 資料會保留（有 volume）                 - 測試完就刪除（用完即丟）
+#
+#    你在開發時用瀏覽器/Postman                測試時 TestClient 自動連接
+#    手動測試 API 時連這個                     不需要你做任何事
+#
+# 📌 所以跑 BDD 測試時，就算 docker compose up 沒有啟動，
+#    測試也能正常跑，因為 testcontainers 會自己建一個獨立的容器
+#
+# 📌 使用方式：
+#    啟動：docker compose up -d     （-d = 背景執行）
+#    停止：docker compose down
+#    看狀態：docker compose ps
+#    看日誌：docker compose logs postgres
+# ============================================================================
+
+# Docker Compose 檔案格式版本（3.8 是較新的穩定版本）
+version: "3.8"
+
+# ============================================================================
+# services：定義要啟動的服務（容器）
+# ============================================================================
+services:
+
+  # --- PostgreSQL 資料庫服務 ---
+  postgres:
+    # 使用官方 PostgreSQL 15 版映像檔
+    image: postgres:15
+    # 容器名稱（方便辨識，用 docker ps 會看到這個名字）
+    container_name: chapter04-postgres
+
+    # --- 環境變數：設定 PostgreSQL 的初始帳號和資料庫 ---
+    environment:
+      POSTGRES_USER: postgres        # 資料庫管理員帳號
+      POSTGRES_PASSWORD: postgres    # 資料庫管理員密碼
+      POSTGRES_DB: chapter04_dev     # 啟動時自動建立的資料庫名稱
+
+    # --- 埠號對應 ---
+    # 格式："主機埠號:容器埠號"
+    # 把容器內的 5432 埠對應到你電腦的 5432 埠
+    # 這樣你的程式連 localhost:5432 就能連到容器裡的 PostgreSQL
+    ports:
+      - "5432:5432"
+
+    # --- 資料持久化（Volume）---
+    # 把容器內的資料庫檔案掛載到 Docker 管理的 volume
+    # 這樣就算容器停止或重建，資料也不會消失
+    # （對比 testcontainers：測試容器沒有 volume，資料用完就丟）
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    # --- 健康檢查 ---
+    # Docker 會定期檢查 PostgreSQL 是否正常運作
+    # pg_isready：PostgreSQL 內建的檢查工具，確認資料庫是否準備好接受連線
+    # interval: 5s → 每 5 秒檢查一次
+    # timeout: 5s → 每次檢查最多等 5 秒
+    # retries: 5 → 連續失敗 5 次才判定為不健康
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# ============================================================================
+# volumes：定義 Docker 管理的資料卷
+# ============================================================================
+# postgres_data：用來永久保存 PostgreSQL 的資料檔案
+# 即使執行 docker compose down，資料也會保留
+# 只有執行 docker compose down -v（加 -v 旗標）才會刪除資料卷
+volumes:
+  postgres_data:

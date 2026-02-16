@@ -1,0 +1,31 @@
+
+# 事件風暴建模過程中，遵循 DFS 澄清原則 - 每批同時處理的 Command / Read Model 數量（00-es 用）
+DFS_BANDWIDTH: 3
+
+# Commands + Read Models 的總數上限（00-es 用）
+MAX_ES_ITEMS: 5
+
+
+# 所有規格產出物的根目錄（用戶必須提供）
+SPECS_ROOT_DIR: specs
+
+# Feature 檔案的存放目錄（用戶必須提供）
+FEATURE_SPECS_DIR: (用戶提供)
+
+# 事件風暴規格檔案（00-es 的產出，01-formulation 的輸入）（用戶必須提供）
+ES_SPEC_PATH: (用戶提供) or {FEATURE_SPECS_DIR}/es.md
+
+# 父層 ES 規格檔案。當本 ES 的 Aggregate 定義於父層 ES 時（如 Website 定義於根 ES），
+# 提供此路徑讓 00-es 建模時保持一致性，01-formulation 實體推導時可讀取完整的 Aggregate 屬性表。
+PARENT_ES_SPEC_PATH: (用戶提供) or {SPECS_ROOT_DIR}/features/es.md
+
+# 現有實體模型檔案。當父層已產出 erm.dbml 時，提供此路徑讓各階段
+# 確保 Aggregate 屬性命名與型別與既有實體模型一致。
+ENTITY_SPECS_PATH: (用戶提供) or {SPECS_ROOT_DIR}/erm.dbml
+
+# 現有 API 規格檔案。提供此路徑讓各階段確保系統流程產出的資料
+# 與 API response schema 一致（如欄位命名、型別）。
+API_SPEC_PATH: (用戶提供) or {SPECS_ROOT_DIR}/api.yml
+
+# 每回合最多提問數（Sub-question 不計入）
+MAX_QUESTIONS_PER_ROUND: 10

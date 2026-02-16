@@ -1,0 +1,31 @@
+
+# 所有規格產出物的根目錄
+SPECS_ROOT_DIR: specs
+
+# erm.dbml 的存放目錄
+ENTITY_SPECS_DIR: ${SPECS_ROOT_DIR}
+
+# api.yml 的存放目錄（既有 API 端點的 SSOT，由 User-Actor 建立）
+API_SPECS_DIR: ${SPECS_ROOT_DIR}
+# ===== 以下三個參數由使用者提供 =====
+
+# 目標 Feature 檔案的存放目錄（此次 BDD 要處理的 feature 群組）
+# 範例：
+#   POST /websites              → ${SPECS_ROOT_DIR}/features/websites-create-website
+#   DELETE /websites/:id        → ${SPECS_ROOT_DIR}/features/websites-delete-website
+#   POST /websites/:id/suspend  → ${SPECS_ROOT_DIR}/features/websites-suspend-website
+FEATURE_DIR: <由使用者提供>
+ALL_FEATURES_DIR: ${SPECS_ROOT_DIR}/features
+
+# Step Definitions 的存放目錄（預設為 FEATURE_DIR 的 steps 子目錄）
+STEP_DEFINITIONS_DIR: ${ALL_FEATURES_DIR}/steps
+
+# 測試輔助工具的存放目錄（Fakes, InMemoryEventCollector 等）
+# 統一放在 specs/features/helpers/，所有 feature 共用
+HELPERS_DIR: ${ALL_FEATURES_DIR}/helpers
+
+
+SERVICE_MODULE: <由使用者提供>
+
+# Domain Services 的存放路徑（自動推導）
+SERVICES_DIR: app/services/${SERVICE_MODULE}
