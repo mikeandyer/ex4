@@ -33,8 +33,15 @@ docker>=7.0.0
 # Real Adapters (ConfigureDNS sub-system)
 cloudflare>=3.0.0
 
+# Real Adapters (domain-service sub-system)
+dnspython>=2.6.0
+
 # Real Adapters (Billing sub-system)
 stripe>=7.0.0
+
+# GKE Adapters (ADAPTER_STRATEGY=gke)
+kubernetes>=28.0.0
+cloud-sql-python-connector>=1.8.0
 
 # Authentication
 PyJWT>=2.8.0

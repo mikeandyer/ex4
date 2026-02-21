@@ -1,0 +1,357 @@
+paths:
+  /api/template-parts:
+    post:
+      tags:
+      - Template Parts
+      summary: 建立模板組件
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplatePartCreate'
+      responses:
+        '201':
+          description: 模板組件建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePartResponse'
+        '400':
+          description: 請求參數錯誤（slug 和 area 為必填）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 edit_theme_options 能力，Administrator 專用）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    get:
+      tags:
+      - Template Parts
+      summary: 模板組件列表
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      - name: area
+        in: query
+        schema:
+          type: string
+          enum:
+          - header
+          - footer
+          - sidebar
+          - uncategorized
+        description: 依區域篩選
+      responses:
+        '200':
+          description: 模板組件列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePartListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/template-parts/{id}:
+    get:
+      tags:
+      - Template Parts
+      summary: 取得模板組件
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 模板組件 ID（格式 theme//slug）
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 模板組件詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePartResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 模板組件不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Template Parts
+      summary: 更新模板組件
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplatePartUpdate'
+      responses:
+        '200':
+          description: 模板組件更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePartResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 模板組件不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Template Parts
+      summary: 刪除模板組件
+      description: 預設移至回收桶，加 force=true 永久刪除
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        schema:
+          type: boolean
+          default: false
+        description: true 則永久刪除，false 則移至回收桶
+      responses:
+        '200':
+          description: 模板組件已刪除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePartDeleteResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 模板組件不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    TemplatePartCreate:
+      type: object
+      required:
+      - slug
+      - area
+      properties:
+        slug:
+          type: string
+          description: 模板組件代稱（必填）
+        area:
+          type: string
+          enum:
+          - header
+          - footer
+          - sidebar
+          - uncategorized
+          description: 模板組件區域（必填）
+        title:
+          type: string
+          description: 模板組件標題
+        content:
+          type: string
+          description: 模板組件區塊內容
+        description:
+          type: string
+          description: 模板組件說明
+        status:
+          type: string
+          enum:
+          - draft
+          - publish
+          default: publish
+    TemplatePartUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          description: 模板組件標題
+        content:
+          type: string
+          description: 模板組件區塊內容
+        description:
+          type: string
+          description: 模板組件說明
+        area:
+          type: string
+          enum:
+          - header
+          - footer
+          - sidebar
+          - uncategorized
+          description: 模板組件區域
+        status:
+          type: string
+          enum:
+          - draft
+          - publish
+    TemplatePartResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 模板組件 ID（格式 theme//slug）
+        slug:
+          type: string
+        theme:
+          type: string
+          description: 所屬佈景主題
+        type:
+          type: string
+          readOnly: true
+          description: 固定為 wp_template_part
+        area:
+          type: string
+          description: 模板組件區域（header/footer/sidebar/uncategorized）
+        source:
+          type: string
+          readOnly: true
+          description: 組件來源（custom/theme）
+        origin:
+          type: string
+          readOnly: true
+          description: 原始來源
+        content:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        title:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        description:
+          type: string
+        status:
+          type: string
+        wp_id:
+          type: string
+          description: 資料庫 post ID
+        has_theme_file:
+          type: boolean
+          readOnly: true
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+        author:
+          type: string
+          description: 作者 ID
+    TemplatePartListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplatePartResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer
+    TemplatePartDeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        previous:
+          $ref: '#/components/schemas/TemplatePartResponse'

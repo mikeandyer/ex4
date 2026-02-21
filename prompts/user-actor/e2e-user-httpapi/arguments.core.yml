@@ -1,0 +1,32 @@
+# =============================================================================
+# User-Actor 介面合約（Interface Contract）
+# =============================================================================
+# 此檔案定義 user-actor 的 core.md 檔案所需的所有變數。
+# 實際值來源：prompts/config.toml（[shared] + [user-actor] + [user-actor.*]）
+# =============================================================================
+
+# ===== 共用變數（來自 [shared]） =====
+SPECS_ROOT_DIR: specs
+ENTITY_SPECS_DIR: ${SPECS_ROOT_DIR}
+API_SPECS_DIR: ${SPECS_ROOT_DIR}
+ALL_FEATURES_DIR: ${SPECS_ROOT_DIR}/features
+STEP_DEFINITIONS_DIR: ${ALL_FEATURES_DIR}/steps
+HELPERS_DIR: ${ALL_FEATURES_DIR}/helpers
+
+# ===== 使用者提供（每次 session） =====
+
+# 目標 Feature 檔案的存放目錄（此次 BDD 要處理的 feature 群組）
+# 範例：
+#   POST /lesson-progress       → ${SPECS_ROOT_DIR}/features/lesson-progress-add-progress
+#   GET /lesson-progress/:id    → ${SPECS_ROOT_DIR}/features/lesson-progress-get-progress
+FEATURE_DIR: <由使用者提供>
+
+# ===== 技術棧（來自 [tech-stacks] + [user-actor.*]） =====
+# 實際值由 config.toml 的 [tech-stacks].user-actor 決定
+TECH_STACK: <由 config.toml 決定>
+TECH_STACK_DIR: prompts/user-actor/e2e-user-httpapi/tech-stacks/${TECH_STACK}
+
+# ===== 技術棧專用變數（來自 [user-actor.{TECH_STACK}]） =====
+# 以下變數依據啟用的技術棧而不同，請參閱 config.toml 對應區段：
+#   fastapi-python: TEST_CMD
+#   nextjs-prisma:  TEST_CMD

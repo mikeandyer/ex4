@@ -1,0 +1,45 @@
+# =============================================================================
+# Orchestrator 介面合約（Interface Contract）
+# =============================================================================
+# 此檔案定義 orchestrator 的 core.md 檔案所需的所有變數。
+# 實際值來源：prompts/config.toml（[shared] + [orchestrator] + [orchestrator.*]）
+# =============================================================================
+
+# ===== 共用變數（來自 [shared]） =====
+SPECS_ROOT_DIR: specs
+ALL_FEATURES_DIR: ${SPECS_ROOT_DIR}/features
+STEP_DEFINITIONS_DIR: ${ALL_FEATURES_DIR}/steps
+HELPERS_DIR: ${ALL_FEATURES_DIR}/helpers
+
+# ===== 使用者提供（每次 session） =====
+
+# 目標 Orchestrator Feature 檔案的存放目錄
+# 範例：
+#   DeploymentPipeline        → ${SPECS_ROOT_DIR}/features/orchestrator
+#   InstallWordPressPipeline  → ${SPECS_ROOT_DIR}/features/orchestrator
+FEATURE_DIR: <由使用者提供>
+
+# 目標 Service Module（Pipeline 所屬的 domain module）
+# 範例：create_website
+SERVICE_MODULE: <由使用者提供>
+
+# ===== 自動推導 =====
+SERVICES_DIR: app/services/${SERVICE_MODULE}
+ORCHESTRATOR_FEATURE_DIR: ${ALL_FEATURES_DIR}/orchestrator
+ORCH_DECISION_PATH: ${ORCHESTRATOR_FEATURE_DIR}/orch.md
+
+# ===== 基礎設施（與 system-actor 共用） =====
+PORTS_DIR: app/ports
+ADAPTERS_DIR: app/adapters
+INFRA_DECISION_PATH: ${SPECS_ROOT_DIR}/infra.md
+
+MAX_QUESTIONS_PER_ROUND: 5
+
+# ===== 技術棧（來自 [tech-stacks] + [orchestrator.*]） =====
+# 實際值由 config.toml 的 [tech-stacks].orchestrator 決定
+TECH_STACK: <由 config.toml 決定>
+TECH_STACK_DIR: prompts/orchestrator/e2e-orchestrator/tech-stacks/${TECH_STACK}
+
+# ===== 技術棧專用變數（來自 [orchestrator.{TECH_STACK}]） =====
+# 以下變數依據啟用的技術棧而不同，請參閱 config.toml 對應區段：
+#   behave-python: ENVIRONMENT_PY_PATH, REQUIREMENTS_TXT_PATH

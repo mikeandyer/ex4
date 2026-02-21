@@ -1,0 +1,584 @@
+// WordPress CMS Rebuild — Prisma Schema
+// Must match specs/erm.dbml exactly (DBML is SSOT)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// Enums
+// ============================================================
+
+enum UserRole {
+  ADMINISTRATOR
+  EDITOR
+  AUTHOR
+  CONTRIBUTOR
+  SUBSCRIBER
+}
+
+enum PostStatus {
+  DRAFT
+  PENDING
+  PUBLISH
+  PRIVATE
+  FUTURE
+  TRASH
+  INHERIT
+  AUTO_DRAFT
+}
+
+enum PostType {
+  POST
+  PAGE
+  ATTACHMENT
+  REVISION
+  WP_BLOCK
+  WP_NAVIGATION
+  WP_TEMPLATE
+  WP_TEMPLATE_PART
+  WP_GLOBAL_STYLES
+  NAV_MENU_ITEM
+}
+
+enum PostFormat {
+  STANDARD
+  ASIDE
+  CHAT
+  GALLERY
+  LINK
+  IMAGE
+  QUOTE
+  STATUS
+  VIDEO
+  AUDIO
+}
+
+enum OpenClosed {
+  OPEN
+  CLOSED
+}
+
+enum TaxonomyType {
+  CATEGORY
+  TAG
+  NAV_MENU
+}
+
+enum CommentStatus {
+  APPROVE
+  HOLD
+  SPAM
+  TRASH
+}
+
+enum CommentType {
+  COMMENT
+  PINGBACK
+  TRACKBACK
+}
+
+enum TemplateArea {
+  HEADER
+  FOOTER
+  SIDEBAR
+  UNCATEGORIZED
+}
+
+// ============================================================
+// Users
+// ============================================================
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  email        String   @unique
+  slug         String   @unique
+  displayName  String?  @map("display_name")
+  firstName    String   @default("") @map("first_name")
+  lastName     String   @default("") @map("last_name")
+  nickname     String   @default("")
+  url          String   @default("")
+  description  String   @default("") @db.Text
+  locale       String   @default("")
+  roles        Json     @default("[\"SUBSCRIBER\"]")
+  passwordHash String   @map("password_hash")
+  registeredAt DateTime @default(now()) @map("registered_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  posts                Post[]
+  meta                 UserMeta[]
+  comments             Comment[]
+  applicationPasswords ApplicationPassword[]
+
+  @@map("users")
+}
+
+model UserMeta {
+  id        String  @id @default(uuid())
+  userId    String  @map("user_id")
+  metaKey   String  @map("meta_key")
+  metaValue String? @map("meta_value") @db.Text
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, metaKey])
+  @@map("user_meta")
+}
+
+// ============================================================
+// Posts（統一內容類型）
+// ============================================================
+
+model Post {
+  id              String     @id @default(uuid())
+  authorId        String     @map("author_id")
+  title           String
+  slug            String
+  guid            String?
+  content         String?    @db.Text
+  excerpt         String?    @db.Text
+  status          PostStatus @default(DRAFT)
+  type            PostType   @default(POST)
+  format          PostFormat @default(STANDARD)
+  commentStatus   OpenClosed @default(OPEN) @map("comment_status")
+  pingStatus      OpenClosed @default(OPEN) @map("ping_status")
+  password        String?
+  sticky          Boolean    @default(false)
+  template        String     @default("")
+  featuredMediaId String?    @map("featured_media_id")
+  parentId        String?    @map("parent_id")
+  menuOrder       Int        @default(0) @map("menu_order")
+  mimeType        String?    @map("mime_type")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  createdAtGmt    DateTime   @default(now()) @map("created_at_gmt")
+  updatedAt       DateTime   @default(now()) @updatedAt @map("updated_at")
+  updatedAtGmt    DateTime   @default(now()) @updatedAt @map("updated_at_gmt")
+  publishedAt     DateTime?  @map("published_at")
+  publishedAtGmt  DateTime?  @map("published_at_gmt")
+
+  author        User  @relation(fields: [authorId], references: [id])
+  featuredMedia Post? @relation("FeaturedMedia", fields: [featuredMediaId], references: [id])
+  featuredBy    Post[] @relation("FeaturedMedia")
+  parent        Post? @relation("PostHierarchy", fields: [parentId], references: [id])
+  children      Post[] @relation("PostHierarchy")
+
+  meta              PostMeta[]
+  termRelationships TermRelationship[]
+  comments          Comment[]
+
+  @@unique([slug, type])
+  @@map("posts")
+}
+
+model PostMeta {
+  id        String  @id @default(uuid())
+  postId    String  @map("post_id")
+  metaKey   String  @map("meta_key")
+  metaValue String? @map("meta_value") @db.Text
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, metaKey])
+  @@map("post_meta")
+}
+
+// ============================================================
+// Taxonomy（分類法）
+// ============================================================
+
+model Term {
+  id          String       @id @default(uuid())
+  name        String
+  slug        String
+  taxonomy    TaxonomyType
+  description String?      @db.Text
+  parentId    String?      @map("parent_id")
+  count       Int          @default(0)
+
+  parent   Term?  @relation("TermHierarchy", fields: [parentId], references: [id])
+  children Term[] @relation("TermHierarchy")
+
+  meta              TermMeta[]
+  termRelationships TermRelationship[]
+
+  @@unique([slug, taxonomy])
+  @@map("terms")
+}
+
+model TermMeta {
+  id        String  @id @default(uuid())
+  termId    String  @map("term_id")
+  metaKey   String  @map("meta_key")
+  metaValue String? @map("meta_value") @db.Text
+
+  term Term @relation(fields: [termId], references: [id], onDelete: Cascade)
+
+  @@unique([termId, metaKey])
+  @@map("term_meta")
+}
+
+model TermRelationship {
+  postId    String @map("post_id")
+  termId    String @map("term_id")
+  sortOrder Int    @default(0) @map("sort_order")
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  term Term @relation(fields: [termId], references: [id], onDelete: Cascade)
+
+  @@id([postId, termId])
+  @@map("term_relationships")
+}
+
+// ============================================================
+// Comments（留言）
+// ============================================================
+
+model Comment {
+  id              String        @id @default(uuid())
+  postId          String        @map("post_id")
+  authorId        String?       @map("author_id")
+  parentId        String?       @map("parent_id")
+  authorName      String        @default("") @map("author_name")
+  authorEmail     String        @default("") @map("author_email")
+  authorUrl       String        @default("") @map("author_url")
+  authorIp        String?       @map("author_ip")
+  authorUserAgent String?       @map("author_user_agent")
+  content         String        @db.Text
+  status          CommentStatus @default(HOLD)
+  type            CommentType   @default(COMMENT)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  createdAtGmt    DateTime      @default(now()) @map("created_at_gmt")
+
+  post     Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author   User?      @relation(fields: [authorId], references: [id])
+  parent   Comment?   @relation("CommentHierarchy", fields: [parentId], references: [id])
+  children Comment[]  @relation("CommentHierarchy")
+  meta     CommentMeta[]
+
+  @@index([postId])
+  @@index([authorId])
+  @@index([parentId])
+  @@map("comments")
+}
+
+model CommentMeta {
+  id        String  @id @default(uuid())
+  commentId String  @map("comment_id")
+  metaKey   String  @map("meta_key")
+  metaValue String? @map("meta_value") @db.Text
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, metaKey])
+  @@map("comment_meta")
+}
+
+// ============================================================
+// Site Configuration（網站設定）
+// ============================================================
+
+model Option {
+  id          String  @id @default(uuid())
+  optionName  String  @unique @map("option_name")
+  optionValue String? @map("option_value") @db.Text
+  autoload    Boolean @default(true)
+
+  @@map("options")
+}
+
+// ============================================================
+// Authentication（認證）
+// ============================================================
+
+model ApplicationPassword {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  name         String
+  appId        String?   @map("app_id")
+  passwordHash String    @map("password_hash")
+  lastUsed     DateTime? @map("last_used")
+  lastIp       String?   @map("last_ip")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@map("application_passwords")
+}
+
+// ============================================================
+// Appearance（外觀）
+// ============================================================
+
+model WidgetType {
+  id          String  @id
+  name        String
+  description String  @default("") @db.Text
+  classname   String?
+  isMulti     Boolean @default(true) @map("is_multi")
+
+  @@map("widget_types")
+}
+
+model Sidebar {
+  id           String @id
+  name         String
+  description  String @default("")
+  class        String @default("")
+  beforeWidget String @default("") @map("before_widget")
+  afterWidget  String @default("") @map("after_widget")
+  beforeTitle  String @default("") @map("before_title")
+  afterTitle   String @default("") @map("after_title")
+  status       String @default("active")
+
+  widgets Widget[]
+
+  @@map("sidebars")
+}
+
+model Widget {
+  id        String @id
+  idBase    String @map("id_base")
+  sidebarId String @map("sidebar_id")
+  instance  Json?
+  sortOrder Int    @default(0) @map("sort_order")
+
+  sidebar Sidebar @relation(fields: [sidebarId], references: [id])
+
+  @@index([sidebarId, sortOrder])
+  @@map("widgets")
+}
+
+// ============================================================
+// Typography（字型）
+// ============================================================
+
+model FontFamily {
+  id               String   @id @default(uuid())
+  name             String
+  slug             String   @unique
+  fontFamily       String   @map("font_family")
+  preview          String?
+  themeJsonVersion Int      @default(3) @map("theme_json_version")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at")
+
+  fontFaces FontFace[]
+
+  @@map("font_families")
+}
+
+model FontFace {
+  id                    String   @id @default(uuid())
+  fontFamilyId          String   @map("font_family_id")
+  fontFamilyCss         String   @map("font_family_css")
+  src                   String
+  fontStyle             String?  @default("normal") @map("font_style")
+  fontWeight            String?  @default("400") @map("font_weight")
+  fontDisplay           String?  @default("auto") @map("font_display")
+  fontStretch           String?  @default("normal") @map("font_stretch")
+  ascentOverride        String?  @map("ascent_override")
+  descentOverride       String?  @map("descent_override")
+  fontVariant           String?  @map("font_variant")
+  fontFeatureSettings   String?  @map("font_feature_settings")
+  fontVariationSettings String?  @map("font_variation_settings")
+  lineGapOverride       String?  @map("line_gap_override")
+  sizeAdjust            String?  @map("size_adjust")
+  unicodeRange          String?  @map("unicode_range")
+  preview               String?
+  themeJsonVersion      Int      @default(3) @map("theme_json_version")
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  fontFamily FontFamily @relation(fields: [fontFamilyId], references: [id], onDelete: Cascade)
+
+  @@map("font_faces")
+}
+
+// ============================================================
+// Block Editor Registry（區塊編輯器註冊資料）
+// ============================================================
+
+model BlockType {
+  id                   String   @id @default(uuid())
+  name                 String   @unique
+  title                String
+  description          String   @default("") @db.Text
+  icon                 String?
+  category             String?
+  apiVersion           Int      @default(2) @map("api_version")
+  attributes           Json     @default("{}")
+  providesContext      Json     @default("{}") @map("provides_context")
+  usesContext          Json     @default("[]") @map("uses_context")
+  supports             Json     @default("{}")
+  isDynamic            Boolean  @default(false) @map("is_dynamic")
+  parent               Json?
+  ancestor             Json?
+  keywords             Json     @default("[]")
+  textdomain           String?
+  styles               Json     @default("[]")
+  variations           Json     @default("[]")
+  example              Json?
+  editorScriptHandles  Json     @default("[]") @map("editor_script_handles")
+  scriptHandles        Json     @default("[]") @map("script_handles")
+  viewScriptHandles    Json     @default("[]") @map("view_script_handles")
+  editorStyleHandles   Json     @default("[]") @map("editor_style_handles")
+  styleHandles         Json     @default("[]") @map("style_handles")
+
+  @@map("block_types")
+}
+
+model BlockPattern {
+  id            String   @id @default(uuid())
+  name          String   @unique
+  title         String
+  description   String   @default("") @db.Text
+  content       String   @db.Text
+  categories    Json     @default("[]")
+  keywords      Json     @default("[]")
+  blockTypes    Json     @default("[]") @map("block_types")
+  viewportWidth Int?     @map("viewport_width")
+  inserter      Boolean  @default(true)
+  source        String   @default("core")
+
+  @@map("block_patterns")
+}
+
+model BlockPatternCategory {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  label       String
+  description String  @default("") @db.Text
+
+  @@map("block_pattern_categories")
+}
+
+model BlockDirectoryItem {
+  id                String    @id
+  name              String    @unique
+  title             String
+  description       String    @default("") @db.Text
+  rating            Int       @default(0)
+  ratingCount       Int       @default(0) @map("rating_count")
+  activeInstalls    Int       @default(0) @map("active_installs")
+  author            String
+  icon              String?
+  lastUpdated       DateTime? @map("last_updated")
+  humanizedUpdated  String?   @map("humanized_updated")
+  authorBlockRating Int       @default(0) @map("author_block_rating")
+  authorBlockCount  Int       @default(0) @map("author_block_count")
+
+  @@map("block_directory_items")
+}
+
+// ============================================================
+// Extensions（擴充）
+// ============================================================
+
+model Plugin {
+  id          String   @id
+  name        String
+  status      String   @default("inactive")
+  version     String?
+  author      String?
+  description String?  @db.Text
+  pluginUri   String?  @map("plugin_uri")
+  authorUri   String?  @map("author_uri")
+  textdomain  String?
+  requiresWp  String?  @map("requires_wp")
+  requiresPhp String?  @map("requires_php")
+  networkOnly Boolean  @default(false) @map("network_only")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("plugins")
+}
+
+model Theme {
+  id           String   @id
+  name         String
+  stylesheet   String   @unique
+  template     String
+  status       String   @default("inactive")
+  version      String?
+  author       String?
+  authorUri    String?  @map("author_uri")
+  description  String?  @db.Text
+  tags         Json?
+  textdomain   String?
+  themeUri     String?  @map("theme_uri")
+  isBlockTheme Boolean  @default(false) @map("is_block_theme")
+  requiresWp   String?  @map("requires_wp")
+  requiresPhp  String?  @map("requires_php")
+  screenshot   String?
+  themeSupports Json?   @map("theme_supports")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("themes")
+}
+
+// ============================================================
+// URL Details Cache（遠端網址中繼資料快取）
+// ============================================================
+
+model UrlDetailsCache {
+  id          String   @id @default(uuid())
+  url         String   @unique
+  title       String   @default("")
+  icon        String   @default("")
+  description String   @default("") @db.Text
+  image       String   @default("")
+  fetchedAt   DateTime @default(now()) @map("fetched_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("url_details_cache")
+}
+
+// ============================================================
+// Site Health Tests（網站健康檢查結果）
+// ============================================================
+
+enum SiteHealthStatus {
+  GOOD
+  RECOMMENDED
+  CRITICAL
+}
+
+model SiteHealthTest {
+  id          String            @id @default(uuid())
+  test        String            @unique
+  status      SiteHealthStatus
+  label       String
+  description String            @default("") @db.Text
+  badgeLabel  String            @default("") @map("badge_label")
+  badgeColor  String            @default("") @map("badge_color")
+  actions     String            @default("") @db.Text
+  testedAt    DateTime          @default(now()) @map("tested_at")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @default(now()) @updatedAt @map("updated_at")
+
+  @@map("site_health_tests")
+}
+
+// ============================================================
+// Site Directory Sizes（網站目錄大小）
+// ============================================================
+
+model SiteDirectorySize {
+  id          String   @id @default(uuid())
+  directory   String   @unique
+  size        BigInt   @default(0)
+  debug       String   @default("")
+  measuredAt  DateTime @default(now()) @map("measured_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("site_directory_sizes")
+}

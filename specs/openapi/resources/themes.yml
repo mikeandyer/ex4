@@ -1,0 +1,157 @@
+paths:
+  /api/themes:
+    get:
+      tags:
+      - Themes
+      summary: 佈景主題列表
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - active
+          - inactive
+        description: 依狀態篩選（inactive 需 switch_themes 能力，Administrator 專用）
+      responses:
+        '200':
+          description: 佈景主題列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ThemeResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（inactive 需 switch_themes 能力）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/themes/{stylesheet}:
+    get:
+      tags:
+      - Themes
+      summary: 取得佈景主題
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: stylesheet
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 佈景主題 stylesheet 識別碼
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 佈景主題詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThemeResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（inactive 佈景主題需 switch_themes 能力）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 佈景主題不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    ThemeResponse:
+      type: object
+      properties:
+        stylesheet:
+          type: string
+          description: 佈景主題 stylesheet 識別碼（唯一）
+        template:
+          type: string
+          description: 父佈景主題 stylesheet（子佈景主題適用）
+        name:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        description:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        author:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        version:
+          type: string
+          description: 版本號
+        requires_wp:
+          type: string
+          description: 最低 WordPress 版本需求
+        requires_php:
+          type: string
+          description: 最低 PHP 版本需求
+        is_block_theme:
+          type: boolean
+          description: 是否為區塊佈景主題
+        screenshot:
+          type: string
+          format: uri
+          description: 佈景主題截圖 URL
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+          description: 佈景主題狀態
+        theme_supports:
+          type: object
+          additionalProperties: true
+          description: 佈景主題支援的功能
+        tags:
+          type: object
+          properties:
+            raw:
+              type: array
+              items:
+                type: string
+            rendered:
+              type: string

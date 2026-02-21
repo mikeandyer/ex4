@@ -1,0 +1,37 @@
+paths:
+  /api/block-pattern-categories:
+    get:
+      tags:
+      - Block Pattern Categories
+      summary: 取得所有區塊樣式分類
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: 區塊樣式分類列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BlockPatternCategoryResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    BlockPatternCategoryResponse:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 分類唯一名稱
+        label:
+          type: string
+          description: 分類顯示標籤
+        description:
+          type: string
+          description: 分類描述

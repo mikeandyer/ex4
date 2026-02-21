@@ -1,0 +1,514 @@
+paths:
+  /api/comments:
+    get:
+      tags:
+      - Comments
+      summary: 留言列表
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+        description: 回應內容範圍（edit 需 Editor+）
+      - name: post
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 依文章 ID 篩選（可多值）
+      - name: author
+        in: query
+        schema:
+          type: string
+        description: 依留言作者用戶 ID 篩選
+      - name: author_exclude
+        in: query
+        schema:
+          type: string
+        description: 排除指定作者
+      - name: author_email
+        in: query
+        schema:
+          type: string
+        description: 依 email 篩選（需 Editor+）
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - approve
+          - hold
+          - spam
+          - trash
+          default: approve
+        description: 依狀態篩選（非 approve 需 Editor+）
+      - name: search
+        in: query
+        schema:
+          type: string
+        description: 依內容搜尋
+      - name: orderby
+        in: query
+        schema:
+          type: string
+          enum:
+          - date
+          - id
+          default: date
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+      - name: parent
+        in: query
+        schema:
+          type: string
+        description: 依父留言 ID 篩選（0 為頂層）
+      - name: after
+        in: query
+        schema:
+          type: string
+          format: date-time
+        description: 留言日期晚於此時間
+      - name: before
+        in: query
+        schema:
+          type: string
+          format: date-time
+        description: 留言日期早於此時間
+      - name: include
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 僅包含指定留言 ID
+      - name: exclude
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 排除指定留言 ID
+      - name: type
+        in: query
+        schema:
+          type: string
+          enum:
+          - comment
+          - pingback
+          - trackback
+        description: 依留言類型篩選
+      - name: password
+        in: query
+        schema:
+          type: string
+        description: 密碼保護文章的密碼
+      responses:
+        '200':
+          description: 留言列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentListResponse'
+        '400':
+          description: 無效的查詢參數
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 需認證才能篩選非 approve 狀態或使用 edit context
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Comments
+      summary: 建立留言
+      description: 已認證用戶可直接留言；匿名留言需系統設定允許且提供 author_name、author_email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+      responses:
+        '201':
+          description: 留言建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentResponse'
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證（系統不允許匿名留言時）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（文章留言已關閉、非 Editor+ 設定 status）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 文章不存在或父留言不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/comments/{id}:
+    get:
+      tags:
+      - Comments
+      summary: 取得留言
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+        description: 回應內容範圍
+      - name: password
+        in: query
+        schema:
+          type: string
+        description: 密碼保護文章的密碼
+      responses:
+        '200':
+          description: 留言詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentResponse'
+        '401':
+          description: 需認證才能使用 edit context 或需要密碼
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 留言不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Comments
+      summary: 更新留言
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentUpdate'
+      responses:
+        '200':
+          description: 留言更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 留言不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    put:
+      tags:
+      - Comments
+      summary: 更新留言（PUT 別名）
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentUpdate'
+      responses:
+        '200':
+          description: 留言更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 留言不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Comments
+      summary: 刪除留言
+      description: 預設移至回收桶，加 force=true 永久刪除
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        schema:
+          type: boolean
+          default: false
+        description: true 則永久刪除，false 則移至回收桶（status=trash）
+      responses:
+        '200':
+          description: 留言已刪除（或移至回收桶）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 留言不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    CommentCreate:
+      type: object
+      required:
+      - post
+      - content
+      properties:
+        post:
+          type: string
+          description: 文章 ID
+        content:
+          type: string
+          description: 留言內容
+        author:
+          type: string
+          description: 作者用戶 ID（已認證用戶自動帶入）
+        author_name:
+          type: string
+          description: 留言者顯示名稱（匿名留言必填）
+        author_email:
+          type: string
+          description: 留言者 email（匿名留言必填）
+        author_url:
+          type: string
+          description: 留言者網站 URL
+        status:
+          type: string
+          enum:
+          - approve
+          - hold
+          - spam
+          - trash
+          description: 留言狀態（僅 Editor+ 可設定）
+        parent:
+          type: string
+          description: 父留言 ID（巢狀回覆）
+        meta:
+          type: object
+          additionalProperties: true
+          description: 自訂中繼資料
+    CommentUpdate:
+      type: object
+      properties:
+        content:
+          type: string
+          description: 留言內容
+        status:
+          type: string
+          enum:
+          - approve
+          - hold
+          - spam
+          - trash
+          description: 留言狀態
+        author_name:
+          type: string
+          description: 留言者顯示名稱
+        author_email:
+          type: string
+          description: 留言者 email
+        author_url:
+          type: string
+          description: 留言者網站 URL
+        date:
+          type: string
+          format: date-time
+          description: 留言日期
+        meta:
+          type: object
+          additionalProperties: true
+          description: 自訂中繼資料
+    CommentResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        post:
+          type: string
+          description: 文章 ID
+        author:
+          type: string
+          description: 作者用戶 ID（匿名留言為 0）
+        author_name:
+          type: string
+        author_email:
+          type: string
+          description: 僅 edit context 回傳
+        author_ip:
+          type: string
+          description: 僅 edit context 回傳
+        author_url:
+          type: string
+        author_user_agent:
+          type: string
+          description: 僅 edit context 回傳
+        content:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        date:
+          type: string
+          format: date-time
+          description: 留言日期（站台時區）
+        date_gmt:
+          type: string
+          format: date-time
+          description: 留言日期（GMT）
+        status:
+          type: string
+          enum:
+          - approve
+          - hold
+          - spam
+          - trash
+        type:
+          type: string
+          enum:
+          - comment
+          - pingback
+          - trackback
+        parent:
+          type: string
+          description: 父留言 ID，0 表示頂層
+        link:
+          type: string
+          format: uri
+          readOnly: true
+        meta:
+          type: object
+    CommentListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommentResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer

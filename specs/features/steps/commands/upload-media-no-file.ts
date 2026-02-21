@@ -1,0 +1,15 @@
+import { When } from '@cucumber/cucumber';
+import { CustomWorld } from '@support/world';
+
+When('用戶 {string} 上傳媒體但未提供檔案', async function (this: CustomWorld, userName: string) {
+  const token = this.memo.get(`${userName}_token`) as string;
+  if (!token) throw new Error(`找不到用戶 '${userName}' 的 token，請先認證`);
+
+  const response = await fetch(`${this.baseUrl}/api/media`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${token}` },
+    body: new FormData(),
+  });
+
+  this.lastResponse = response;
+});

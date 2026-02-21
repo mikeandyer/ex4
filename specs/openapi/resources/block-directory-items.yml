@@ -1,0 +1,110 @@
+paths:
+  /api/block-directory-items:
+    get:
+      tags:
+      - Block Directory Items
+      summary: 搜尋區塊目錄項目
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: term
+        in: query
+        required: true
+        schema:
+          type: string
+        description: 搜尋關鍵字
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 區塊目錄搜尋結果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockDirectoryItemListResponse'
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    BlockDirectoryItemResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          description: 區塊外掛名稱
+        title:
+          type: string
+          description: 區塊標題
+        description:
+          type: string
+          description: 區塊描述
+        rating:
+          type: number
+          description: 評分
+        rating_count:
+          type: integer
+          description: 評分數量
+        active_installs:
+          type: integer
+          description: 活躍安裝數
+        author:
+          type: string
+          description: 作者名稱
+        icon:
+          type: string
+          description: 圖示 URL
+        last_updated:
+          type: string
+          format: date-time
+          description: 最後更新時間
+        humanized_updated:
+          type: string
+          description: 人類可讀的更新時間
+        author_block_rating:
+          type: number
+          description: 作者區塊評分
+        author_block_count:
+          type: integer
+          description: 作者區塊數量
+    BlockDirectoryItemListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlockDirectoryItemResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer

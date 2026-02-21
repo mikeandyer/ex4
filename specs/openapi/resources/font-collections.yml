@@ -1,0 +1,143 @@
+paths:
+  /api/font-collections:
+    get:
+      tags:
+      - Font Collections
+      summary: 字型集合列表
+      description: 唯讀端點，不支援 POST/PUT/DELETE
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      responses:
+        '200':
+          description: 字型集合列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FontCollectionListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/font-collections/{slug}:
+    get:
+      tags:
+      - Font Collections
+      summary: 取得字型集合
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 字型集合詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FontCollectionResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 字型集合不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    FontCollectionFontFamily:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 字型名稱
+        fontFamily:
+          type: string
+          description: CSS font-family 值
+        slug:
+          type: string
+          description: URL 代稱
+        category:
+          type: string
+          description: 字型分類
+    FontCollectionCategory:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+    FontCollectionResponse:
+      type: object
+      properties:
+        slug:
+          type: string
+          description: 集合識別碼
+        name:
+          type: string
+          description: 集合名稱
+        description:
+          type: string
+          description: 集合說明
+        font_families:
+          type: array
+          items:
+            $ref: '#/components/schemas/FontCollectionFontFamily'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/FontCollectionCategory'
+    FontCollectionListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FontCollectionResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer

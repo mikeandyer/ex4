@@ -1,0 +1,400 @@
+paths:
+  /api/blocks:
+    get:
+      tags:
+      - Blocks
+      summary: 可重複使用區塊列表
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: search
+        in: query
+        schema:
+          type: string
+        description: 全文搜尋
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - pending
+          - publish
+          - private
+          - future
+          - trash
+          default: publish
+        description: 依狀態篩選
+      - name: orderby
+        in: query
+        schema:
+          type: string
+          enum:
+          - author
+          - date
+          - id
+          - include
+          - modified
+          - parent
+          - relevance
+          - slug
+          - include_slugs
+          - title
+          default: date
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 可重複使用區塊列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockListResponse'
+        '400':
+          description: 無效的查詢參數
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Blocks
+      summary: 建立可重複使用區塊
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlockCreate'
+      responses:
+        '201':
+          description: 區塊建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockResponse'
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/blocks/{id}:
+    get:
+      tags:
+      - Blocks
+      summary: 取得可重複使用區塊
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      - name: password
+        in: query
+        schema:
+          type: string
+        description: 密碼保護區塊的密碼
+      responses:
+        '200':
+          description: 區塊詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 區塊不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Blocks
+      summary: 更新可重複使用區塊
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlockUpdate'
+      responses:
+        '200':
+          description: 區塊更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 區塊不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Blocks
+      summary: 刪除可重複使用區塊
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        schema:
+          type: boolean
+          default: false
+        description: true 則永久刪除，false 則移至回收桶
+      responses:
+        '200':
+          description: 區塊已刪除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 區塊不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    BlockCreate:
+      type: object
+      required:
+      - title
+      properties:
+        title:
+          type: string
+          description: 區塊標題
+        content:
+          type: string
+          description: 區塊內容
+        status:
+          type: string
+          enum:
+          - draft
+          - pending
+          - publish
+          - private
+          - future
+          default: draft
+        slug:
+          type: string
+          description: 自訂 slug
+        password:
+          type: string
+          description: 密碼保護
+        date:
+          type: string
+          format: date-time
+          description: 發布日期
+        meta:
+          type: object
+          additionalProperties: true
+          description: 自訂中繼資料
+    BlockUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          description: 區塊標題
+        content:
+          type: string
+          description: 區塊內容
+        status:
+          type: string
+          enum:
+          - draft
+          - pending
+          - publish
+          - private
+          - future
+        slug:
+          type: string
+        password:
+          type: string
+        meta:
+          type: object
+          additionalProperties: true
+    BlockResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        date:
+          type: string
+          format: date-time
+          description: 發布日期（站台時區）
+        date_gmt:
+          type: string
+          format: date-time
+          description: 發布日期（GMT）
+        guid:
+          type: string
+          readOnly: true
+          description: 全域唯一識別 URL
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+        modified_gmt:
+          type: string
+          format: date-time
+          readOnly: true
+        slug:
+          type: string
+        status:
+          type: string
+        type:
+          type: string
+          readOnly: true
+          description: 固定為 wp_block
+        link:
+          type: string
+          format: uri
+          readOnly: true
+          description: 區塊前台 URL
+        title:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        content:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+            protected:
+              type: boolean
+              description: 是否密碼保護
+        author:
+          type: string
+          description: 作者 ID
+        meta:
+          type: object
+    BlockListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlockResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer

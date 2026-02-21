@@ -1,0 +1,72 @@
+paths:
+  /api/url-details:
+    get:
+      tags:
+      - URL Details
+      summary: 取得網址詳細資訊
+      description: '擷取遠端網址的中繼資料（title, icon, description, image）。
+
+        需要 edit_posts 能力（Contributor 以上）。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: url
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uri
+      responses:
+        '200':
+          description: 網址中繼資料
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UrlDetailsResponse'
+        '400':
+          description: URL 參數缺失或格式無效
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Contributor 以上）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '422':
+          description: 遠端網址無法存取
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    UrlDetailsResponse:
+      type: object
+      properties:
+        title:
+          type: string
+          readOnly: true
+          description: 網頁標題
+        icon:
+          type: string
+          readOnly: true
+          description: 網頁 Favicon URL
+        description:
+          type: string
+          readOnly: true
+          description: 網頁描述（meta description 或 OG description）
+        image:
+          type: string
+          readOnly: true
+          description: 網頁 OG 圖片 URL

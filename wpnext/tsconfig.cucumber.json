@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "..",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "paths": {
+      "@support/*": ["specs/features/support/*"],
+      "@generated/prisma": ["wpnext/src/generated/prisma/client"],
+      "@generated/prisma/*": ["wpnext/src/generated/prisma/*"]
+    }
+  },
+  "ts-node": {
+    "compilerOptions": {
+      "module": "commonjs",
+      "moduleResolution": "node"
+    }
+  },
+  "include": ["../specs/**/*.ts"]
+}

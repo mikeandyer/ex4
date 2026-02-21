@@ -1,0 +1,97 @@
+paths:
+  /api/menu-locations:
+    get:
+      tags:
+      - Menu Locations
+      summary: 選單位置列表
+      description: '查詢所有已註冊的選單位置。
+
+        需要 edit_theme_options 能力（僅 Administrator）。
+
+        '
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: 選單位置列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuLocationListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/menu-locations/{location}:
+    get:
+      tags:
+      - Menu Locations
+      summary: 取得選單位置
+      description: '透過識別碼取得單一選單位置的詳細資訊（名稱、說明、指派的選單 ID）。
+
+        需要 edit_theme_options 能力（僅 Administrator）。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: location
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 選單位置識別碼（如 primary, footer）
+      responses:
+        '200':
+          description: 選單位置詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuLocationResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 選單位置不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    MenuLocationResponse:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 選單位置識別碼（如 primary, footer）
+        description:
+          type: string
+          description: 選單位置說明
+        menu:
+          type: integer
+          description: 指派的選單 ID（0 表示未指派）
+    MenuLocationListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuLocationResponse'

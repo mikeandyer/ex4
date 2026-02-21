@@ -1,0 +1,168 @@
+# =============================================================================
+# Prompt 系統設定檔
+# =============================================================================
+# 所有 Actor 技術棧與參數的唯一真實來源（Single Source of Truth）。
+# 每個 Actor 的 prompt 都參照此處定義的變數。
+#
+# Strategy Pattern 設計：
+#   - core.md 為技術無關的介面（interface）
+#   - tech-stacks/{TECH_STACK}/*.patterns.md 為技術特定的實作（implementation）
+#   - 組合後的 .md 檔案 = core + patterns 合併
+#
+# BDD 框架統一決策：
+#   全部 Actor 使用 Cucumber-js 作為 BDD 框架。
+#   - System / User / Orchestrator：Cucumber-js 直接呼叫函式（無瀏覽器）
+#   - Frontend：Cucumber-js + Playwright 作為瀏覽器驅動
+# =============================================================================
+
+# ===== 各 Actor 使用的技術棧 =====
+# 修改此處的值即可切換技術棧實作。
+# 值必須對應各 Actor 的 tech-stacks/ 資料夾下的子目錄名稱。
+[tech-stacks]
+system-actor   = "cucumber-nextjs"
+user-actor     = "cucumber-nextjs"
+frontend-actor = "cucumber-playwright-nextjs"
+orchestrator   = "cucumber-nextjs"
+
+# =============================================================================
+# 共用變數（跨 Actor）
+# =============================================================================
+# 全部 Actor 共用同一個 specs/ 目錄（Next.js 單一程式庫，不再分 specs-frontend）
+[shared]
+SPECS_ROOT_DIR          = "specs"
+ALL_FEATURES_DIR        = "${SPECS_ROOT_DIR}/features"
+STEP_DEFINITIONS_DIR    = "${ALL_FEATURES_DIR}/steps"
+HELPERS_DIR             = "${ALL_FEATURES_DIR}/helpers"
+ENTITY_SPECS_DIR        = "${SPECS_ROOT_DIR}"
+API_SPECS_DIR           = "${SPECS_ROOT_DIR}"
+API_OPENAPI_DIR         = "${SPECS_ROOT_DIR}/openapi"
+MAX_QUESTIONS_PER_ROUND = 10
+
+# ===== 專案結構 SSOT =====
+PROJECT_STRUCTURE_CORE = "prompts/shared/project-structure.core.md"
+
+# ===== Next.js 專案根目錄 =====
+NEXTJS_ROOT = "wpnext"
+
+# ===== Cucumber-js 共用設定 =====
+CUCUMBER_CONFIG_PATH = "${NEXTJS_ROOT}/cucumber.js"
+WORLD_PATH           = "${ALL_FEATURES_DIR}/support/world.ts"
+PACKAGE_JSON_PATH    = "${NEXTJS_ROOT}/package.json"
+
+# ===== Prisma 共用設定（全部 Actor 共用同一個 Schema） =====
+PRISMA_SCHEMA_PATH = "${NEXTJS_ROOT}/prisma/schema.prisma"
+MIGRATIONS_DIR     = "${NEXTJS_ROOT}/prisma/migrations"
+
+# ===== Next.js 原始碼目錄 =====
+SRC_DIR        = "${NEXTJS_ROOT}/src"
+APP_DIR        = "${SRC_DIR}/app"
+API_ROUTES_DIR = "${APP_DIR}/api"
+
+# =============================================================================
+# System-Actor
+# =============================================================================
+# 測試 Domain Services、Prisma Models、Port/Adapter（無瀏覽器，直接呼叫函式）
+[system-actor]
+
+# --- 使用者提供（每次 session） ---
+FEATURE_DIR    = "<由使用者提供>"
+SERVICE_MODULE = "<由使用者提供>"
+
+# --- 自動推導 ---
+SERVICES_DIR = "${SRC_DIR}/services/${SERVICE_MODULE}"
+
+# --- 技術棧目錄（自動解析） ---
+TECH_STACK_DIR = "prompts/system-actor/e2e-system-actor/tech-stacks/${tech-stacks.system-actor}"
+
+# --- 基礎設施與 Port ---
+PORTS_DIR           = "${SRC_DIR}/ports"
+ADAPTERS_DIR        = "${SRC_DIR}/adapters"
+INFRA_DECISION_PATH = "${SPECS_ROOT_DIR}/infra.md"
+
+# --- cucumber-nextjs 專用 ---
+[system-actor.cucumber-nextjs]
+TEST_CMD_FAKE = "npx cucumber-js ${ALL_FEATURES_DIR}/ --tags \"not @ignore\""
+TEST_CMD_REAL = "ADAPTER_STRATEGY=real npx cucumber-js ${ALL_FEATURES_DIR}/ --tags \"not @ignore\""
+
+# =============================================================================
+# User-Actor
+# =============================================================================
+# 測試 API Routes（app/api/）透過 HTTP 呼叫（無瀏覽器，使用 fetch/supertest）
+[user-actor]
+
+# --- 使用者提供（每次 session） ---
+FEATURE_DIR = "<由使用者提供>"
+
+# --- 技術棧目錄 ---
+TECH_STACK_DIR = "prompts/user-actor/e2e-user-httpapi/tech-stacks/${tech-stacks.user-actor}"
+
+# --- cucumber-nextjs 專用 ---
+[user-actor.cucumber-nextjs]
+TEST_CMD          = "npx cucumber-js ${ALL_FEATURES_DIR}/ --tags \"not @ignore\""
+GLOBAL_SETUP_PATH = "${ALL_FEATURES_DIR}/support/globalSetup.ts"
+
+# --- Strategy Pattern 基礎設施路徑 ---
+SUPPORT_DIR              = "${ALL_FEATURES_DIR}/support"
+TEST_CONFIG_PATH         = "test-config.toml"
+CONFIG_MODULE_PATH       = "${SUPPORT_DIR}/config.ts"
+HOOKS_PATH               = "${SUPPORT_DIR}/hooks.ts"
+DB_STRATEGY_DIR          = "${SUPPORT_DIR}/database"
+DEPLOYMENT_STRATEGY_DIR      = "${SUPPORT_DIR}/deployment"
+DB_STRATEGY_INTERFACE        = "${DB_STRATEGY_DIR}/database-strategy.ts"
+DB_STRATEGY_REGISTRY         = "${DB_STRATEGY_DIR}/resolve-database-strategy.ts"
+DEPLOYMENT_STRATEGY_INTERFACE = "${DEPLOYMENT_STRATEGY_DIR}/deployment-strategy.ts"
+DEPLOYMENT_STRATEGY_REGISTRY  = "${DEPLOYMENT_STRATEGY_DIR}/resolve-deployment-strategy.ts"
+
+# =============================================================================
+# Frontend-Actor
+# =============================================================================
+# 測試 UI/UX（Admin Dashboard、Block Editor、Theme）使用 Cucumber-js + Playwright
+[frontend-actor]
+
+# --- 使用者提供（每次 session） ---
+FEATURE_DIR = "<由使用者提供>"
+
+# --- 前端專用 ---
+SITEMAP_SPECS_PATH = "${SPECS_ROOT_DIR}/sitemap.yml"
+
+# --- 技術棧目錄 ---
+TECH_STACK_DIR = "prompts/frontend-actor/e2e-frontend/tech-stacks/${tech-stacks.frontend-actor}"
+
+# --- cucumber-playwright-nextjs 專用 ---
+[frontend-actor.cucumber-playwright-nextjs]
+FIXTURES_DIR           = "${SPECS_ROOT_DIR}/fixtures"
+PAGE_OBJECTS_DIR       = "${FIXTURES_DIR}/page-objects"
+PLAYWRIGHT_CONFIG_PATH = "${SPECS_ROOT_DIR}/playwright.config.ts"
+TEST_CMD               = "npx cucumber-js ${ALL_FEATURES_DIR}/ --tags \"not @ignore\""
+TEST_CMD_REAL          = "USE_REAL_API=1 npx cucumber-js ${ALL_FEATURES_DIR}/ --tags \"not @ignore\""
+FRONTEND_DEV_COMMAND   = "npm run dev"
+
+# =============================================================================
+# Orchestrator
+# =============================================================================
+# 測試 Pipeline 編排流程（無瀏覽器，直接呼叫函式）
+[orchestrator]
+
+# --- 使用者提供（每次 session） ---
+FEATURE_DIR    = "<由使用者提供>"
+SERVICE_MODULE = "<由使用者提供>"
+
+# --- 自動推導 ---
+SERVICES_DIR             = "${SRC_DIR}/services/${SERVICE_MODULE}"
+ORCHESTRATOR_FEATURE_DIR = "${ALL_FEATURES_DIR}/orchestrator"
+ORCH_DECISION_PATH       = "${ORCHESTRATOR_FEATURE_DIR}/orch.md"
+
+# --- 基礎設施（與 system-actor 共用） ---
+PORTS_DIR           = "${SRC_DIR}/ports"
+ADAPTERS_DIR        = "${SRC_DIR}/adapters"
+INFRA_DECISION_PATH = "${SPECS_ROOT_DIR}/infra.md"
+
+# --- 技術棧目錄 ---
+TECH_STACK_DIR = "prompts/orchestrator/e2e-orchestrator/tech-stacks/${tech-stacks.orchestrator}"
+
+MAX_QUESTIONS_PER_ROUND = 5
+
+# --- cucumber-nextjs 專用 ---
+[orchestrator.cucumber-nextjs]
+TEST_CMD_FAKE = "npx cucumber-js ${ALL_FEATURES_DIR}/ --tags \"not @ignore\""
+TEST_CMD_REAL = "ADAPTER_STRATEGY=real npx cucumber-js ${ALL_FEATURES_DIR}/ --tags \"not @ignore\""

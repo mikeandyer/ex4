@@ -1,0 +1,128 @@
+paths:
+  /api/taxonomies:
+    get:
+      tags:
+      - Taxonomies
+      summary: 分類法列表
+      description: 回傳以 slug 為 key 的分類法物件集合
+      parameters:
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍（edit 需認證）
+      - name: type
+        in: query
+        schema:
+          type: string
+        description: 依文章類型 slug 篩選（如 post, page）
+      responses:
+        '200':
+          description: 分類法列表（slug-keyed object）
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  $ref: '#/components/schemas/TaxonomyResponse'
+        '401':
+          description: context=edit 需認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/taxonomies/{taxonomy}:
+    get:
+      tags:
+      - Taxonomies
+      summary: 取得分類法
+      parameters:
+      - name: taxonomy
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 分類法 slug（如 category, post_tag）
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 分類法詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxonomyResponse'
+        '401':
+          description: context=edit 需認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 分類法不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    TaxonomyResponse:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 分類法顯示名稱
+        slug:
+          type: string
+          description: 分類法代稱（唯一識別）
+        description:
+          type: string
+          description: 分類法描述
+        hierarchical:
+          type: boolean
+          description: 是否為階層式
+        types:
+          type: array
+          items:
+            type: string
+          description: 關聯的文章類型 slug 陣列
+        rest_base:
+          type: string
+          description: REST API 基礎路由
+        rest_namespace:
+          type: string
+          description: REST API 命名空間
+        capabilities:
+          type: object
+          additionalProperties: true
+          description: 權限設定（僅 edit context）
+        labels:
+          type: object
+          additionalProperties: true
+          description: UI 標籤集合（僅 edit context）
+        show_cloud:
+          type: boolean
+          description: 是否顯示標籤雲（僅 edit context）
+        visibility:
+          type: object
+          additionalProperties: true
+          description: 可見性設定（僅 edit context）

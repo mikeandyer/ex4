@@ -1,0 +1,300 @@
+openapi: 3.0.3
+info:
+  title: WordPress CMS Rebuild API
+  description: '以 NextJS 重建的 WordPress CMS RESTful API。
+
+    參考: https://developer.wordpress.org/rest-api/reference/posts/
+
+    '
+  version: 0.1.0
+servers:
+- url: http://localhost:3000
+  description: 本機開發
+tags:
+- name: Posts
+  description: 文章管理
+- name: Block Pattern Categories
+  description: 區塊樣式分類管理
+- name: Block Patterns
+  description: 區塊樣式管理
+- name: Block Directory Items
+  description: 區塊目錄項目搜尋
+- name: Block Types
+  description: 區塊類型管理
+- name: Application Passwords
+  description: 應用程式密碼管理
+- name: Blocks
+  description: 可重複使用區塊管理
+- name: Block Revisions
+  description: 區塊修訂版本管理
+- name: Pages
+  description: 頁面管理
+- name: Page Revisions
+  description: 頁面修訂版本管理
+- name: Post Revisions
+  description: 文章修訂版本管理
+- name: Plugins
+  description: 外掛管理
+- name: Post Statuses
+  description: 文章狀態查詢
+- name: Post Types
+  description: 文章類型查詢
+- name: Pattern Directory Items
+  description: WordPress.org 區塊樣式目錄搜尋
+- name: Categories
+  description: 分類管理
+- name: Comments
+  description: 留言管理
+- name: Edit Site Export
+  description: 匯出區塊模板與模板組件
+- name: Font Collections
+  description: 字型集合管理（唯讀）
+- name: Font Families
+  description: 字型家族管理
+- name: Font Faces
+  description: 字型面管理
+- name: Tags
+  description: 標籤管理
+- name: Taxonomies
+  description: 分類法管理（唯讀）
+- name: Templates
+  description: 區塊主題範本管理
+- name: Template Parts
+  description: 區塊主題模板組件管理
+- name: Template Revisions
+  description: 範本修訂版本管理
+- name: Template Part Revisions
+  description: 模板組件修訂版本管理
+- name: Themes
+  description: 佈景主題管理（唯讀）
+- name: Rendered Blocks
+  description: 動態區塊伺服器端渲染
+- name: Search Results
+  description: 跨內容類型搜尋
+- name: Settings
+  description: 網站設定管理
+- name: Sidebars
+  description: 側邊欄（小工具區域）管理
+- name: Nav Menus
+  description: 傳統導航選單管理
+- name: Nav Menu Items
+  description: 導航選單項目管理
+- name: Nav Menu Item Revisions
+  description: 導航選單項目修訂版本管理
+- name: Navigations
+  description: 區塊導航選單管理
+- name: Navigation Revisions
+  description: 區塊導航修訂版本管理
+- name: Navigation Fallback
+  description: 導航備用選單
+- name: Global Styles
+  description: 全域樣式管理
+- name: Global Styles Revisions
+  description: 全域樣式修訂版本管理
+- name: Media
+  description: 媒體管理
+- name: Menu Locations
+  description: 選單位置管理（唯讀）
+- name: Users
+  description: 用戶管理
+- name: Widgets
+  description: 小工具管理
+- name: Widget Types
+  description: 小工具類型管理（唯讀）
+- name: URL Details
+  description: 遠端網址中繼資料擷取
+- name: Site Health
+  description: 網站健康檢查
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /api/posts:
+    $ref: ./resources/posts.yml#/paths/~1api~1posts
+  /api/posts/{id}:
+    $ref: ./resources/posts.yml#/paths/~1api~1posts~1{id}
+  /api/posts/{id}/restore:
+    $ref: ./resources/posts.yml#/paths/~1api~1posts~1{id}~1restore
+  /api/block-pattern-categories:
+    $ref: ./resources/block-pattern-categories.yml#/paths/~1api~1block-pattern-categories
+  /api/block-patterns:
+    $ref: ./resources/block-patterns.yml#/paths/~1api~1block-patterns
+  /api/block-directory-items:
+    $ref: ./resources/block-directory-items.yml#/paths/~1api~1block-directory-items
+  /api/block-types:
+    $ref: ./resources/block-types.yml#/paths/~1api~1block-types
+  /api/block-types/{namespace}/{name}:
+    $ref: ./resources/block-types.yml#/paths/~1api~1block-types~1{namespace}~1{name}
+  /api/users/{user_id}/application-passwords:
+    $ref: ./resources/application-passwords.yml#/paths/~1api~1users~1{user_id}~1application-passwords
+  /api/users/{user_id}/application-passwords/{uuid}:
+    $ref: ./resources/application-passwords.yml#/paths/~1api~1users~1{user_id}~1application-passwords~1{uuid}
+  /api/blocks:
+    $ref: ./resources/blocks.yml#/paths/~1api~1blocks
+  /api/blocks/{id}:
+    $ref: ./resources/blocks.yml#/paths/~1api~1blocks~1{id}
+  /api/blocks/{block_id}/revisions:
+    $ref: ./resources/block-revisions.yml#/paths/~1api~1blocks~1{block_id}~1revisions
+  /api/blocks/{block_id}/autosaves:
+    $ref: ./resources/block-revisions.yml#/paths/~1api~1blocks~1{block_id}~1autosaves
+  /api/blocks/{block_id}/revisions/{revision_id}:
+    $ref: ./resources/block-revisions.yml#/paths/~1api~1blocks~1{block_id}~1revisions~1{revision_id}
+  /api/categories:
+    $ref: ./resources/categories.yml#/paths/~1api~1categories
+  /api/categories/{id}:
+    $ref: ./resources/categories.yml#/paths/~1api~1categories~1{id}
+  /api/comments:
+    $ref: ./resources/comments.yml#/paths/~1api~1comments
+  /api/comments/{id}:
+    $ref: ./resources/comments.yml#/paths/~1api~1comments~1{id}
+  /api/edit-site/export:
+    $ref: ./resources/edit-site-export.yml#/paths/~1api~1edit-site~1export
+  /api/font-collections:
+    $ref: ./resources/font-collections.yml#/paths/~1api~1font-collections
+  /api/font-collections/{slug}:
+    $ref: ./resources/font-collections.yml#/paths/~1api~1font-collections~1{slug}
+  /api/font-families:
+    $ref: ./resources/font-families.yml#/paths/~1api~1font-families
+  /api/font-families/{id}:
+    $ref: ./resources/font-families.yml#/paths/~1api~1font-families~1{id}
+  /api/font-families/{font_family_id}/font-faces:
+    $ref: ./resources/font-faces.yml#/paths/~1api~1font-families~1{font_family_id}~1font-faces
+  /api/font-families/{font_family_id}/font-faces/{id}:
+    $ref: ./resources/font-faces.yml#/paths/~1api~1font-families~1{font_family_id}~1font-faces~1{id}
+  /api/block-renderer/{name}:
+    $ref: ./resources/rendered-blocks.yml#/paths/~1api~1block-renderer~1{name}
+  /api/search:
+    $ref: ./resources/search-results.yml#/paths/~1api~1search
+  /api/settings:
+    $ref: ./resources/settings.yml#/paths/~1api~1settings
+  /api/sidebars:
+    $ref: ./resources/sidebars.yml#/paths/~1api~1sidebars
+  /api/sidebars/{id}:
+    $ref: ./resources/sidebars.yml#/paths/~1api~1sidebars~1{id}
+  /api/nav-menus:
+    $ref: ./resources/nav-menus.yml#/paths/~1api~1nav-menus
+  /api/nav-menus/{id}:
+    $ref: ./resources/nav-menus.yml#/paths/~1api~1nav-menus~1{id}
+  /api/nav-menu-items:
+    $ref: ./resources/nav-menu-items.yml#/paths/~1api~1nav-menu-items
+  /api/nav-menu-items/{id}:
+    $ref: ./resources/nav-menu-items.yml#/paths/~1api~1nav-menu-items~1{id}
+  /api/nav-menu-items/{item_id}/revisions:
+    $ref: ./resources/nav-menu-item-revisions.yml#/paths/~1api~1nav-menu-items~1{item_id}~1revisions
+  /api/nav-menu-items/{item_id}/autosaves:
+    $ref: ./resources/nav-menu-item-revisions.yml#/paths/~1api~1nav-menu-items~1{item_id}~1autosaves
+  /api/nav-menu-items/{item_id}/revisions/{revision_id}:
+    $ref: ./resources/nav-menu-item-revisions.yml#/paths/~1api~1nav-menu-items~1{item_id}~1revisions~1{revision_id}
+  /api/navigations:
+    $ref: ./resources/navigations.yml#/paths/~1api~1navigations
+  /api/navigations/{id}:
+    $ref: ./resources/navigations.yml#/paths/~1api~1navigations~1{id}
+  /api/navigations/{id}/restore:
+    $ref: ./resources/navigations.yml#/paths/~1api~1navigations~1{id}~1restore
+  /api/navigations/{nav_id}/revisions:
+    $ref: ./resources/navigation-revisions.yml#/paths/~1api~1navigations~1{nav_id}~1revisions
+  /api/navigations/{nav_id}/autosaves:
+    $ref: ./resources/navigation-revisions.yml#/paths/~1api~1navigations~1{nav_id}~1autosaves
+  /api/navigations/{nav_id}/revisions/{revision_id}:
+    $ref: ./resources/navigation-revisions.yml#/paths/~1api~1navigations~1{nav_id}~1revisions~1{revision_id}
+  /api/navigation-fallback:
+    $ref: ./resources/navigation-fallback.yml#/paths/~1api~1navigation-fallback
+  /api/tags:
+    $ref: ./resources/tags.yml#/paths/~1api~1tags
+  /api/tags/{id}:
+    $ref: ./resources/tags.yml#/paths/~1api~1tags~1{id}
+  /api/taxonomies:
+    $ref: ./resources/taxonomies.yml#/paths/~1api~1taxonomies
+  /api/taxonomies/{taxonomy}:
+    $ref: ./resources/taxonomies.yml#/paths/~1api~1taxonomies~1{taxonomy}
+  /api/templates:
+    $ref: ./resources/templates.yml#/paths/~1api~1templates
+  /api/templates/{id}:
+    $ref: ./resources/templates.yml#/paths/~1api~1templates~1{id}
+  /api/templates/{parent}/revisions:
+    $ref: ./resources/template-revisions.yml#/paths/~1api~1templates~1{parent}~1revisions
+  /api/templates/{parent}/revisions/{id}:
+    $ref: ./resources/template-revisions.yml#/paths/~1api~1templates~1{parent}~1revisions~1{id}
+  /api/template-parts:
+    $ref: ./resources/template-parts.yml#/paths/~1api~1template-parts
+  /api/template-parts/{id}:
+    $ref: ./resources/template-parts.yml#/paths/~1api~1template-parts~1{id}
+  /api/template-parts/{parent}/revisions:
+    $ref: ./resources/template-part-revisions.yml#/paths/~1api~1template-parts~1{parent}~1revisions
+  /api/template-parts/{parent}/revisions/{id}:
+    $ref: ./resources/template-part-revisions.yml#/paths/~1api~1template-parts~1{parent}~1revisions~1{id}
+  /api/themes:
+    $ref: ./resources/themes.yml#/paths/~1api~1themes
+  /api/themes/{stylesheet}:
+    $ref: ./resources/themes.yml#/paths/~1api~1themes~1{stylesheet}
+  /api/global-styles/{id}:
+    $ref: ./resources/global-styles.yml#/paths/~1api~1global-styles~1{id}
+  /api/global-styles/{id}/revisions:
+    $ref: ./resources/global-styles-revisions.yml#/paths/~1api~1global-styles~1{id}~1revisions
+  /api/global-styles/{id}/revisions/{revision_id}:
+    $ref: ./resources/global-styles-revisions.yml#/paths/~1api~1global-styles~1{id}~1revisions~1{revision_id}
+  /api/media:
+    $ref: ./resources/media.yml#/paths/~1api~1media
+  /api/media/{id}:
+    $ref: ./resources/media.yml#/paths/~1api~1media~1{id}
+  /api/menu-locations:
+    $ref: ./resources/menu-locations.yml#/paths/~1api~1menu-locations
+  /api/menu-locations/{location}:
+    $ref: ./resources/menu-locations.yml#/paths/~1api~1menu-locations~1{location}
+  /api/users:
+    $ref: ./resources/users.yml#/paths/~1api~1users
+  /api/users/{id}:
+    $ref: ./resources/users.yml#/paths/~1api~1users~1{id}
+  /api/users/me:
+    $ref: ./resources/users.yml#/paths/~1api~1users~1me
+  /api/widgets:
+    $ref: ./resources/widgets.yml#/paths/~1api~1widgets
+  /api/widgets/{id}:
+    $ref: ./resources/widgets.yml#/paths/~1api~1widgets~1{id}
+  /api/widget-types:
+    $ref: ./resources/widget-types.yml#/paths/~1api~1widget-types
+  /api/widget-types/{id}:
+    $ref: ./resources/widget-types.yml#/paths/~1api~1widget-types~1{id}
+  /api/url-details:
+    $ref: ./resources/url-details.yml#/paths/~1api~1url-details
+  /api/site-health/tests/background-updates:
+    $ref: ./resources/wp-site-health-tests.yml#/paths/~1api~1site-health~1tests~1background-updates
+  /api/site-health/tests/dotorg-communication:
+    $ref: ./resources/wp-site-health-tests.yml#/paths/~1api~1site-health~1tests~1dotorg-communication
+  /api/site-health/directory-sizes:
+    $ref: ./resources/wp-site-health-tests.yml#/paths/~1api~1site-health~1directory-sizes
+  /api/pages:
+    $ref: ./resources/pages.yml#/paths/~1api~1pages
+  /api/pages/{id}:
+    $ref: ./resources/pages.yml#/paths/~1api~1pages~1{id}
+  /api/pages/{id}/restore:
+    $ref: ./resources/pages.yml#/paths/~1api~1pages~1{id}~1restore
+  /api/posts/{post_id}/revisions:
+    $ref: ./resources/post-revisions.yml#/paths/~1api~1posts~1{post_id}~1revisions
+  /api/posts/{post_id}/revisions/{revision_id}:
+    $ref: ./resources/post-revisions.yml#/paths/~1api~1posts~1{post_id}~1revisions~1{revision_id}
+  /api/posts/{post_id}/autosaves:
+    $ref: ./resources/post-revisions.yml#/paths/~1api~1posts~1{post_id}~1autosaves
+  /api/pages/{page_id}/revisions:
+    $ref: ./resources/page-revisions.yml#/paths/~1api~1pages~1{page_id}~1revisions
+  /api/pages/{page_id}/revisions/{revision_id}:
+    $ref: ./resources/page-revisions.yml#/paths/~1api~1pages~1{page_id}~1revisions~1{revision_id}
+  /api/pages/{page_id}/autosaves:
+    $ref: ./resources/page-revisions.yml#/paths/~1api~1pages~1{page_id}~1autosaves
+  /api/plugins:
+    $ref: ./resources/plugins.yml#/paths/~1api~1plugins
+  /api/plugins/{plugin}:
+    $ref: ./resources/plugins.yml#/paths/~1api~1plugins~1{plugin}
+  /api/post-statuses:
+    $ref: ./resources/post-statuses.yml#/paths/~1api~1post-statuses
+  /api/post-statuses/{slug}:
+    $ref: ./resources/post-statuses.yml#/paths/~1api~1post-statuses~1{slug}
+  /api/post-types:
+    $ref: ./resources/post-types.yml#/paths/~1api~1post-types
+  /api/post-types/{slug}:
+    $ref: ./resources/post-types.yml#/paths/~1api~1post-types~1{slug}
+  /api/pattern-directory-items:
+    $ref: ./resources/pattern-directory-items.yml#/paths/~1api~1pattern-directory-items

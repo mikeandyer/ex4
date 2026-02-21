@@ -1,0 +1,49 @@
+paths:
+  /api/edit-site/export:
+    get:
+      tags:
+      - Edit Site Export
+      summary: 匯出區塊模板與模板組件
+      description: 匯出 ZIP 檔案，包含 templates/ 和 parts/ 目錄。僅 Administrator 可用。
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: 匯出成功（ZIP 檔案）
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              description: attachment; filename="theme-slug.zip"
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '500':
+          description: 匯出產生失敗
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    ExportErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string

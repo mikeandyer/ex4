@@ -1,0 +1,138 @@
+paths:
+  /api/pattern-directory-items:
+    get:
+      tags:
+      - Pattern Directory Items
+      summary: 搜尋 WordPress.org 區塊樣式目錄
+      description: '向 WordPress.org 外部 API 查詢區塊樣式模式。
+
+        需要 edit_posts 能力（Contributor+）。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: search
+        in: query
+        schema:
+          type: string
+        description: 依關鍵字搜尋模式
+      - name: category
+        in: query
+        schema:
+          type: integer
+        description: 依分類 ID 篩選
+      - name: keyword
+        in: query
+        schema:
+          type: integer
+        description: 依關鍵字 ID 篩選
+      - name: slug
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 依 slug 篩選
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 區塊樣式模式列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatternDirectoryItemListResponse'
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Contributor 以上）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    PatternDirectoryItemResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 模式 ID（WordPress.org 端）
+        title:
+          type: string
+          description: 模式標題
+        content:
+          type: string
+          description: 模式區塊標記（Block markup HTML）
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+              slug:
+                type: string
+          description: 所屬分類陣列
+        keywords:
+          type: array
+          items:
+            type: string
+          description: 搜尋關鍵字陣列
+        description:
+          type: string
+          description: 模式說明
+        viewport_width:
+          type: integer
+          description: 建議預覽寬度（px）
+        block_types:
+          type: array
+          items:
+            type: string
+          description: 適用區塊類型陣列
+        pattern_id:
+          type: integer
+          description: WordPress.org 模式識別碼
+    PatternDirectoryItemListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatternDirectoryItemResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer

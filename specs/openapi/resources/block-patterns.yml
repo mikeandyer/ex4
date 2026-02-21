@@ -1,0 +1,64 @@
+paths:
+  /api/block-patterns:
+    get:
+      tags:
+      - Block Patterns
+      summary: 取得所有區塊樣式
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: 區塊樣式列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BlockPatternResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    BlockPatternResponse:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 樣式唯一名稱
+        title:
+          type: string
+          description: 樣式標題
+        description:
+          type: string
+          description: 樣式描述
+        content:
+          type: string
+          description: 樣式區塊內容
+        categories:
+          type: array
+          items:
+            type: string
+          description: 所屬分類
+        keywords:
+          type: array
+          items:
+            type: string
+          description: 關鍵字
+        viewport_width:
+          type: integer
+          description: 預覽視窗寬度
+        block_types:
+          type: array
+          items:
+            type: string
+          description: 適用區塊類型
+        inserter:
+          type: boolean
+          description: 是否在插入器中顯示
+        source:
+          type: string
+          description: 樣式來源

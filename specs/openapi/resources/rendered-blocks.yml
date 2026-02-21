@@ -1,0 +1,85 @@
+paths:
+  /api/block-renderer/{name}:
+    post:
+      tags:
+      - Rendered Blocks
+      summary: 渲染動態區塊
+      description: '在伺服器端渲染指定的動態區塊，回傳 HTML 字串。
+
+        僅已註冊的動態區塊（is_dynamic=true）可透過此端點渲染。
+
+        需要 edit_posts 能力（Contributor 以上角色）。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 區塊名稱（namespace/name 格式，如 core/latest-posts）
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          default: view
+        description: 渲染上下文
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenderBlockRequest'
+      responses:
+        '200':
+          description: 區塊渲染成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RenderBlockResponse'
+        '400':
+          description: 無效的區塊名稱格式或靜態區塊不可渲染
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Contributor 以上角色）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 區塊未註冊或 post_id 對應的文章不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    RenderBlockRequest:
+      type: object
+      properties:
+        attributes:
+          type: object
+          additionalProperties: true
+          description: 區塊屬性（依區塊類型定義）
+        post_id:
+          type: string
+          description: 提供渲染上下文的文章 ID
+    RenderBlockResponse:
+      type: object
+      properties:
+        rendered:
+          type: string
+          description: 伺服器端渲染的 HTML 字串

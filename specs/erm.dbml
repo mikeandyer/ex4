@@ -1,289 +1,599 @@
-// Website Builder - Entity Relationship Model
-// 從 ES Aggregates 與 Feature Files 推導
+// WordPress CMS Rebuild — Entity Relationship Model
+// NextJS + Prisma 實作
+// 參考: https://developer.wordpress.org/rest-api/reference/
+//
+// ────────────────────────────────────────────────────────────
+// 資料表對應 REST API 資源：
+// ────────────────────────────────────────────────────────────
+// 持久化資料表（本文件定義）：
+//   users, user_meta              → Users API
+//   posts, post_meta              → Posts, Pages, Media, Blocks, Navigations,
+//                                    Templates, Template Parts, Global Styles,
+//                                    Revisions, Nav Menu Items API
+//   terms, term_meta,             → Categories, Tags, Nav Menus API
+//   term_relationships
+//   comments, comment_meta        → Comments API
+//   options                       → Settings API
+//   application_passwords         → Application Passwords API
+//   sidebars                      → Sidebars API
+//   widgets                       → Widgets API
+//   font_families                 → Font Families API
+//   font_faces                    → Font Faces API
+//   plugins                       → Plugins API
+//   themes                        → Themes API
+//
+// 持久化資料表（區塊編輯器 Registry）：
+//   block_types                → Block Types API（區塊類型註冊）
+//   block_patterns             → Block Patterns API（區塊模式）
+//   block_pattern_categories   → Block Pattern Categories API（區塊模式分類）
+//   block_directory_items      → Block Directory Items API（區塊目錄搜尋快取）
+//
+// 持久化資料表（Registry / Runtime 功能）：
+//   widget_types             → Widget Types API（小工具類型註冊）
+//   url_details_cache        → URL Details API（遠端網址中繼資料快取）
+//   site_health_tests        → WP Site Health Tests API（健康檢查結果快取）
+//
+// 非資料庫資源（Runtime / Registry / External API）：
+//   Pattern Directory Items                               → WordPress.org 外部 API
+//   Font Collections                                      → 外部字型集合 API
+//   Post Statuses, Post Types, Taxonomies                 → 程式碼註冊
+//   Menu Locations                                        → 主題/程式碼註冊
+//   Rendered Blocks, Search Results                       → 執行時期查詢
+//   Edit Site Export                                      → 執行時期功能
+//   Navigation Fallback                                   → 執行時期功能
 
-// =========
-// 列舉型別
-// =========
+// ============================================================
+// Enums
+// ============================================================
 
-Enum website_status {
-  PROVISIONING [note: '建立中']
-  DEPLOYING [note: '部署中']
-  ACTIVE [note: '上線中']
-  SUSPENDED [note: '已暫停']
-  FAILED [note: '部署失敗']
-  DELETED [note: '已刪除']
+Enum user_role {
+  ADMINISTRATOR
+  EDITOR
+  AUTHOR
+  CONTRIBUTOR
+  SUBSCRIBER
 }
 
-Enum industry_type {
-  FOOD_BEVERAGE [note: 'Food & Beverage（餐飲）']
-  TECHNOLOGY [note: 'Technology（科技）']
-  HEALTHCARE [note: 'Healthcare（醫療健康）']
-  EDUCATION [note: 'Education（教育）']
-  RETAIL [note: 'Retail（零售）']
-  PROFESSIONAL_SERVICES [note: 'Professional Services（專業服務）']
-  REAL_ESTATE [note: 'Real Estate（房地產）']
-  BEAUTY_WELLNESS [note: 'Beauty & Wellness（美容保健）']
-  TRAVEL_HOSPITALITY [note: 'Travel & Hospitality（旅遊餐旅）']
-  CREATIVE_DESIGN [note: 'Creative & Design（創意設計）']
-  ARTS_ENTERTAINMENT [note: 'Arts & Entertainment（藝術娛樂）']
-  FINANCE_INSURANCE [note: 'Finance & Insurance（金融保險）']
-  CONSTRUCTION [note: 'Construction（營建工程）']
-  NONPROFIT [note: 'Nonprofit（非營利組織）']
-  AUTOMOTIVE [note: 'Automotive（汽車）']
-  SPORTS_FITNESS [note: 'Sports & Fitness（運動健身）']
-  MEDIA_PUBLISHING [note: 'Media & Publishing（媒體出版）']
-  OTHER [note: 'Other（其他）']
+Enum post_status {
+  DRAFT
+  PENDING
+  PUBLISH
+  PRIVATE
+  FUTURE
+  TRASH
+  INHERIT     [note: '附件與修訂版本使用']
+  AUTO_DRAFT  [note: '自動草稿']
 }
 
-Enum log_type {
-  DEPLOYMENT [note: '部署日誌']
-  RUNTIME [note: '運行日誌']
+Enum post_type {
+  POST
+  PAGE
+  ATTACHMENT         [note: '媒體附件']
+  REVISION           [note: '修訂版本']
+  WP_BLOCK           [note: '可重用區塊']
+  WP_NAVIGATION      [note: '導航選單（區塊編輯器）']
+  WP_TEMPLATE        [note: '區塊主題模板']
+  WP_TEMPLATE_PART   [note: '區塊主題模板部件']
+  WP_GLOBAL_STYLES   [note: '全域樣式']
+  NAV_MENU_ITEM      [note: '傳統選單項目']
 }
 
-Enum log_status {
-  RUNNING [note: '執行中']
-  COMPLETED [note: '已完成']
-  FAILED [note: '失敗']
+Enum post_format {
+  STANDARD
+  ASIDE
+  CHAT
+  GALLERY
+  LINK
+  IMAGE
+  QUOTE
+  STATUS
+  VIDEO
+  AUDIO
 }
 
-Enum deployment_step {
-  START_DEPLOYMENT [note: '啟動部署']
-  PROVISION_INFRASTRUCTURE [note: '配置基礎設施']
-  INSTALL_WORDPRESS [note: '安裝 WordPress']
-  CONFIGURE_WORDPRESS [note: '設定 WordPress']
-  CONFIGURE_DNS [note: '設定 DNS']
+Enum open_closed {
+  OPEN
+  CLOSED
 }
 
-Enum domain_status {
-  PENDING_DNS [note: '等待 DNS 設定']
-  VERIFIED [note: 'DNS 已驗證']
-  LINKED [note: '已綁定網站']
-  FAILED [note: '失敗']
+Enum taxonomy_type {
+  CATEGORY
+  TAG
+  NAV_MENU  [note: '傳統導航選單分類']
 }
 
-Enum user_plan {
-  FREE [note: '免費方案']
-  PAID [note: '付費方案']
+Enum comment_status {
+  APPROVE  [note: '已核准']
+  HOLD     [note: '待審核']
+  SPAM     [note: '垃圾留言']
+  TRASH    [note: '回收桶']
 }
 
-Enum subscription_status {
-  INCOMPLETE [note: '建立中']
-  TRIALING [note: '試用中']
-  ACTIVE [note: '有效']
-  PAST_DUE [note: '逾期']
-  CANCELED [note: '已取消']
-  UNPAID [note: '未付款']
-  PAUSED [note: '已暫停']
+Enum comment_type {
+  COMMENT
+  PINGBACK
+  TRACKBACK
 }
 
-Enum website_sub_status {
-  NONE [note: '無訂閱']
-  TRIAL [note: '試用中']
-  TRIAL_EXPIRED [note: '試用到期']
-  ACTIVE [note: '訂閱有效']
-  PAST_DUE [note: '訂閱逾期']
-  CANCELED [note: '訂閱已取消']
+Enum template_area {
+  HEADER        [note: '頁首']
+  FOOTER        [note: '頁尾']
+  SIDEBAR       [note: '側邊欄']
+  UNCATEGORIZED [note: '未分類']
 }
 
-// =========
-// 用戶
-// =========
+// ============================================================
+// Users
+// ============================================================
 
 Table users {
-  id varchar [primary key, note: '用戶唯一識別碼']
-  name varchar [not null, note: '用戶名稱']
-  email varchar [not null, unique, note: '電子郵件']
-  plan user_plan [not null, default: 'FREE', note: '用戶方案']
-  stripe_customer_id varchar [null, unique, note: 'Stripe 客戶 ID']
-  trial_sites_allowed integer [not null, default: 1, note: '允許的免費試用網站數']
-  trial_sites_used integer [not null, default: 0, note: '已使用的免費試用網站數']
-  created_at timestamp [default: `now()`, note: '建立時間']
-
-  indexes {
-    email [unique]
-    stripe_customer_id [unique]
-  }
-
-  Note: '''
-  用戶實體
-
-  約束（規格層）：
-  - 免費方案用戶最多只能建立 1 個網站
-  - 前 1 個網站為免費試用（trial_sites_allowed 預設 1）
-  - 試用額度用完後需付費建立新網站
-  '''
+  id            varchar     [pk, note: 'UUID']
+  username      varchar     [not null, unique]
+  email         varchar     [not null, unique]
+  slug          varchar     [not null, unique, note: 'URL 代稱，自動從 username 產生']
+  display_name  varchar     [note: '顯示名稱（API 回傳為 name）']
+  first_name    varchar     [default: '']
+  last_name     varchar     [default: '']
+  nickname      varchar     [default: '', note: '暱稱']
+  url           varchar     [default: '', note: '個人網站 URL']
+  description   text        [default: '', note: '個人簡介']
+  locale        varchar     [default: '', note: '語言偏好，如 en_US, zh_TW']
+  roles         json        [not null, default: '["SUBSCRIBER"]', note: '角色陣列，如 ["ADMINISTRATOR"]']
+  password_hash varchar     [not null]
+  registered_at timestamp   [not null, default: `now()`, note: '註冊時間（API 回傳為 registered_date）']
+  created_at    timestamp   [not null, default: `now()`]
+  updated_at    timestamp   [not null, default: `now()`]
 }
 
-// =========
-// 網站
-// =========
-
-Table websites {
-  id varchar [primary key, note: '網站唯一識別碼']
-  user_id varchar [ref: > users.id, not null, note: '擁有者用戶 ID']
-  name varchar(100) [not null, note: '網站名稱，最多 100 字元']
-  description varchar(1000) [null, note: '網站描述，3-100 個字（words）']
-  industry industry_type [null, note: '產業類別']
-  subdomain varchar [not null, unique, note: '自動生成的子網域']
-  status website_status [not null, default: 'PROVISIONING', note: '網站狀態']
-  current_step varchar [null, note: '目前部署步驟']
-  progress_percentage integer [not null, default: 0, note: '部署進度百分比 0-100']
-  wordpress_url varchar [null, note: 'WordPress 網站 URL（部署完成後）']
-  wp_admin_url varchar [null, note: 'WP 管理後台 URL（部署完成後）']
-  wp_admin_user varchar [null, note: 'WP 管理員帳號（部署完成後）']
-  wp_admin_password varchar [null, note: 'WP 管理員密碼（部署完成後）']
-  db_name varchar [null, note: 'MySQL database 名稱（隨機 UUID 生成）']
-  db_user varchar [null, note: 'MySQL 帳號（隨機 UUID 生成）']
-  db_password varchar [null, note: 'MySQL 密碼（隨機 UUID 生成）']
-  container_id varchar [null, note: 'WordPress Docker container ID']
-  container_port integer [null, note: '自動分配的 port']
-  wp_status varchar [null, note: 'WordPress 實例運行狀態（如 running、stopped）']
-  dns_record_id varchar [null, note: 'Cloudflare DNS 記錄 ID（用於更新或刪除 DNS 記錄）']
-  proxy_config_path varchar [null, note: 'Nginx 反向代理設定檔路徑（如 /etc/nginx/conf.d/{subdomain}.conf）']
-  is_trial boolean [not null, default: false, note: '是否為試用網站']
-  subscription_status website_sub_status [not null, default: 'NONE', note: '網站訂閱狀態']
-  trial_started_at timestamp [null, note: '試用開始時間']
-  trial_ends_at timestamp [null, note: '試用結束時間']
-  linked_domain varchar [null, note: '綁定的自訂網域']
-  error_message varchar [null, note: '部署失敗時的錯誤訊息']
-  created_at timestamp [default: `now()`, note: '建立時間']
-  deployment_started_at timestamp [null, note: '部署開始時間']
-  deployment_completed_at timestamp [null, note: '部署完成時間']
+Table user_meta {
+  id         varchar [pk, note: 'UUID']
+  user_id    varchar [not null, ref: > users.id, note: 'ON DELETE CASCADE']
+  meta_key   varchar [not null]
+  meta_value text
 
   indexes {
-    user_id
-    subdomain [unique]
-    status
+    (user_id, meta_key) [unique]
   }
-
-  Note: '''
-  網站實體，代表用戶建立的 WordPress 網站
-
-  狀態流轉（規格層）：
-  - PROVISIONING → DEPLOYING → ACTIVE
-  - PROVISIONING → DEPLOYING → FAILED
-  - ACTIVE → SUSPENDED
-  - SUSPENDED → ACTIVE
-  - 任何狀態 → DELETED（永久刪除）
-
-  約束（規格層）：
-  - name 必填，最多 100 字元
-  - description 若提供，須至少 3 個 words 且最多 100 個 words
-  - subdomain 必須唯一
-  '''
 }
 
-// =========
-// 網站日誌
-// =========
+// ============================================================
+// Posts（統一內容類型）
+// ============================================================
+// 此表處理以下 REST API 資源：
+//   Posts (type=POST), Pages (type=PAGE),
+//   Media/Attachments (type=ATTACHMENT),
+//   Revisions (type=REVISION, parent_id 指向原始內容),
+//   Reusable Blocks (type=WP_BLOCK),
+//   Navigations (type=WP_NAVIGATION),
+//   Templates (type=WP_TEMPLATE),
+//   Template Parts (type=WP_TEMPLATE_PART),
+//   Global Styles (type=WP_GLOBAL_STYLES),
+//   Nav Menu Items (type=NAV_MENU_ITEM)
+//
+// 各類型特有欄位存於 post_meta 表：
+//   ATTACHMENT:       _wp_attachment_metadata (JSON), _wp_attached_file,
+//                     _wp_attachment_image_alt (替代文字)
+//   WP_TEMPLATE:      theme, source, has_theme_file, is_custom
+//   WP_TEMPLATE_PART: area (template_area), theme
+//   WP_GLOBAL_STYLES: styles (JSON), settings (JSON)
+//   NAV_MENU_ITEM:    _menu_item_type, _menu_item_object,
+//                     _menu_item_object_id, _menu_item_url,
+//                     _menu_item_target, _menu_item_classes,
+//                     _menu_item_attr_title, _menu_item_xfn
 
-Table website_logs {
-  id integer [primary key, increment, note: '日誌唯一識別碼']
-  website_id varchar [ref: > websites.id, not null, note: '所屬網站 ID']
-  type log_type [not null, note: '日誌類型']
-  step varchar [null, note: '部署步驟名稱（type 為 DEPLOYMENT 時使用）']
-  status log_status [null, note: '步驟狀態（type 為 DEPLOYMENT 時使用）']
-  message varchar [not null, note: '日誌訊息']
-  timestamp timestamp [default: `now()`, note: '日誌時間']
+Table posts {
+  id                varchar      [pk, note: 'UUID']
+  author_id         varchar      [not null, ref: > users.id]
+  title             varchar      [not null]
+  slug              varchar      [not null]
+  guid              varchar      [note: '全域唯一識別 URL']
+  content           text
+  excerpt           text
+  status            post_status  [not null, default: 'DRAFT']
+  type              post_type    [not null, default: 'POST']
+  format            post_format  [not null, default: 'STANDARD']
+  comment_status    open_closed  [not null, default: 'OPEN']
+  ping_status       open_closed  [not null, default: 'OPEN']
+  password          varchar      [note: '密碼保護文章']
+  sticky            boolean      [not null, default: false, note: '置頂文章']
+  template          varchar      [default: '', note: '主題模板檔案']
+  featured_media_id varchar      [ref: > posts.id, note: '特色圖片（type=ATTACHMENT 的 post）']
+  parent_id         varchar      [ref: > posts.id, note: '父內容（頁面層級、修訂版本）']
+  menu_order        int          [not null, default: 0, note: '自訂排序']
+  mime_type         varchar      [note: 'MIME 類型，僅 ATTACHMENT 使用，如 image/jpeg']
+  created_at        timestamp    [not null, default: `now()`]
+  created_at_gmt    timestamp    [not null, default: `now()`]
+  updated_at        timestamp    [not null, default: `now()`]
+  updated_at_gmt    timestamp    [not null, default: `now()`]
+  published_at      timestamp    [note: '發布或排程時間（站台時區）']
+  published_at_gmt  timestamp    [note: '發布或排程時間（GMT）']
 
   indexes {
-    website_id
-    type
-    step
-    timestamp
+    (slug, type) [unique, note: '同類型內 slug 唯一']
   }
-
-  Note: '''
-  網站日誌實體，記錄部署日誌與運行日誌
-
-  約束（規格層）：
-  - type 為 DEPLOYMENT 時，step 對應 deployment_step 的值
-  - 日誌依時間排序
-  '''
 }
 
-// =========
-// 訂閱
-// =========
-
-Table subscriptions {
-  id varchar [primary key, note: '訂閱唯一識別碼']
-  stripe_subscription_id varchar [not null, unique, note: 'Stripe 訂閱 ID']
-  stripe_price_id varchar [not null, note: 'Stripe 價格 ID']
-  user_id varchar [ref: > users.id, not null, note: '所屬用戶 ID']
-  website_id varchar [ref: - websites.id, null, unique, note: '綁定的網站 ID（每個網站最多一筆訂閱）']
-  status subscription_status [not null, default: 'INCOMPLETE', note: '訂閱狀態']
-  current_period_start timestamp [null, note: '當期開始時間']
-  current_period_end timestamp [null, note: '當期結束時間']
-  cancel_at_period_end boolean [not null, default: false, note: '是否在週期結束時取消']
-  canceled_at timestamp [null, note: '取消時間']
-  created_at timestamp [default: `now()`, note: '建立時間']
+Table post_meta {
+  id         varchar [pk, note: 'UUID']
+  post_id    varchar [not null, ref: > posts.id, note: 'ON DELETE CASCADE']
+  meta_key   varchar [not null]
+  meta_value text
 
   indexes {
-    stripe_subscription_id [unique]
-    user_id
-    website_id [unique]
+    (post_id, meta_key) [unique]
   }
-
-  Note: '''
-  訂閱實體，記錄用戶針對特定網站的付費訂閱
-
-  狀態流轉（規格層）：
-  - INCOMPLETE → ACTIVE（結帳完成）
-  - ACTIVE → PAST_DUE（付款失敗）
-  - ACTIVE → CANCELED（用戶取消或 Stripe 終止）
-  - PAST_DUE → ACTIVE（重新付款成功）
-  - PAST_DUE → CANCELED（付款持續失敗）
-
-  約束（規格層）：
-  - 每個網站最多綁定一筆訂閱（website_id unique）
-  - 訂閱取消後，對應網站的 subscription_status 更新為 CANCELED
-  - 用戶無任何有效訂閱時，plan 降級為 FREE
-  '''
 }
 
-// =========
-// 網域
-// =========
+// ============================================================
+// Taxonomy（分類法）
+// ============================================================
+// 此表處理以下 REST API 資源：
+//   Categories (taxonomy=CATEGORY)
+//   Tags (taxonomy=TAG)
+//   Nav Menus (taxonomy=NAV_MENU, 傳統選單定義)
+//
+// Nav Menu 特有欄位存於 term_meta：
+//   auto_add (boolean), locations (JSON array)
 
-Table domains {
-  id varchar [primary key, note: '網域唯一識別碼']
-  user_id varchar [ref: > users.id, not null, note: '所屬用戶 ID']
-  domain varchar [not null, unique, note: '網域名稱（如 example.com）']
-  status domain_status [not null, default: 'PENDING_DNS', note: '網域狀態']
-  verified_at timestamp [null, note: 'DNS 驗證通過時間']
-  error varchar [null, note: '錯誤訊息']
-  cloudflare_hostname_id varchar [null, note: 'Cloudflare 自訂主機名稱 ID（用於 www 子網域 SSL）']
-  website_id varchar [ref: - websites.id, null, unique, note: '綁定的網站 ID（LINKED 狀態時）']
-  linked_at timestamp [null, note: '綁定網站的時間']
-  cname_target varchar [null, note: 'CNAME 指向目標（如 pointing.clouba.net）']
-  ingress_ip varchar [null, note: 'A 記錄指向的 IP 位址']
-  created_at timestamp [default: `now()`, note: '建立時間']
-  updated_at timestamp [default: `now()`, note: '更新時間']
-  deleted_at timestamp [null, note: '軟刪除時間']
+Table terms {
+  id          varchar       [pk, note: 'UUID']
+  name        varchar       [not null, note: '顯示名稱']
+  slug        varchar       [not null, note: 'URL 代稱']
+  taxonomy    taxonomy_type [not null, note: 'CATEGORY, TAG, NAV_MENU']
+  description text          [note: '說明']
+  parent_id   varchar       [ref: > terms.id, note: '父分類（僅 CATEGORY 使用）']
+  count       int           [not null, default: 0, note: '關聯文章數']
 
   indexes {
-    user_id
-    domain [unique]
-    website_id [unique]
-    status
+    (slug, taxonomy) [unique]
   }
+}
 
-  Note: '''
-  獨立網域實體，用戶註冊的自訂網域，可綁定至網站
+Table term_meta {
+  id         varchar [pk, note: 'UUID']
+  term_id    varchar [not null, ref: > terms.id, note: 'ON DELETE CASCADE']
+  meta_key   varchar [not null]
+  meta_value text
 
-  狀態流轉（規格層）：
-  - PENDING_DNS → VERIFIED（DNS 驗證通過）
-  - VERIFIED → LINKED（綁定至網站）
-  - LINKED → VERIFIED（從網站解綁）
-  - 任何狀態 → FAILED（操作失敗）
+  indexes {
+    (term_id, meta_key) [unique]
+  }
+}
 
-  約束（規格層）：
-  - 每個網域名稱全域唯一（domain unique）
-  - 每個網站最多綁定一個網域（website_id unique）
-  - LINKED 狀態的網域不可刪除，須先解綁
-  - 網域配額：2 + (付費網站數 × 2)
-  - DNS 驗證需傳播率達 50% 以上（A 或 CNAME 任一達標）
-  - 刪除為軟刪除（deleted_at），同用戶可重新註冊
-  '''
+Table term_relationships {
+  post_id    varchar [not null, ref: > posts.id, note: 'ON DELETE CASCADE']
+  term_id    varchar [not null, ref: > terms.id, note: 'ON DELETE CASCADE']
+  sort_order int     [not null, default: 0]
+
+  indexes {
+    (post_id, term_id) [pk]
+  }
+}
+
+// ============================================================
+// Comments（留言）
+// ============================================================
+
+Table comments {
+  id                varchar        [pk, note: 'UUID']
+  post_id           varchar        [not null, ref: > posts.id, note: 'ON DELETE CASCADE']
+  author_id         varchar        [ref: > users.id, note: '已認證用戶 ID，匿名留言為 null']
+  parent_id         varchar        [ref: > comments.id, note: '父留言 ID（巢狀回覆），null 為頂層']
+  author_name       varchar        [not null, default: '', note: '留言者顯示名稱']
+  author_email      varchar        [default: '', note: '留言者 email']
+  author_url        varchar        [default: '', note: '留言者網站']
+  author_ip         varchar        [note: '留言者 IP 位址']
+  author_user_agent varchar        [note: '留言者 User-Agent']
+  content           text           [not null]
+  status            comment_status [not null, default: 'HOLD']
+  type              comment_type   [not null, default: 'COMMENT']
+  created_at        timestamp      [not null, default: `now()`]
+  created_at_gmt    timestamp      [not null, default: `now()`]
+
+  indexes {
+    (post_id) [note: '依文章查詢留言']
+    (author_id) [note: '依用戶查詢留言']
+    (parent_id) [note: '查詢子留言']
+  }
+}
+
+Table comment_meta {
+  id         varchar [pk, note: 'UUID']
+  comment_id varchar [not null, ref: > comments.id, note: 'ON DELETE CASCADE']
+  meta_key   varchar [not null]
+  meta_value text
+
+  indexes {
+    (comment_id, meta_key) [unique]
+  }
+}
+
+// ============================================================
+// Site Configuration（網站設定）
+// ============================================================
+// Settings API 的後端儲存
+// 常見 option_name:
+//   title, description, url, email, timezone,
+//   date_format, time_format, start_of_week, language,
+//   use_smilies, default_category, default_post_format,
+//   posts_per_page, show_on_front, page_on_front,
+//   page_for_posts, default_comment_status, default_ping_status,
+//   site_logo, site_icon, active_plugins, active_theme,
+//   sidebars_widgets, nav_menu_options, nav_menu_locations
+
+Table options {
+  id           varchar  [pk, note: 'UUID']
+  option_name  varchar  [not null, unique, note: '設定鍵名']
+  option_value text     [note: '設定值（可為 JSON）']
+  autoload     boolean  [not null, default: true, note: '是否自動載入']
+}
+
+// ============================================================
+// Authentication（認證）
+// ============================================================
+
+Table application_passwords {
+  id            varchar   [pk, note: 'UUID']
+  user_id       varchar   [not null, ref: > users.id, note: 'ON DELETE CASCADE']
+  name          varchar   [not null, note: '應用程式名稱']
+  app_id        varchar   [note: '應用程式識別碼']
+  password_hash varchar   [not null, note: '密碼雜湊（明文僅建立時回傳一次）']
+  last_used     timestamp [note: '最後使用時間']
+  last_ip       varchar   [note: '最後使用 IP']
+  created_at    timestamp [not null, default: `now()`]
+
+  indexes {
+    (user_id, name) [unique, note: '同用戶下名稱唯一']
+  }
+}
+
+// ============================================================
+// Appearance（外觀）
+// ============================================================
+
+Table sidebars {
+  id            varchar [pk, note: '側邊欄識別碼，如 sidebar-1']
+  name          varchar [not null, note: '顯示名稱']
+  description   varchar [default: '']
+  class         varchar [default: '', note: 'CSS class']
+  before_widget varchar [default: '', note: 'Widget 前置 HTML']
+  after_widget  varchar [default: '', note: 'Widget 後置 HTML']
+  before_title  varchar [default: '', note: '標題前置 HTML']
+  after_title   varchar [default: '', note: '標題後置 HTML']
+  status        varchar [not null, default: 'active', note: 'active 或 inactive']
+}
+
+Table widgets {
+  id          varchar [pk, note: '自動產生，格式 {id_base}-{number}']
+  id_base     varchar [not null, note: 'Widget 類型識別碼，如 text, calendar']
+  sidebar_id  varchar [not null, ref: > sidebars.id, note: '所屬側邊欄']
+  instance    json    [note: 'Widget 設定（JSON），含 title, text 等']
+  sort_order  int     [not null, default: 0, note: '在側邊欄中的排序']
+
+  indexes {
+    (sidebar_id, sort_order) [note: '側邊欄內排序']
+  }
+}
+
+// ============================================================
+// Typography（字型）
+// ============================================================
+
+Table font_families {
+  id                 varchar   [pk, note: 'UUID']
+  name               varchar   [not null, note: '字型家族名稱，如 Open Sans']
+  slug               varchar   [not null, unique, note: 'URL 代稱']
+  font_family        varchar   [not null, note: 'CSS font-family 值，如 "Open Sans", sans-serif']
+  preview            varchar   [note: '預覽圖片 URL']
+  theme_json_version int       [not null, default: 3, note: 'Theme.json 版本']
+  created_at         timestamp [not null, default: `now()`]
+  updated_at         timestamp [not null, default: `now()`]
+}
+
+Table font_faces {
+  id                 varchar   [pk, note: 'UUID']
+  font_family_id     varchar   [not null, ref: > font_families.id, note: 'ON DELETE CASCADE']
+  font_family_css    varchar   [not null, note: 'CSS font-family 名稱']
+  src                varchar   [not null, note: '字型檔案 URL']
+  font_style         varchar   [default: 'normal', note: 'CSS font-style，如 italic']
+  font_weight        varchar   [default: '400', note: 'CSS font-weight，如 700']
+  font_display       varchar   [default: 'auto', note: 'CSS font-display，如 swap']
+  font_stretch       varchar   [default: 'normal', note: 'CSS font-stretch，如 condensed']
+  ascent_override    varchar   [note: 'CSS ascent-override，微調字型上升量']
+  descent_override   varchar   [note: 'CSS descent-override，微調字型下降量']
+  font_variant       varchar   [note: 'CSS font-variant，如 small-caps']
+  font_feature_settings varchar [note: 'CSS font-feature-settings，如 "liga" 1']
+  font_variation_settings varchar [note: 'CSS font-variation-settings，如 "wght" 700']
+  line_gap_override  varchar   [note: 'CSS line-gap-override，微調行距']
+  size_adjust        varchar   [note: 'CSS size-adjust，字型大小調整百分比']
+  unicode_range      varchar   [note: 'Unicode 範圍，如 U+0-FF']
+  preview            varchar   [note: '預覽圖片 URL']
+  theme_json_version int       [not null, default: 3]
+  created_at         timestamp [not null, default: `now()`]
+}
+
+// ============================================================
+// Extensions（擴充）
+// ============================================================
+
+Table plugins {
+  id           varchar   [pk, note: '外掛路徑識別碼，如 akismet/akismet']
+  name         varchar   [not null, note: '外掛名稱']
+  status       varchar   [not null, default: 'inactive', note: 'active 或 inactive']
+  version      varchar   [note: '版本號']
+  author       varchar   [note: '作者']
+  description  text      [note: '外掛說明']
+  plugin_uri   varchar   [note: '外掛網站 URL']
+  author_uri   varchar   [note: '作者網站 URL']
+  textdomain   varchar   [note: '國際化文字域，如 akismet']
+  requires_wp  varchar   [note: '最低 WordPress 版本需求']
+  requires_php varchar   [note: '最低 PHP 版本需求']
+  network_only boolean   [not null, default: false, note: '是否僅限多站網路啟用']
+  created_at   timestamp [not null, default: `now()`]
+  updated_at   timestamp [not null, default: `now()`]
+}
+
+// ============================================================
+// Block Editor Registry（區塊編輯器註冊資料）
+// ============================================================
+// 原始 WordPress 中為程式碼註冊（register_block_type 等），
+// 此重建專案以資料庫持久化管理，支援動態 CRUD。
+
+Table block_types {
+  id                      varchar   [pk, note: 'UUID']
+  name                    varchar   [not null, unique, note: '區塊類型名稱，如 core/paragraph']
+  title                   varchar   [not null, note: '顯示標題']
+  description             text      [default: '', note: '說明']
+  icon                    varchar   [note: '圖示名稱或 SVG']
+  category                varchar   [note: '分類：text, media, design, widgets, theme, embed']
+  api_version             int       [not null, default: 2, note: 'Block API 版本']
+  attributes              json      [default: '{}', note: '區塊屬性定義（JSON Schema）']
+  provides_context        json      [default: '{}', note: '提供給子區塊的 context']
+  uses_context            json      [default: '[]', note: '使用的父區塊 context']
+  supports                json      [default: '{}', note: '區塊支援功能（color, typography, align 等）']
+  is_dynamic              boolean   [not null, default: false, note: '是否為動態區塊（伺服器端渲染）']
+  parent                  json      [note: '父區塊限制，如 ["core/columns"]，null 表示無限制']
+  ancestor                json      [note: '祖先區塊限制']
+  keywords                json      [default: '[]', note: '搜尋關鍵字陣列']
+  textdomain              varchar   [note: '國際化文字域']
+  styles                  json      [default: '[]', note: '區塊樣式變體']
+  variations              json      [default: '[]', note: '區塊變體']
+  example                 json      [note: '區塊範例資料（用於預覽）']
+  editor_script_handles   json      [default: '[]', note: '編輯器 JS handles']
+  script_handles          json      [default: '[]', note: '前端 JS handles']
+  view_script_handles     json      [default: '[]', note: '前端檢視 JS handles']
+  editor_style_handles    json      [default: '[]', note: '編輯器 CSS handles']
+  style_handles           json      [default: '[]', note: '前端 CSS handles']
+}
+
+Table block_patterns {
+  id              varchar   [pk, note: 'UUID']
+  name            varchar   [not null, unique, note: '模式名稱，如 core/query-standard']
+  title           varchar   [not null, note: '顯示標題']
+  description     text      [default: '', note: '模式說明']
+  content         text      [not null, note: '區塊標記（Block markup HTML）']
+  categories      json      [default: '[]', note: '所屬分類名稱陣列，如 ["query", "featured"]']
+  keywords        json      [default: '[]', note: '關鍵字陣列，如 ["posts", "loop"]']
+  block_types     json      [default: '[]', note: '適用區塊類型陣列']
+  viewport_width  int       [note: '建議預覽寬度（px）']
+  inserter        boolean   [not null, default: true, note: '是否在插入器中顯示']
+  source          varchar   [not null, default: 'core', note: '來源：core, theme, plugin']
+}
+
+Table block_pattern_categories {
+  id              varchar   [pk, note: 'UUID']
+  name            varchar   [not null, unique, note: '分類識別名，如 buttons']
+  label           varchar   [not null, note: '顯示標籤']
+  description     text      [default: '', note: '分類說明']
+}
+
+Table block_directory_items {
+  id                    varchar     [pk, note: '區塊目錄識別碼']
+  name                  varchar     [not null, unique, note: '區塊 slug 名稱']
+  title                 varchar     [not null, note: '區塊標題']
+  description           text        [default: '', note: '區塊說明']
+  rating                int         [not null, default: 0, note: '評分（0-100）']
+  rating_count          int         [not null, default: 0, note: '評分次數']
+  active_installs       int         [not null, default: 0, note: '活躍安裝數']
+  author                varchar     [not null, note: '作者名稱']
+  icon                  varchar     [note: '圖示 URL']
+  last_updated          timestamp   [note: '最後更新時間（來源端）']
+  humanized_updated     varchar     [note: '人類可讀更新時間，如 "2 months ago"']
+  author_block_rating   int         [not null, default: 0, note: '作者區塊平均評分']
+  author_block_count    int         [not null, default: 0, note: '作者區塊數量']
+}
+
+Table themes {
+  id             varchar   [pk, note: '佈景主題 stylesheet 識別碼']
+  name           varchar   [not null, note: '佈景主題名稱']
+  stylesheet     varchar   [not null, unique, note: '樣式表目錄名']
+  template       varchar   [not null, note: '模板目錄名（子主題指向父主題）']
+  status         varchar   [not null, default: 'inactive', note: 'active 或 inactive']
+  version        varchar   [note: '版本號']
+  author         varchar   [note: '作者名稱']
+  author_uri     varchar   [note: '作者網站 URL']
+  description    text      [note: '佈景主題說明']
+  tags           json      [note: '主題標籤（JSON 陣列），如 ["blog", "two-columns"]']
+  textdomain     varchar   [note: '國際化文字域']
+  theme_uri      varchar   [note: '佈景主題網站 URL']
+  is_block_theme boolean   [not null, default: false, note: '是否為區塊主題']
+  requires_wp    varchar   [note: '最低 WordPress 版本需求']
+  requires_php   varchar   [note: '最低 PHP 版本需求']
+  screenshot     varchar   [note: '截圖 URL']
+  theme_supports json      [note: '主題支援功能（JSON）']
+  created_at     timestamp [not null, default: `now()`]
+  updated_at     timestamp [not null, default: `now()`]
+}
+
+// ============================================================
+// Widget Types（小工具類型註冊）
+// ============================================================
+// 原始 WordPress 中透過 register_widget() 註冊，
+// 此重建專案以資料庫持久化管理，支援動態查詢。
+// REST API 資源：Widget Types API（唯讀）
+
+Table widget_types {
+  id          varchar   [pk, note: '類型識別碼，如 calendar, text, search']
+  name        varchar   [not null, note: '顯示名稱，如 Calendar, Text']
+  description text      [default: '', note: '類型說明']
+  classname   varchar   [note: 'Widget 的 CSS class 名稱，如 WP_Widget_Calendar']
+  is_multi    boolean   [not null, default: true, note: '是否支援多實例']
+}
+
+// ============================================================
+// URL Details Cache（遠端網址中繼資料快取）
+// ============================================================
+// 快取遠端網址的 OG / meta 資料，供區塊編輯器連結預覽使用。
+// REST API 資源：URL Details API
+
+Table url_details_cache {
+  id          varchar   [pk, note: 'UUID']
+  url         varchar   [not null, unique, note: '遠端網址（唯一索引）']
+  title       varchar   [default: '', note: '網頁標題（<title> 或 og:title）']
+  icon        varchar   [default: '', note: '網頁 Favicon URL']
+  description text      [default: '', note: '網頁描述（meta description 或 og:description）']
+  image       varchar   [default: '', note: '網頁 OG 圖片 URL（og:image）']
+  fetched_at  timestamp [not null, default: `now()`, note: '最後擷取時間']
+  created_at  timestamp [not null, default: `now()`]
+}
+
+// ============================================================
+// Site Health Tests（網站健康檢查結果）
+// ============================================================
+// 持久化健康檢查測試結果，供 Site Health 儀表板使用。
+// REST API 資源：WP Site Health Tests API
+
+Enum site_health_status {
+  GOOD        [note: '狀態良好']
+  RECOMMENDED [note: '建議改善']
+  CRITICAL    [note: '嚴重問題']
+}
+
+Table site_health_tests {
+  id          varchar            [pk, note: 'UUID']
+  test        varchar            [not null, unique, note: '測試識別碼，如 background_updates, dotorg_communication']
+  status      site_health_status [not null, note: '測試狀態']
+  label       varchar            [not null, note: '測試標籤（人類可讀）']
+  description text               [default: '', note: '測試說明']
+  badge_label varchar            [default: '', note: '徽章標籤']
+  badge_color varchar            [default: '', note: '徽章顏色']
+  actions     text               [default: '', note: '建議操作的 HTML']
+  tested_at   timestamp          [not null, default: `now()`, note: '最後測試時間']
+  created_at  timestamp          [not null, default: `now()`]
+  updated_at  timestamp          [not null, default: `now()`]
+}
+
+// ============================================================
+// Site Directory Sizes（網站目錄大小）
+// ============================================================
+// 快取各目錄的磁碟使用量，供 Site Health 目錄大小查詢使用。
+
+Table site_directory_sizes {
+  id          varchar   [pk, note: 'UUID']
+  directory   varchar   [not null, unique, note: '目錄識別碼，如 wordpress_size, uploads_size, themes_size, plugins_size, database_size, total_size']
+  size        bigint    [not null, default: 0, note: '大小（bytes）']
+  debug       varchar   [default: '', note: '人類可讀大小，如 50.00 MB']
+  measured_at timestamp [not null, default: `now()`, note: '最後測量時間']
+  created_at  timestamp [not null, default: `now()`]
+  updated_at  timestamp [not null, default: `now()`]
 }

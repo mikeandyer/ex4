@@ -1,0 +1,347 @@
+paths:
+  /api/templates:
+    post:
+      tags:
+      - Templates
+      summary: 建立範本
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateCreate'
+      responses:
+        '201':
+          description: 範本建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateResponse'
+        '400':
+          description: 請求參數錯誤（slug 為必填或已存在）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 edit_theme_options 能力，Administrator 專用）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    get:
+      tags:
+      - Templates
+      summary: 範本列表
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      - name: wp_id
+        in: query
+        schema:
+          type: string
+        description: 依資料庫 post ID 篩選
+      - name: area
+        in: query
+        schema:
+          type: string
+        description: 依區域篩選
+      - name: post_type
+        in: query
+        schema:
+          type: string
+        description: 依文章類型篩選
+      responses:
+        '200':
+          description: 範本列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/templates/{id}:
+    get:
+      tags:
+      - Templates
+      summary: 取得範本
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 範本 ID（格式 theme//slug）
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 範本詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 範本不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Templates
+      summary: 更新範本
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateUpdate'
+      responses:
+        '200':
+          description: 範本更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 範本不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Templates
+      summary: 刪除範本
+      description: 預設移至回收桶，加 force=true 永久刪除
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        schema:
+          type: boolean
+          default: false
+        description: true 則永久刪除，false 則移至回收桶
+      responses:
+        '200':
+          description: 範本已刪除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateDeleteResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 範本不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    TemplateCreate:
+      type: object
+      required:
+      - slug
+      properties:
+        slug:
+          type: string
+          description: 範本代稱（必填，需唯一）
+        title:
+          type: string
+          description: 範本標題
+        content:
+          type: string
+          description: 範本區塊內容
+        description:
+          type: string
+          description: 範本說明
+        status:
+          type: string
+          enum:
+          - draft
+          - publish
+          default: publish
+    TemplateUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          description: 範本標題
+        content:
+          type: string
+          description: 範本區塊內容
+        description:
+          type: string
+          description: 範本說明
+        status:
+          type: string
+          enum:
+          - draft
+          - publish
+    TemplateResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 範本 ID（格式 theme//slug）
+        slug:
+          type: string
+        theme:
+          type: string
+          description: 所屬佈景主題
+        type:
+          type: string
+          readOnly: true
+          description: 固定為 wp_template
+        source:
+          type: string
+          readOnly: true
+          description: 範本來源（custom/theme）
+        origin:
+          type: string
+          readOnly: true
+          description: 原始來源
+        content:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        title:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        description:
+          type: string
+        status:
+          type: string
+        wp_id:
+          type: string
+          description: 資料庫 post ID
+        has_theme_file:
+          type: boolean
+          readOnly: true
+          description: 是否有對應的佈景主題模板檔
+        is_custom:
+          type: boolean
+          readOnly: true
+          description: 是否為自訂範本
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+        author:
+          type: string
+          description: 作者 ID
+    TemplateListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer
+    TemplateDeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        previous:
+          $ref: '#/components/schemas/TemplateResponse'

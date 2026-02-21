@@ -1,0 +1,186 @@
+paths:
+  /api/block-types:
+    get:
+      tags:
+      - Block Types
+      summary: 區塊類型列表
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: namespace
+        in: query
+        schema:
+          type: string
+        description: 依命名空間篩選
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 區塊類型列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BlockTypeResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/block-types/{namespace}/{name}:
+    get:
+      tags:
+      - Block Types
+      summary: 取得區塊類型
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: namespace
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 區塊類型詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockTypeResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 區塊類型不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    BlockTypeResponse:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 區塊唯一名稱（namespace/name）
+        title:
+          type: string
+          description: 區塊標題
+        description:
+          type: string
+          description: 區塊描述
+        icon:
+          type: string
+          description: 區塊圖示
+        category:
+          type: string
+          description: 區塊分類
+        api_version:
+          type: integer
+          description: Block API 版本
+        attributes:
+          type: object
+          additionalProperties: true
+          description: 區塊屬性定義
+        supports:
+          type: object
+          additionalProperties: true
+          description: 區塊支援功能
+        is_dynamic:
+          type: boolean
+          description: 是否為動態區塊
+        parent:
+          type: array
+          items:
+            type: string
+          description: 允許的父區塊
+        ancestor:
+          type: array
+          items:
+            type: string
+          description: 允許的祖先區塊
+        keywords:
+          type: array
+          items:
+            type: string
+          description: 搜尋關鍵字
+        textdomain:
+          type: string
+          description: 國際化文字域
+        provides_context:
+          type: object
+          additionalProperties: true
+          description: 提供的上下文
+        uses_context:
+          type: array
+          items:
+            type: string
+          description: 使用的上下文
+        editor_script_handles:
+          type: array
+          items:
+            type: string
+          description: 編輯器腳本
+        script_handles:
+          type: array
+          items:
+            type: string
+          description: 前台腳本
+        view_script_handles:
+          type: array
+          items:
+            type: string
+          description: 檢視腳本
+        editor_style_handles:
+          type: array
+          items:
+            type: string
+          description: 編輯器樣式
+        style_handles:
+          type: array
+          items:
+            type: string
+          description: 前台樣式
+        styles:
+          type: array
+          items:
+            type: object
+          description: 區塊樣式變體
+        variations:
+          type: array
+          items:
+            type: object
+          description: 區塊變體
+        example:
+          type: object
+          additionalProperties: true
+          description: 預覽範例資料

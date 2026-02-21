@@ -1,0 +1,364 @@
+paths:
+  /api/plugins:
+    get:
+      tags:
+      - Plugins
+      summary: 外掛列表
+      description: 僅限 Administrator
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      - name: search
+        in: query
+        schema:
+          type: string
+        description: 依名稱關鍵字搜尋
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - active
+          - inactive
+        description: 依狀態篩選
+      responses:
+        '200':
+          description: 外掛列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PluginListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Plugins
+      summary: 安裝外掛
+      description: 從 WordPress.org 安裝外掛，僅限 Administrator
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PluginCreate'
+      responses:
+        '201':
+          description: 外掛安裝成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PluginResponse'
+        '400':
+          description: 外掛 slug 無效或已安裝
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/plugins/{plugin}:
+    get:
+      tags:
+      - Plugins
+      summary: 取得外掛
+      description: 僅限 Administrator
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: plugin
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 外掛路徑識別碼（如 akismet%2Fakismet）
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 外掛詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PluginResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 外掛不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Plugins
+      summary: 更新外掛狀態
+      description: 僅可更新 status 欄位（active/inactive），僅限 Administrator
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: plugin
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 外掛路徑識別碼
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PluginUpdate'
+      responses:
+        '200':
+          description: 外掛狀態更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PluginResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 外掛不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    put:
+      tags:
+      - Plugins
+      summary: 更新外掛狀態（PUT 別名）
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: plugin
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PluginUpdate'
+      responses:
+        '200':
+          description: 外掛狀態更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PluginResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 外掛不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Plugins
+      summary: 刪除外掛
+      description: 外掛必須先停用（status=inactive）才能刪除，僅限 Administrator
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: plugin
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 外掛路徑識別碼
+      responses:
+        '200':
+          description: 外掛已刪除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PluginDeleteResponse'
+        '400':
+          description: 外掛尚未停用，無法刪除
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 外掛不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    PluginCreate:
+      type: object
+      required:
+      - slug
+      properties:
+        slug:
+          type: string
+          description: WordPress.org 外掛 slug（如 akismet）
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+          default: inactive
+          description: 安裝後的初始狀態（預設 inactive）
+    PluginUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+          description: 外掛狀態（僅此欄位可更新）
+    PluginResponse:
+      type: object
+      properties:
+        plugin:
+          type: string
+          description: 外掛路徑識別碼（如 akismet/akismet）
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+          description: 外掛狀態
+        name:
+          type: string
+          description: 外掛名稱
+        plugin_uri:
+          type: string
+          description: 外掛網站 URL
+        author:
+          type: string
+          description: 作者名稱
+        author_uri:
+          type: string
+          description: 作者網站 URL
+        description:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        version:
+          type: string
+          description: 外掛版本號
+        network_only:
+          type: boolean
+          description: 是否僅限多站網路啟用
+        requires_wp:
+          type: string
+          description: 最低 WordPress 版本需求
+        requires_php:
+          type: string
+          description: 最低 PHP 版本需求
+        textdomain:
+          type: string
+          description: 國際化文字域
+    PluginListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PluginResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer
+    PluginDeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        previous:
+          $ref: '#/components/schemas/PluginResponse'

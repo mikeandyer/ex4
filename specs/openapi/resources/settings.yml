@@ -1,0 +1,208 @@
+paths:
+  /api/settings:
+    get:
+      tags:
+      - Settings
+      summary: 取得網站設定
+      description: '取得網站的所有設定。
+
+        需要 manage_options 能力（僅 Administrator）。
+
+        '
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: 完整網站設定
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    patch:
+      tags:
+      - Settings
+      summary: 更新網站設定
+      description: '以 PATCH 語意更新網站設定，僅更新提供的欄位。
+
+        需要 manage_options 能力（僅 Administrator）。
+
+        更新成功後回傳完整設定物件。
+
+        '
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettingsUpdate'
+      responses:
+        '200':
+          description: 設定更新成功，回傳完整設定物件
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsResponse'
+        '400':
+          description: 欄位驗證失敗（email 格式、timezone、start_of_week 範圍等）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    SettingsUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          description: 網站標題
+        description:
+          type: string
+          description: 網站副標題
+        url:
+          type: string
+          format: uri
+          description: 網站 URL
+        email:
+          type: string
+          format: email
+          description: 管理員電子郵件
+        timezone:
+          type: string
+          description: 時區字串（如 Asia/Taipei）
+        date_format:
+          type: string
+          description: 日期格式（如 Y-m-d）
+        time_format:
+          type: string
+          description: 時間格式（如 H:i）
+        start_of_week:
+          type: integer
+          minimum: 0
+          maximum: 6
+          description: 每週起始日（0=星期日, 6=星期六）
+        language:
+          type: string
+          description: 語系（如 zh_TW, en_US）
+        use_smilies:
+          type: boolean
+          description: 是否將表情符號轉為圖片
+        default_category:
+          type: integer
+          description: 預設文章分類 ID
+        default_post_format:
+          type: string
+          description: 預設文章格式
+        posts_per_page:
+          type: integer
+          description: 每頁顯示文章數
+        show_on_front:
+          type: string
+          enum:
+          - posts
+          - page
+          description: 首頁顯示方式
+        page_on_front:
+          type: integer
+          description: 靜態首頁 ID（0 表示未設定）
+        page_for_posts:
+          type: integer
+          description: 文章頁面 ID（0 表示未設定）
+        default_comment_status:
+          type: string
+          enum:
+          - open
+          - closed
+          description: 新文章預設留言狀態
+        default_ping_status:
+          type: string
+          enum:
+          - open
+          - closed
+          description: 新文章預設 Pingback 狀態
+        site_logo:
+          type: integer
+          description: 網站 Logo 媒體 ID（0 表示無）
+        site_icon:
+          type: integer
+          description: 網站圖示媒體 ID（0 表示無）
+    SettingsResponse:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+          format: uri
+        email:
+          type: string
+          format: email
+        timezone:
+          type: string
+        date_format:
+          type: string
+        time_format:
+          type: string
+        start_of_week:
+          type: integer
+        language:
+          type: string
+        use_smilies:
+          type: boolean
+        default_category:
+          type: integer
+        default_post_format:
+          type: string
+        posts_per_page:
+          type: integer
+        show_on_front:
+          type: string
+          enum:
+          - posts
+          - page
+        page_on_front:
+          type: integer
+        page_for_posts:
+          type: integer
+        default_comment_status:
+          type: string
+          enum:
+          - open
+          - closed
+        default_ping_status:
+          type: string
+          enum:
+          - open
+          - closed
+        site_logo:
+          type: integer
+        site_icon:
+          type: integer

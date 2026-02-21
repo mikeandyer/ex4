@@ -1,0 +1,306 @@
+paths:
+  /api/font-families/{font_family_id}/font-faces:
+    get:
+      tags:
+      - Font Faces
+      summary: 字型面列表
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: font_family_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      responses:
+        '200':
+          description: 字型面列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FontFaceListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Contributor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 字型家族不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Font Faces
+      summary: 建立字型面
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: font_family_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FontFaceCreate'
+      responses:
+        '201':
+          description: 字型面建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FontFaceResponse'
+        '400':
+          description: 請求參數錯誤（必填欄位遺漏）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 字型家族不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/font-families/{font_family_id}/font-faces/{id}:
+    get:
+      tags:
+      - Font Faces
+      summary: 取得字型面
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: font_family_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 字型面詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FontFaceResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Contributor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 字型家族或字型面不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Font Faces
+      summary: 刪除字型面
+      description: 不支援回收桶，必須加 force=true 永久刪除
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: font_family_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        required: true
+        schema:
+          type: boolean
+          default: true
+        description: 必須為 true，字型面不支援回收桶
+      responses:
+        '200':
+          description: 字型面已刪除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FontFaceDeleteResponse'
+        '400':
+          description: 未提供 force=true
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 字型家族或字型面不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    FontFaceSettings:
+      type: object
+      properties:
+        fontFamily:
+          type: string
+          description: CSS font-family 名稱
+        src:
+          type: string
+          description: 字型檔案 URL
+        fontStyle:
+          type: string
+          description: CSS font-style（normal, italic）
+        fontWeight:
+          type: string
+          description: CSS font-weight（100-900）
+        fontDisplay:
+          type: string
+          enum:
+          - auto
+          - block
+          - swap
+          - fallback
+          - optional
+          description: CSS font-display
+        fontStretch:
+          type: string
+          description: CSS font-stretch
+        unicodeRange:
+          type: string
+          description: Unicode 範圍
+        preview:
+          type: string
+          description: 預覽圖片 URL
+    FontFaceCreate:
+      type: object
+      required:
+      - font_face_settings
+      properties:
+        font_face_settings:
+          type: object
+          required:
+          - fontFamily
+          - src
+          properties:
+            fontFamily:
+              type: string
+            src:
+              type: string
+            fontStyle:
+              type: string
+            fontWeight:
+              type: string
+            fontDisplay:
+              type: string
+              enum:
+              - auto
+              - block
+              - swap
+              - fallback
+              - optional
+            fontStretch:
+              type: string
+            unicodeRange:
+              type: string
+            preview:
+              type: string
+    FontFaceResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        parent:
+          type: string
+          description: 父字型家族 ID
+        theme_json_version:
+          type: integer
+        font_face_settings:
+          $ref: '#/components/schemas/FontFaceSettings'
+    FontFaceListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FontFaceResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer
+    FontFaceDeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        previous:
+          $ref: '#/components/schemas/FontFaceResponse'

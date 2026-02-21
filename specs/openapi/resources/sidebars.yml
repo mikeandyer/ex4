@@ -1,0 +1,201 @@
+paths:
+  /api/sidebars:
+    get:
+      tags:
+      - Sidebars
+      summary: 側邊欄列表
+      description: '查詢所有已註冊的側邊欄（小工具區域）。
+
+        需要 edit_theme_options 能力（僅 Administrator）。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 側邊欄列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SidebarListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/sidebars/{id}:
+    get:
+      tags:
+      - Sidebars
+      summary: 取得側邊欄
+      description: '透過識別碼取得單一側邊欄的詳細資訊。
+
+        需要 edit_theme_options 能力（僅 Administrator）。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 側邊欄識別碼（如 sidebar-1）
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 側邊欄詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SidebarResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 側邊欄不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    patch:
+      tags:
+      - Sidebars
+      summary: 更新側邊欄
+      description: '更新側邊欄的小工具配置（新增、重新排序、移除小工具）。
+
+        需要 edit_theme_options 能力（僅 Administrator）。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 側邊欄識別碼
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SidebarUpdate'
+      responses:
+        '200':
+          description: 側邊欄更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SidebarResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 側邊欄不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    SidebarResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 側邊欄識別碼（如 sidebar-1）
+        name:
+          type: string
+          description: 側邊欄顯示名稱
+        description:
+          type: string
+          description: 側邊欄說明
+        class:
+          type: string
+          description: CSS class
+        before_widget:
+          type: string
+          description: Widget 前置 HTML
+        after_widget:
+          type: string
+          description: Widget 後置 HTML
+        before_title:
+          type: string
+          description: 標題前置 HTML
+        after_title:
+          type: string
+          description: 標題後置 HTML
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+          description: 側邊欄狀態
+        widgets:
+          type: array
+          items:
+            type: string
+          description: 小工具 ID 陣列
+    SidebarListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SidebarResponse'
+    SidebarUpdate:
+      type: object
+      properties:
+        widgets:
+          type: array
+          items:
+            type: string
+          description: 小工具 ID 陣列（更新排序或內容）

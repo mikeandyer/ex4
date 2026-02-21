@@ -1,0 +1,651 @@
+paths:
+  /api/media:
+    post:
+      tags:
+      - Media
+      summary: 上傳媒體
+      description: '上傳媒體檔案（圖片、影片、音訊、文件等）。
+
+        需要 upload_files 能力（Author+）。
+
+        使用 multipart/form-data 格式上傳。
+
+        '
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 上傳的檔案
+                title:
+                  type: string
+                  description: 媒體標題
+                alt_text:
+                  type: string
+                  description: 替代文字
+                caption:
+                  type: string
+                  description: 說明文字
+                description:
+                  type: string
+                  description: 詳細描述
+                post:
+                  type: string
+                  description: 附加到的文章 ID
+                author:
+                  type: string
+                  description: 上傳者 ID（Editor+ 可指定他人）
+                comment_status:
+                  type: string
+                  enum:
+                  - open
+                  - closed
+                ping_status:
+                  type: string
+                  enum:
+                  - open
+                  - closed
+                status:
+                  type: string
+                  enum:
+                  - inherit
+                  - private
+                meta:
+                  type: string
+                  description: 自訂中繼資料（JSON 字串）
+      responses:
+        '201':
+          description: 媒體上傳成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaResponse'
+        '400':
+          description: 請求參數錯誤（檔案類型不允許、檔案過大等）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Author+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    get:
+      tags:
+      - Media
+      summary: 媒體列表
+      description: '查詢媒體列表，預設回傳公開可見媒體，依日期降序，每頁 10 筆。
+
+        支援多種篩選、排序與分頁參數。
+
+        '
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: offset
+        in: query
+        schema:
+          type: integer
+        description: 跳過前 N 筆結果
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      - name: media_type
+        in: query
+        schema:
+          type: string
+          enum:
+          - image
+          - video
+          - audio
+          - application
+          - text
+        description: 依媒體類型篩選
+      - name: mime_type
+        in: query
+        schema:
+          type: string
+        description: 依 MIME 類型篩選（如 image/jpeg）
+      - name: author
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 依作者 ID 篩選（可多值）
+      - name: author_exclude
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 排除指定作者
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - inherit
+          - private
+          - trash
+          default: inherit
+        description: 依狀態篩選（非 inherit 需認證）
+      - name: include
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 僅包含指定媒體 ID
+      - name: exclude
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 排除指定媒體 ID
+      - name: slug
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 依 slug 篩選
+      - name: parent
+        in: query
+        schema:
+          type: string
+        description: 依附加文章 ID 篩選（0 表示未附加）
+      - name: after
+        in: query
+        schema:
+          type: string
+          format: date-time
+        description: 指定日期之後（ISO 8601）
+      - name: before
+        in: query
+        schema:
+          type: string
+          format: date-time
+        description: 指定日期之前（ISO 8601）
+      - name: search
+        in: query
+        schema:
+          type: string
+        description: 搜尋關鍵字（標題）
+      - name: orderby
+        in: query
+        schema:
+          type: string
+          enum:
+          - author
+          - date
+          - id
+          - include
+          - modified
+          - parent
+          - relevance
+          - slug
+          - include_slugs
+          - title
+          default: date
+        description: 排序欄位
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+        description: 排序方向
+      responses:
+        '200':
+          description: 媒體列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaListResponse'
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證（edit context 或 status 篩選時需要）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/media/{id}:
+    get:
+      tags:
+      - Media
+      summary: 取得媒體
+      description: '透過 ID 取得單一媒體的詳細資訊。
+
+        公開媒體（status=inherit）無需認證；
+
+        Trash 媒體僅上傳者或 Editor+ 可查看；
+
+        edit context 需認證且有編輯權限。
+
+        '
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 媒體 ID
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 媒體詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaResponse'
+        '401':
+          description: 未認證（edit context 或 trash 媒體時需要）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 媒體不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    put:
+      tags:
+      - Media
+      summary: 更新媒體
+      description: '更新媒體的標題、替代文字、說明等屬性。
+
+        僅媒體上傳者或 Editor+ 可更新。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 媒體 ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaUpdate'
+      responses:
+        '200':
+          description: 媒體更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（非上傳者且非 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 媒體不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Media
+      summary: 刪除媒體
+      description: '刪除媒體。預設移至回收桶（status 變為 trash）。
+
+        帶 force=true 參數時永久刪除（含實體檔案與 post_meta）。
+
+        僅媒體上傳者或 Editor+ 可刪除。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 媒體 ID
+      - name: force
+        in: query
+        schema:
+          type: boolean
+          default: false
+        description: 是否永久刪除（true 則不進回收桶）
+      responses:
+        '200':
+          description: 媒體刪除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（非上傳者且非 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 媒體不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    MediaCreate:
+      type: object
+      description: 媒體上傳（使用 multipart/form-data）
+      properties:
+        file:
+          type: string
+          format: binary
+          description: 上傳的檔案（必填）
+        title:
+          type: string
+          description: 媒體標題
+        alt_text:
+          type: string
+          description: 替代文字（圖片 SEO/無障礙）
+        caption:
+          type: string
+          description: 說明文字
+        description:
+          type: string
+          description: 詳細描述
+        post:
+          type: string
+          description: 附加到的文章 ID
+        author:
+          type: string
+          description: 上傳者 ID（Editor+ 可指定他人）
+        comment_status:
+          type: string
+          enum:
+          - open
+          - closed
+          default: open
+        ping_status:
+          type: string
+          enum:
+          - open
+          - closed
+          default: open
+        status:
+          type: string
+          enum:
+          - inherit
+          - private
+          default: inherit
+        meta:
+          type: object
+          additionalProperties: true
+          description: 自訂中繼資料
+    MediaUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          description: 媒體標題
+        alt_text:
+          type: string
+          description: 替代文字
+        caption:
+          type: string
+          description: 說明文字
+        description:
+          type: string
+          description: 詳細描述
+        post:
+          type: string
+          description: 附加到的文章 ID（0 表示分離）
+        author:
+          type: string
+          description: 變更上傳者（僅 Editor+ 可用）
+        slug:
+          type: string
+          description: 網址代稱
+        comment_status:
+          type: string
+          enum:
+          - open
+          - closed
+        ping_status:
+          type: string
+          enum:
+          - open
+          - closed
+        meta:
+          type: object
+          additionalProperties: true
+          description: 自訂中繼資料
+    MediaDetailsSizeEntry:
+      type: object
+      properties:
+        file:
+          type: string
+        width:
+          type: integer
+        height:
+          type: integer
+        mime_type:
+          type: string
+        source_url:
+          type: string
+          format: uri
+    MediaDetails:
+      type: object
+      properties:
+        width:
+          type: integer
+          description: 原始寬度（僅圖片）
+        height:
+          type: integer
+          description: 原始高度（僅圖片）
+        file:
+          type: string
+          description: 檔案相對路徑
+        filesize:
+          type: integer
+          description: 檔案大小（bytes）
+        sizes:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/MediaDetailsSizeEntry'
+          description: 各尺寸資訊（thumbnail, medium, full 等）
+    MediaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        date:
+          type: string
+          format: date-time
+          description: 上傳日期（站台時區）
+        date_gmt:
+          type: string
+          format: date-time
+          description: 上傳日期（GMT）
+        guid:
+          type: string
+          readOnly: true
+          description: 全域唯一識別 URL
+        link:
+          type: string
+          format: uri
+          readOnly: true
+          description: 媒體前台 URL
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+        modified_gmt:
+          type: string
+          format: date-time
+          readOnly: true
+        slug:
+          type: string
+        status:
+          type: string
+          description: 狀態（inherit / trash）
+        type:
+          type: string
+          readOnly: true
+          description: 固定為 attachment
+        title:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        author:
+          type: string
+          description: 上傳者 ID
+        comment_status:
+          type: string
+          enum:
+          - open
+          - closed
+        ping_status:
+          type: string
+          enum:
+          - open
+          - closed
+        alt_text:
+          type: string
+          description: 替代文字
+        caption:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        description:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        media_type:
+          type: string
+          enum:
+          - image
+          - video
+          - audio
+          - application
+          - text
+          description: 媒體類型
+        mime_type:
+          type: string
+          description: MIME 類型（如 image/jpeg）
+        media_details:
+          $ref: '#/components/schemas/MediaDetails'
+        source_url:
+          type: string
+          format: uri
+          description: 媒體原始檔案 URL
+        post:
+          type: string
+          description: 附加到的文章 ID（0 表示未附加）
+        meta:
+          type: object
+    MediaListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer
+    MediaDeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        previous:
+          $ref: '#/components/schemas/MediaResponse'

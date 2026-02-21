@@ -1,0 +1,17 @@
+import { When } from '@cucumber/cucumber';
+import { CustomWorld } from '@support/world';
+
+When('用戶 {string} 刪除自己，force 為 true，reassign 為 {string}', async function (this: CustomWorld, actorName: string, reassignId: string) {
+  const token = this.memo.get(`${actorName}_token`) as string;
+  if (!token) throw new Error(`找不到用戶 '${actorName}' 的 token，請先認證`);
+
+  const reassign = this.ids.get(reassignId) ?? reassignId;
+
+  const response = await fetch(`${this.baseUrl}/api/users/me?force=true&reassign=${reassign}`, {
+    method: 'DELETE',
+    headers: { 'Authorization': `Bearer ${token}` },
+  });
+
+  this.lastResponse = response;
+  this.queryResult = await response.clone().json();
+});

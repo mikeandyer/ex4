@@ -1,0 +1,172 @@
+paths:
+  /api/template-parts/{parent}/revisions:
+    get:
+      tags:
+      - Template Part Revisions
+      summary: 模板組件修訂版本列表
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: parent
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 父模板組件 ID（格式 theme//slug）
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 模板組件修訂版本列表
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/revision.yml#/components/schemas/RevisionListResponse
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 edit_theme_options 能力，Administrator 專用）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 父模板組件不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/template-parts/{parent}/revisions/{id}:
+    get:
+      tags:
+      - Template Part Revisions
+      summary: 取得模板組件修訂版本
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: parent
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 父模板組件 ID
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 修訂版本 ID
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 模板組件修訂版本詳情
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/revision.yml#/components/schemas/RevisionResponse
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 父模板組件或修訂版本不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Template Part Revisions
+      summary: 刪除模板組件修訂版本
+      description: 不支援回收桶，必須加 force=true 永久刪除
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: parent
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        required: true
+        schema:
+          type: boolean
+          default: true
+        description: 必須為 true，修訂版本不支援回收桶
+      responses:
+        '200':
+          description: 修訂版本已刪除
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/revision.yml#/components/schemas/RevisionDeleteResponse
+        '400':
+          description: 未提供 force=true
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 父模板組件或修訂版本不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error

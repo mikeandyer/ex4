@@ -1,0 +1,145 @@
+paths:
+  /api/site-health/tests/background-updates:
+    get:
+      tags:
+      - Site Health
+      summary: 取得背景更新測試結果
+      description: 需要 view_site_health_checks 能力（僅 Administrator）。
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: 背景更新測試結果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteHealthTestResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/site-health/tests/dotorg-communication:
+    get:
+      tags:
+      - Site Health
+      summary: 取得 dotorg 通訊測試結果
+      description: 需要 view_site_health_checks 能力（僅 Administrator）。
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: dotorg 通訊測試結果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteHealthTestResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/site-health/directory-sizes:
+    get:
+      tags:
+      - Site Health
+      summary: 取得目錄大小
+      description: '取得網站各目錄的磁碟使用量。
+
+        需要 view_site_health_checks 能力（僅 Administrator）。
+
+        '
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: 目錄大小
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DirectorySizesResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    SiteHealthTestBadge:
+      type: object
+      properties:
+        label:
+          type: string
+          description: 徽章標籤
+        color:
+          type: string
+          description: 徽章顏色
+    SiteHealthTestResponse:
+      type: object
+      properties:
+        test:
+          type: string
+          description: 測試識別碼（如 background_updates, dotorg_communication）
+        status:
+          type: string
+          enum:
+          - good
+          - recommended
+          - critical
+          description: 測試狀態
+        label:
+          type: string
+          description: 測試標籤
+        description:
+          type: string
+          description: 測試說明
+        badge:
+          $ref: '#/components/schemas/SiteHealthTestBadge'
+        actions:
+          type: string
+          description: 建議操作的 HTML
+    DirectorySizeEntry:
+      type: object
+      properties:
+        size:
+          type: integer
+          description: 大小（bytes）
+        debug:
+          type: string
+          description: 人類可讀大小（如 50.00 MB）
+    DirectorySizesResponse:
+      type: object
+      properties:
+        wordpress_size:
+          $ref: '#/components/schemas/DirectorySizeEntry'
+        uploads_size:
+          $ref: '#/components/schemas/DirectorySizeEntry'
+        themes_size:
+          $ref: '#/components/schemas/DirectorySizeEntry'
+        plugins_size:
+          $ref: '#/components/schemas/DirectorySizeEntry'
+        database_size:
+          $ref: '#/components/schemas/DirectorySizeEntry'
+        total_size:
+          $ref: '#/components/schemas/DirectorySizeEntry'

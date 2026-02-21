@@ -1,0 +1,118 @@
+paths:
+  /api/search:
+    get:
+      tags:
+      - Search Results
+      summary: 搜尋結果列表
+      description: '跨內容類型搜尋已發布的公開內容。
+
+        支援搜尋 post（文章、頁面）、term（分類、標籤）與 post-format。
+
+        不需認證即可使用。
+
+        '
+      parameters:
+      - name: search
+        in: query
+        required: true
+        schema:
+          type: string
+        description: 搜尋關鍵字（必填，不可為空字串）
+      - name: type
+        in: query
+        schema:
+          type: string
+          enum:
+          - post
+          - term
+          - post-format
+          default: post
+        description: 搜尋資源類型
+      - name: subtype
+        in: query
+        schema:
+          type: string
+        description: 資源子類型（post, page, category, post_tag, any）
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: include
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 僅包含指定 ID
+      - name: exclude
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 排除指定 ID
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 搜尋結果列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResultListResponse'
+        '400':
+          description: 缺少 search 參數或 per_page 超過上限
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    SearchResultResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 資源 ID
+        title:
+          type: string
+          description: 資源標題
+        url:
+          type: string
+          format: uri
+          description: 資源前台 URL
+        type:
+          type: string
+          enum:
+          - post
+          - term
+          - post-format
+          description: 資源類型
+        subtype:
+          type: string
+          description: 資源子類型（如 post, page, category, post_tag）
+    SearchResultListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchResultResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer

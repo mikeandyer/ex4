@@ -1,0 +1,462 @@
+paths:
+  /api/nav-menu-items:
+    get:
+      tags:
+      - Nav Menu Items
+      summary: 導航選單項目列表
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 100
+          maximum: 100
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      - name: menus
+        in: query
+        schema:
+          type: string
+        description: 依所屬選單 ID 篩選
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - publish
+          default: publish
+        description: 依狀態篩選
+      - name: orderby
+        in: query
+        schema:
+          type: string
+          enum:
+          - menu_order
+          - id
+          default: menu_order
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: asc
+      responses:
+        '200':
+          description: 導航選單項目列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavMenuItemListResponse'
+        '400':
+          description: 無效的查詢參數
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Nav Menu Items
+      summary: 建立導航選單項目
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavMenuItemCreate'
+      responses:
+        '201':
+          description: 選單項目建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavMenuItemResponse'
+        '400':
+          description: 請求參數錯誤（如 type/menus 遺漏、custom 類型缺少 url/title）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 edit_theme_options）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/nav-menu-items/{id}:
+    get:
+      tags:
+      - Nav Menu Items
+      summary: 取得導航選單項目
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 選單項目詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavMenuItemResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 選單項目不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Nav Menu Items
+      summary: 更新導航選單項目
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavMenuItemUpdate'
+      responses:
+        '200':
+          description: 選單項目更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavMenuItemResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 選單項目不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    put:
+      tags:
+      - Nav Menu Items
+      summary: 更新導航選單項目（PUT 別名）
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavMenuItemUpdate'
+      responses:
+        '200':
+          description: 選單項目更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavMenuItemResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 選單項目不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Nav Menu Items
+      summary: 刪除導航選單項目
+      description: 不支援回收桶，必須加 force=true 永久刪除。子項目的 parent 會重設。
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        required: true
+        schema:
+          type: boolean
+          default: true
+        description: 必須為 true，選單項目不支援回收桶
+      responses:
+        '200':
+          description: 選單項目已刪除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavMenuItemDeleteResponse'
+        '400':
+          description: 未提供 force=true
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 選單項目不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    NavMenuItemCreate:
+      type: object
+      required:
+      - type
+      - menus
+      properties:
+        type:
+          type: string
+          enum:
+          - custom
+          - post_type
+          - taxonomy
+          description: 選單項目類型
+        menus:
+          type: string
+          description: 所屬選單 ID
+        title:
+          type: string
+          description: 選單項目標題（custom 類型必填）
+        url:
+          type: string
+          description: 連結 URL（custom 類型必填）
+        object:
+          type: string
+          description: 物件類型，如 post、page、category（post_type/taxonomy 類型必填）
+        object_id:
+          type: string
+          description: 物件 ID（post_type/taxonomy 類型必填）
+        parent:
+          type: string
+          description: 父選單項目 ID
+          default: '0'
+        menu_order:
+          type: integer
+          description: 選單項目排序
+          default: 1
+        target:
+          type: string
+          description: 連結目標，如 _blank
+        classes:
+          type: array
+          items:
+            type: string
+          description: CSS class 陣列
+        attr_title:
+          type: string
+          description: 連結的 title 屬性
+        description:
+          type: string
+          description: 選單項目描述
+        status:
+          type: string
+          enum:
+          - draft
+          - publish
+          default: publish
+          description: 選單項目狀態
+    NavMenuItemUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          description: 選單項目標題
+        url:
+          type: string
+          description: 連結 URL
+        status:
+          type: string
+          enum:
+          - draft
+          - publish
+        menu_order:
+          type: integer
+          description: 選單項目排序
+        parent:
+          type: string
+          description: 父選單項目 ID
+        target:
+          type: string
+          description: 連結目標
+        classes:
+          type: array
+          items:
+            type: string
+          description: CSS class 陣列
+        attr_title:
+          type: string
+          description: 連結的 title 屬性
+        description:
+          type: string
+          description: 選單項目描述
+    NavMenuItemResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        url:
+          type: string
+        type:
+          type: string
+          description: 選單項目類型（custom/post_type/taxonomy）
+        type_label:
+          type: string
+          readOnly: true
+          description: 類型顯示標籤
+        status:
+          type: string
+        attr_title:
+          type: string
+        description:
+          type: string
+        object:
+          type: string
+          description: 物件類型
+        object_id:
+          type: string
+          description: 物件 ID
+        parent:
+          type: string
+          description: 父選單項目 ID
+        menu_order:
+          type: integer
+        target:
+          type: string
+        classes:
+          type: array
+          items:
+            type: string
+        meta:
+          type: object
+        menus:
+          type: string
+          description: 所屬選單 ID
+    NavMenuItemListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NavMenuItemResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer
+    NavMenuItemDeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        previous:
+          $ref: '#/components/schemas/NavMenuItemResponse'

@@ -1,0 +1,359 @@
+paths:
+  /api/posts/{post_id}/revisions:
+    get:
+      tags:
+      - Post Revisions
+      summary: 文章修訂版本列表
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: post_id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 父文章 ID
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: offset
+        in: query
+        schema:
+          type: integer
+        description: 跳過前 N 筆結果
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      - name: include
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 僅包含指定修訂版本 ID
+      - name: exclude
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 排除指定修訂版本 ID
+      - name: search
+        in: query
+        schema:
+          type: string
+        description: 依關鍵字搜尋
+      - name: orderby
+        in: query
+        schema:
+          type: string
+          enum:
+          - date
+          - id
+          - include
+          - modified
+          - slug
+          default: date
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+      responses:
+        '200':
+          description: 修訂版本列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostRevisionListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 父文章不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/posts/{post_id}/revisions/{revision_id}:
+    get:
+      tags:
+      - Post Revisions
+      summary: 取得文章修訂版本
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: post_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: revision_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 修訂版本詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostRevisionResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 修訂版本不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Post Revisions
+      summary: 刪除文章修訂版本
+      description: 修訂版本不支援回收桶，必須加 force=true 永久刪除
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: post_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: revision_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        required: true
+        schema:
+          type: boolean
+          default: true
+        description: 必須為 true，修訂版本不支援回收桶
+      responses:
+        '200':
+          description: 修訂版本已永久刪除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostRevisionDeleteResponse'
+        '400':
+          description: force 必須為 true
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 修訂版本不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/posts/{post_id}/autosaves:
+    post:
+      tags:
+      - Post Revisions
+      summary: 建立文章自動儲存
+      description: 建立或覆寫目前使用者的自動儲存版本（每位作者最多一份 autosave）
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: post_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostRevisionCreate'
+      responses:
+        '200':
+          description: 自動儲存已更新（覆寫既有 autosave）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostRevisionResponse'
+        '201':
+          description: 自動儲存已建立
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostRevisionResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 父文章不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    PostRevisionCreate:
+      type: object
+      description: 建立文章自動儲存（autosave）
+      properties:
+        title:
+          type: string
+          description: 文章標題
+        content:
+          type: string
+          description: 文章內容
+        excerpt:
+          type: string
+          description: 文章摘要
+    PostRevisionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        author:
+          type: string
+          description: 作者 ID
+        date:
+          type: string
+          format: date-time
+          description: 修訂日期（站台時區）
+        date_gmt:
+          type: string
+          format: date-time
+          description: 修訂日期（GMT）
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+        modified_gmt:
+          type: string
+          format: date-time
+          readOnly: true
+        parent:
+          type: string
+          description: 父文章 ID
+        slug:
+          type: string
+        guid:
+          type: string
+          readOnly: true
+          description: 全域唯一識別 URL
+        title:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        content:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+            protected:
+              type: boolean
+              description: 是否密碼保護
+        excerpt:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+            protected:
+              type: boolean
+    PostRevisionListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostRevisionResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer
+    PostRevisionDeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        previous:
+          $ref: '#/components/schemas/PostRevisionResponse'

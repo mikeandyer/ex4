@@ -1,0 +1,118 @@
+paths:
+  /api/post-statuses:
+    get:
+      tags:
+      - Post Statuses
+      summary: 文章狀態列表
+      description: '回傳所有已註冊的文章狀態。
+
+        未認證用戶僅看到 publish；認證用戶依角色看到更多狀態。
+
+        '
+      parameters:
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍（edit 需認證）
+      responses:
+        '200':
+          description: 文章狀態物件（以 slug 為鍵）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostStatusMapResponse'
+        '401':
+          description: 未認證（context=edit 時需要）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/post-statuses/{slug}:
+    get:
+      tags:
+      - Post Statuses
+      summary: 取得文章狀態
+      description: '取得指定 slug 的文章狀態。
+
+        非 public 狀態（draft, pending, private, future, trash）需要認證。
+
+        '
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 狀態代稱（如 draft, publish, pending, private, future, trash）
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍（edit 需認證）
+      responses:
+        '200':
+          description: 文章狀態詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostStatusResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 狀態不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    PostStatusResponse:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 狀態顯示名稱
+        private:
+          type: boolean
+          description: 是否為私有狀態（僅 edit context）
+        protected:
+          type: boolean
+          description: 是否為受保護狀態（僅 edit context）
+        public:
+          type: boolean
+          description: 是否公開可見
+        queryable:
+          type: boolean
+          description: 是否可透過 REST API 查詢
+        show_in_list:
+          type: boolean
+          description: 是否顯示在管理列表（僅 edit context）
+        slug:
+          type: string
+          description: 狀態代稱（如 draft, publish）
+        date_floating:
+          type: boolean
+          description: 日期是否浮動（draft/pending 為 true）
+        label:
+          type: string
+          description: 狀態標籤
+    PostStatusMapResponse:
+      type: object
+      description: 以 slug 為鍵的狀態物件
+      additionalProperties:
+        $ref: '#/components/schemas/PostStatusResponse'

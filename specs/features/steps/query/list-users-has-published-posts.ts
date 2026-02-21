@@ -1,0 +1,14 @@
+import { When } from '@cucumber/cucumber';
+import { CustomWorld } from '@support/world';
+
+When('用戶 {string} 查詢用戶列表，has_published_posts 為 true', async function (this: CustomWorld, userName: string) {
+  const token = this.memo.get(`${userName}_token`) as string;
+  if (!token) throw new Error(`找不到用戶 '${userName}' 的 token，請先認證`);
+
+  const response = await fetch(`${this.baseUrl}/api/users?has_published_posts=true`, {
+    headers: { 'Authorization': `Bearer ${token}` },
+  });
+
+  this.lastResponse = response;
+  this.queryResult = await response.clone().json();
+});

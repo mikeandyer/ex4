@@ -1,0 +1,287 @@
+paths:
+  /api/widgets:
+    get:
+      tags:
+      - Widgets
+      summary: 小工具列表
+      description: '查詢已部署的小工具列表。需要 edit_theme_options 能力（僅 Administrator）。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: sidebar
+        in: query
+        schema:
+          type: string
+        description: 篩選指定側邊欄
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+      responses:
+        '200':
+          description: 小工具列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Widgets
+      summary: 建立小工具
+      description: '建立新的小工具並部署到指定的側邊欄。
+
+        需要 edit_theme_options 能力（僅 Administrator）。
+
+        '
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WidgetCreate'
+      responses:
+        '201':
+          description: 小工具建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetResponse'
+        '400':
+          description: 參數驗證失敗
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/widgets/{id}:
+    get:
+      tags:
+      - Widgets
+      summary: 取得小工具
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+      responses:
+        '200':
+          description: 小工具資料
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 小工具不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Widgets
+      summary: 更新小工具
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WidgetUpdate'
+      responses:
+        '200':
+          description: 小工具更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 小工具不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Widgets
+      summary: 刪除小工具
+      description: '預設移至 wp_inactive_widgets 停用區。force=true 時永久刪除。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: 小工具刪除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetDeleteResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 小工具不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    WidgetCreate:
+      type: object
+      required:
+      - id_base
+      - sidebar
+      properties:
+        id_base:
+          type: string
+          description: Widget 類型識別碼（如 text, calendar, search）
+        sidebar:
+          type: string
+          description: 目標側邊欄識別碼（如 sidebar-1）
+        instance:
+          type: object
+          additionalProperties: true
+          description: Widget 設定（含 title, text 等，依類型而異）
+    WidgetUpdate:
+      type: object
+      properties:
+        sidebar:
+          type: string
+          description: 目標側邊欄識別碼（移動小工具）
+        instance:
+          type: object
+          additionalProperties: true
+          description: Widget 設定
+    WidgetResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 小工具 ID（格式 {id_base}-{number}）
+        id_base:
+          type: string
+          description: Widget 類型識別碼
+        sidebar:
+          type: string
+          description: 所屬側邊欄識別碼
+        rendered:
+          type: string
+          description: 伺服器端渲染的 HTML
+        instance:
+          type: object
+          additionalProperties: true
+          description: Widget 設定（僅 edit context）
+    WidgetListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WidgetResponse'
+    WidgetDeleteResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        sidebar:
+          type: string
+          description: 停用時為 wp_inactive_widgets
+        deleted:
+          type: boolean
+          description: 僅 force=true 時為 true

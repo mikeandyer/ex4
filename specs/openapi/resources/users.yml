@@ -1,0 +1,594 @@
+paths:
+  /api/users:
+    get:
+      tags:
+      - Users
+      summary: 用戶列表
+      description: '查詢用戶列表。未認證用戶僅返回有已發布文章的作者（公開資料）。
+
+        Administrator 可查看所有用戶，支援分頁、搜尋、角色篩選、排序等。
+
+        '
+      parameters:
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: offset
+        in: query
+        schema:
+          type: integer
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: include
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+      - name: exclude
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+      - name: slug
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+      - name: roles
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 依角色篩選（需 Administrator）
+      - name: has_published_posts
+        in: query
+        schema:
+          type: boolean
+      - name: orderby
+        in: query
+        schema:
+          type: string
+          enum:
+          - id
+          - include
+          - name
+          - registered_date
+          - slug
+          - url
+          default: name
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: asc
+      responses:
+        '200':
+          description: 用戶列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserListResponse'
+        '400':
+          description: 參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Users
+      summary: 建立用戶
+      description: '建立新用戶。需要 create_users 能力（僅 Administrator）。
+
+        username、email、password 為必填。預設角色為 subscriber。
+
+        '
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        '201':
+          description: 用戶建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: 參數驗證失敗
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '409':
+          description: username 或 email 已存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/users/{id}:
+    get:
+      tags:
+      - Users
+      summary: 取得用戶
+      description: '透過 ID 取得單一用戶。有已發布文章的用戶可公開查看。
+
+        無已發布文章的用戶需 list_users 能力。edit context 需 edit_users 能力。
+
+        '
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+      responses:
+        '200':
+          description: 用戶資料
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 用戶不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Users
+      summary: 更新用戶
+      description: '更新用戶資料。用戶可編輯自己，編輯他人需 edit_users 能力（Administrator）。
+
+        username 建立後不可變更。角色變更僅 Administrator 可執行。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: 用戶更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: 參數驗證失敗
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 用戶不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '409':
+          description: email 已被其他用戶使用
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Users
+      summary: 刪除用戶
+      description: '永久刪除用戶。需要 delete_users 能力（僅 Administrator）。
+
+        force=true 與 reassign 為必填。不可刪除自己。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        required: true
+        schema:
+          type: boolean
+        description: 必須為 true
+      - name: reassign
+        in: query
+        required: true
+        schema:
+          type: string
+        description: 內容轉移目標用戶 ID
+      responses:
+        '200':
+          description: 用戶刪除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDeleteResponse'
+        '400':
+          description: 參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 用戶不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/users/me:
+    get:
+      tags:
+      - Users
+      summary: 取得當前登入用戶
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+      responses:
+        '200':
+          description: 當前用戶資料
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Users
+      summary: 更新當前登入用戶
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: 用戶更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: 參數驗證失敗
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    UserCreate:
+      type: object
+      required:
+      - username
+      - email
+      - password
+      properties:
+        username:
+          type: string
+          description: 登入帳號（唯一，建立後不可變更）
+        email:
+          type: string
+          format: email
+          description: 電子信箱（唯一）
+        password:
+          type: string
+          description: 密碼（僅寫入）
+        name:
+          type: string
+          description: 顯示名稱
+        first_name:
+          type: string
+          description: 名字
+        last_name:
+          type: string
+          description: 姓氏
+        nickname:
+          type: string
+          description: 暱稱
+        url:
+          type: string
+          description: 個人網站 URL
+        description:
+          type: string
+          description: 個人簡介
+        locale:
+          type: string
+          description: 語系設定（如 en_US, zh_TW）
+        slug:
+          type: string
+          description: 網址代稱（不提供則自動從 username 產生，重複時自動加後綴數字）
+        roles:
+          type: array
+          items:
+            type: string
+            enum:
+            - administrator
+            - editor
+            - author
+            - contributor
+            - subscriber
+          description: 角色陣列，預設 ["subscriber"]
+        meta:
+          type: object
+          additionalProperties: true
+          description: 自訂中繼資料
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 顯示名稱
+        first_name:
+          type: string
+          description: 名字
+        last_name:
+          type: string
+          description: 姓氏
+        nickname:
+          type: string
+          description: 暱稱
+        email:
+          type: string
+          format: email
+          description: 電子信箱（唯一）
+        url:
+          type: string
+          description: 個人網站 URL
+        description:
+          type: string
+          description: 個人簡介
+        locale:
+          type: string
+          description: 語系設定
+        slug:
+          type: string
+          description: 網址代稱
+        roles:
+          type: array
+          items:
+            type: string
+            enum:
+            - administrator
+            - editor
+            - author
+            - contributor
+            - subscriber
+          description: 角色陣列（僅 Administrator 可變更）
+        password:
+          type: string
+          description: 密碼（僅寫入）
+        meta:
+          type: object
+          additionalProperties: true
+          description: 自訂中繼資料
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+          description: 僅 edit context
+        name:
+          type: string
+          description: 顯示名稱
+        first_name:
+          type: string
+          description: 僅 edit context
+        last_name:
+          type: string
+          description: 僅 edit context
+        email:
+          type: string
+          format: email
+          description: 僅 edit context
+        url:
+          type: string
+          description: 個人網站 URL
+        description:
+          type: string
+          description: 個人簡介（view, edit context）
+        link:
+          type: string
+          format: uri
+          readOnly: true
+          description: 個人檔案前台 URL
+        locale:
+          type: string
+          description: 僅 edit context
+        nickname:
+          type: string
+          description: 僅 edit context
+        slug:
+          type: string
+        registered_date:
+          type: string
+          format: date-time
+          readOnly: true
+          description: 註冊日期（僅 edit context）
+        roles:
+          type: array
+          items:
+            type: string
+          description: 僅 edit context
+        capabilities:
+          type: object
+          additionalProperties: true
+          readOnly: true
+          description: 能力對象（僅 edit context）
+        extra_capabilities:
+          type: object
+          additionalProperties: true
+          readOnly: true
+          description: 額外能力對象（僅 edit context）
+        avatar_urls:
+          type: object
+          properties:
+            '24':
+              type: string
+              format: uri
+            '48':
+              type: string
+              format: uri
+            '96':
+              type: string
+              format: uri
+          readOnly: true
+          description: 頭像 URL 對象
+        meta:
+          type: object
+    UserListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer
+    UserDeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        previous:
+          $ref: '#/components/schemas/UserResponse'

@@ -1,0 +1,375 @@
+paths:
+  /api/font-families:
+    get:
+      tags:
+      - Font Families
+      summary: 字型家族列表
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: orderby
+        in: query
+        schema:
+          type: string
+          enum:
+          - id
+          - include
+          default: id
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+      - name: include
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 僅包含指定字型家族 ID（搭配 orderby=include 可自訂排序）
+      responses:
+        '200':
+          description: 字型家族列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FontFamilyListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Contributor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Font Families
+      summary: 建立字型家族
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FontFamilyCreate'
+      responses:
+        '201':
+          description: 字型家族建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FontFamilyResponse'
+        '400':
+          description: 請求參數錯誤（slug 重複、必填欄位遺漏）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/font-families/{id}:
+    get:
+      tags:
+      - Font Families
+      summary: 取得字型家族
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 字型家族詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FontFamilyResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Contributor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 字型家族不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Font Families
+      summary: 更新字型家族
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FontFamilyUpdate'
+      responses:
+        '200':
+          description: 字型家族更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FontFamilyResponse'
+        '400':
+          description: 請求參數錯誤（如嘗試變更 slug）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 字型家族不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    put:
+      tags:
+      - Font Families
+      summary: 更新字型家族（PUT 別名）
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FontFamilyUpdate'
+      responses:
+        '200':
+          description: 字型家族更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FontFamilyResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 字型家族不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Font Families
+      summary: 刪除字型家族
+      description: 不支援回收桶，必須加 force=true 永久刪除。同時刪除關聯的 font faces。
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        required: true
+        schema:
+          type: boolean
+          default: true
+        description: 必須為 true，字型家族不支援回收桶
+      responses:
+        '200':
+          description: 字型家族已刪除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FontFamilyDeleteResponse'
+        '400':
+          description: 未提供 force=true
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 字型家族不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    FontFamilySettings:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 字型家族名稱
+        slug:
+          type: string
+          description: URL 代稱（建立時必填，更新時不可變更）
+        fontFamily:
+          type: string
+          description: CSS font-family 值
+        preview:
+          type: string
+          description: 預覽圖片 URL
+    FontFamilyCreate:
+      type: object
+      required:
+      - font_family_settings
+      properties:
+        font_family_settings:
+          type: object
+          required:
+          - name
+          - slug
+          - fontFamily
+          properties:
+            name:
+              type: string
+            slug:
+              type: string
+            fontFamily:
+              type: string
+            preview:
+              type: string
+        theme_json_version:
+          type: integer
+          default: 3
+          description: Theme.json 版本
+    FontFamilyUpdate:
+      type: object
+      properties:
+        font_family_settings:
+          type: object
+          properties:
+            name:
+              type: string
+            fontFamily:
+              type: string
+            preview:
+              type: string
+          description: slug 不可變更
+    FontFamilyResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        theme_json_version:
+          type: integer
+        font_family_settings:
+          $ref: '#/components/schemas/FontFamilySettings'
+        font_faces:
+          type: array
+          items:
+            $ref: ./font-faces.yml#/components/schemas/FontFaceResponse
+    FontFamilyListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FontFamilyResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer
+    FontFamilyDeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        previous:
+          $ref: '#/components/schemas/FontFamilyResponse'

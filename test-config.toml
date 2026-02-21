@@ -1,0 +1,51 @@
+# =============================================================================
+# 測試基礎設施設定檔
+# =============================================================================
+# Cucumber-js E2E 測試的配置參數唯一真實來源（Single Source of Truth）。
+# 所有 Strategy 實作都透過 config.ts 讀取此檔案。
+#
+# 覆蓋優先順序：環境變數 > 此檔案 > 程式碼硬編碼預設值
+# 例如：DATABASE_STRATEGY=docker-compose-mysql npx cucumber-js
+#
+# OCP 設計：
+#   - [database] / [deployment] 只宣告使用哪個策略（strategy 欄位）
+#   - 每個策略的參數放在對應的子表 [deployment.<策略名稱>]
+#   - config.ts 動態讀取 raw[axis][strategyName]，不需列舉每個策略的欄位
+#   - 新增策略時 config.ts 零修改
+# =============================================================================
+
+# ===== 共用設定 =====
+[paths]
+nextjs_root = "wpnext"                      # Next.js 專案根目錄（相對於專案根目錄）
+
+[auth]
+jwt_secret   = "test-secret"                # JWT 簽章密鑰（僅測試用）
+token_expiry = 3600                         # Token 有效期（秒）
+
+# ===== 資料庫策略（軸一） =====
+[database]
+strategy = "testcontainers-postgres"        # 預設策略（環境變數：DATABASE_STRATEGY）
+
+[database.testcontainers-postgres]
+postgres_image = "postgres:15"              # PostgreSQL Docker 映像檔
+
+[database.cloudsql-postgres]
+database_url   = ""                         # Cloud SQL 連線 URL（環境變數：DATABASE_URL）
+run_migrations = true                       # 是否在 start() 執行 prisma migrate deploy
+
+# ===== 部署策略（軸二） =====
+[deployment]
+strategy = "dev-server"                     # 預設策略（環境變數：DEPLOYMENT_STRATEGY）
+
+[deployment.dev-server]
+port                  = 0                   # 0 = 自動分配可用 port（環境變數：SERVER_PORT）
+health_check_timeout  = 180000              # 等待伺服器啟動的逾時（毫秒）
+health_check_interval = 500                 # 輪詢間隔（毫秒）
+warmup_urls           = ["/api/edit-site/export", "/api/posts", "/api/posts/placeholder-id", "/api/posts/placeholder-id/restore"]  # Turbopack 惰性編譯暖機路由
+
+[deployment.vercel]
+deployment_url = ""                         # Vercel 部署 URL（環境變數：VERCEL_URL）
+
+[deployment.gke]
+namespace = "test"                          # Kubernetes namespace
+manifest  = "k8s/test-deployment.yaml"      # 部署 manifest 路徑

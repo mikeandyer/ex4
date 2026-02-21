@@ -1,0 +1,459 @@
+paths:
+  /api/navigations:
+    get:
+      tags:
+      - Navigations
+      summary: 區塊導航列表
+      description: 未認證用戶僅能查看已發布的導航
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: offset
+        in: query
+        schema:
+          type: integer
+        description: 跳過前 N 筆結果
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍（edit 需認證）
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - publish
+          - private
+          default: publish
+        description: 依狀態篩選（非 publish 需認證且有權限）
+      - name: search
+        in: query
+        schema:
+          type: string
+        description: 依標題搜尋
+      - name: orderby
+        in: query
+        schema:
+          type: string
+          enum:
+          - date
+          - id
+          - title
+          - slug
+          default: date
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+      responses:
+        '200':
+          description: 區塊導航列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationListResponse'
+        '400':
+          description: 無效的查詢參數
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 需認證才能查詢非 publish 狀態或使用 edit context
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Navigations
+      summary: 建立區塊導航
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavigationCreate'
+      responses:
+        '201':
+          description: 區塊導航建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationResponse'
+        '400':
+          description: 請求參數錯誤（如 title 遺漏）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Editor+ 且具備 edit_theme_options）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/navigations/{id}:
+    get:
+      tags:
+      - Navigations
+      summary: 取得區塊導航
+      description: 已發布的導航可公開存取；草稿/私人需認證
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 區塊導航詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationResponse'
+        '401':
+          description: 未認證（草稿/私人導航需認證）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 導航不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Navigations
+      summary: 更新區塊導航
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavigationUpdate'
+      responses:
+        '200':
+          description: 區塊導航更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 導航不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    put:
+      tags:
+      - Navigations
+      summary: 更新區塊導航（PUT 別名）
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavigationUpdate'
+      responses:
+        '200':
+          description: 區塊導航更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 導航不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Navigations
+      summary: 刪除區塊導航
+      description: 預設移至回收桶，加 force=true 永久刪除
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        schema:
+          type: boolean
+          default: false
+        description: true 則永久刪除，false 則移至回收桶
+      responses:
+        '200':
+          description: 導航已刪除（或移至回收桶）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 導航不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/navigations/{id}/restore:
+    post:
+      tags:
+      - Navigations
+      summary: 從回收桶還原區塊導航
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 導航已還原
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationResponse'
+        '400':
+          description: 導航不在回收桶中
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 導航不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    NavigationCreate:
+      type: object
+      required:
+      - title
+      properties:
+        title:
+          type: string
+          description: 導航標題
+        slug:
+          type: string
+          description: 自訂 slug（不提供則自動產生，重複時自動加後綴數字）
+        content:
+          type: string
+          description: 導航內容（HTML 區塊標記）
+        status:
+          type: string
+          enum:
+          - draft
+          - publish
+          - private
+          default: draft
+          description: 導航狀態
+    NavigationUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          description: 導航標題
+        slug:
+          type: string
+          description: URL 代稱
+        content:
+          type: string
+          description: 導航內容（HTML 區塊標記）
+        status:
+          type: string
+          enum:
+          - draft
+          - publish
+          - private
+          - trash
+          description: 導航狀態
+    NavigationResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        date:
+          type: string
+          format: date-time
+          description: 建立日期（站台時區）
+        date_gmt:
+          type: string
+          format: date-time
+          description: 建立日期（GMT）
+        guid:
+          type: string
+          readOnly: true
+          description: 全域唯一識別 URL
+        link:
+          type: string
+          format: uri
+          readOnly: true
+          description: 導航前台 URL
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+        modified_gmt:
+          type: string
+          format: date-time
+          readOnly: true
+        slug:
+          type: string
+        status:
+          type: string
+        type:
+          type: string
+          readOnly: true
+          description: 固定為 wp_navigation
+        title:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        content:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+            protected:
+              type: boolean
+              description: 是否密碼保護
+        author:
+          type: string
+          description: 作者 ID
+    NavigationListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NavigationResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer

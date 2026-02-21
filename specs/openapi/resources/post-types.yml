@@ -1,0 +1,156 @@
+paths:
+  /api/post-types:
+    get:
+      tags:
+      - Post Types
+      summary: 文章類型列表
+      description: '回傳所有已註冊的公開文章類型（slug-keyed object）。
+
+        不需認證即可存取 view/embed context；edit context 需要 Editor+。
+
+        '
+      parameters:
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      - name: type
+        in: query
+        schema:
+          type: string
+        description: 依類型 slug 篩選（如 post, page）
+      responses:
+        '200':
+          description: 文章類型物件（以 slug 為鍵）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostTypeMapResponse'
+        '401':
+          description: 未認證（context=edit 時需要）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（edit context 需 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/post-types/{slug}:
+    get:
+      tags:
+      - Post Types
+      summary: 取得文章類型
+      description: '取得指定 slug 的文章類型詳情。
+
+        view/embed context 無需認證；edit context 需要 Editor+。
+
+        '
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 類型代稱（如 post, page, attachment）
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 文章類型詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostTypeResponse'
+        '401':
+          description: 未認證（context=edit 時需要）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（edit context 需 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 類型不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    PostTypeResponse:
+      type: object
+      properties:
+        capabilities:
+          type: object
+          additionalProperties: true
+          description: 權限設定（僅 edit context）
+        description:
+          type: string
+          description: 類型說明
+        hierarchical:
+          type: boolean
+          description: 是否為階層式（如 page 為 true）
+        has_archive:
+          type: boolean
+          description: 是否有封存頁面
+        viewable:
+          type: boolean
+          description: 是否可在前台查看（僅 edit context）
+        labels:
+          type: object
+          additionalProperties: true
+          description: UI 標籤集合（僅 edit context）
+        name:
+          type: string
+          description: 類型顯示名稱（複數）
+        slug:
+          type: string
+          description: 類型代稱（如 post, page）
+        supports:
+          type: object
+          additionalProperties: true
+          description: 支援功能（title/editor/thumbnail 等，僅 edit context）
+        taxonomies:
+          type: array
+          items:
+            type: string
+          description: 關聯的分類法 slug 陣列
+        rest_base:
+          type: string
+          description: REST API 基礎路由
+        rest_namespace:
+          type: string
+          description: REST API 命名空間
+        visibility:
+          type: object
+          additionalProperties: true
+          description: 可見性設定（僅 edit context）
+        icon:
+          type: string
+          description: 管理介面圖示
+    PostTypeMapResponse:
+      type: object
+      description: 以 slug 為鍵的文章類型物件
+      additionalProperties:
+        $ref: '#/components/schemas/PostTypeResponse'

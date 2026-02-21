@@ -1,0 +1,748 @@
+paths:
+  /api/posts:
+    post:
+      tags:
+      - Posts
+      summary: 建立文章
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostCreate'
+      responses:
+        '201':
+          description: 文章建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    get:
+      tags:
+      - Posts
+      summary: 文章列表
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: offset
+        in: query
+        schema:
+          type: integer
+        description: 跳過前 N 筆結果
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      - name: author
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 依作者 ID 篩選（可多值）
+      - name: author_exclude
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 排除指定作者
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - pending
+          - publish
+          - private
+          - future
+          - trash
+          default: publish
+        description: 依狀態篩選（需認證且有權限）
+      - name: include
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 僅包含指定文章 ID
+      - name: exclude
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 排除指定文章 ID
+      - name: slug
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 依 slug 篩選
+      - name: sticky
+        in: query
+        schema:
+          type: boolean
+        description: 僅返回置頂文章
+      - name: after
+        in: query
+        schema:
+          type: string
+          format: date-time
+        description: 發布日期晚於此時間
+      - name: before
+        in: query
+        schema:
+          type: string
+          format: date-time
+        description: 發布日期早於此時間
+      - name: modified_after
+        in: query
+        schema:
+          type: string
+          format: date-time
+        description: 修改日期晚於此時間
+      - name: modified_before
+        in: query
+        schema:
+          type: string
+          format: date-time
+        description: 修改日期早於此時間
+      - name: search
+        in: query
+        schema:
+          type: string
+        description: 全文搜尋（標題和內容）
+      - name: search_columns
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - title
+            - content
+            - excerpt
+        description: 限定搜尋欄位
+      - name: orderby
+        in: query
+        schema:
+          type: string
+          enum:
+          - author
+          - date
+          - id
+          - include
+          - modified
+          - parent
+          - relevance
+          - slug
+          - include_slugs
+          - title
+          default: date
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+      - name: categories
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 包含指定分類 term ID
+      - name: categories_exclude
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 排除指定分類 term ID
+      - name: tags
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 包含指定標籤 term ID
+      - name: tags_exclude
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 排除指定標籤 term ID
+      - name: tax_relation
+        in: query
+        schema:
+          type: string
+          enum:
+          - AND
+          - OR
+        description: 分類法篩選的邏輯關係
+      responses:
+        '200':
+          description: 文章列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostListResponse'
+        '400':
+          description: 無效的查詢參數
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 需認證才能查詢非 publish 狀態
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/posts/{id}:
+    get:
+      tags:
+      - Posts
+      summary: 取得文章
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      - name: password
+        in: query
+        schema:
+          type: string
+        description: 密碼保護文章的密碼
+      responses:
+        '200':
+          description: 文章詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '401':
+          description: 需要密碼或未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 文章不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Posts
+      summary: 更新文章
+      description: WordPress 使用 POST 方法更新（同時支援 PUT）
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostUpdate'
+      responses:
+        '200':
+          description: 文章更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 文章不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    put:
+      tags:
+      - Posts
+      summary: 更新文章（PUT 別名）
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostUpdate'
+      responses:
+        '200':
+          description: 文章更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 文章不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Posts
+      summary: 刪除文章
+      description: 預設移至回收桶，加 force=true 永久刪除
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        schema:
+          type: boolean
+          default: false
+        description: true 則永久刪除，false 則移至回收桶
+      responses:
+        '200':
+          description: 文章已刪除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 文章不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/posts/{id}/restore:
+    post:
+      tags:
+      - Posts
+      summary: 從回收桶還原文章
+      description: 非 WordPress 原生端點，自訂擴充。WordPress 原生透過 PUT status=draft 還原。
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 文章已還原
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '400':
+          description: 文章不在回收桶中
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 文章不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    PostCreate:
+      type: object
+      required:
+      - title
+      properties:
+        date:
+          type: string
+          format: date-time
+          description: 發布日期（站台時區）
+        date_gmt:
+          type: string
+          format: date-time
+          description: 發布日期（GMT）
+        slug:
+          type: string
+          description: 自訂 slug（不提供則自動產生）
+        status:
+          type: string
+          enum:
+          - draft
+          - pending
+          - publish
+          - private
+          - future
+          default: draft
+        password:
+          type: string
+          description: 密碼保護
+        title:
+          type: string
+          maxLength: 200
+        content:
+          type: string
+        excerpt:
+          type: string
+        author:
+          type: string
+          description: 作者 ID（Editor+ 可指定他人）
+        featured_media:
+          type: string
+          description: 特色圖片 ID
+        comment_status:
+          type: string
+          enum:
+          - open
+          - closed
+          default: open
+        ping_status:
+          type: string
+          enum:
+          - open
+          - closed
+          default: open
+        format:
+          type: string
+          enum:
+          - standard
+          - aside
+          - chat
+          - gallery
+          - link
+          - image
+          - quote
+          - status
+          - video
+          - audio
+          default: standard
+        meta:
+          type: object
+          additionalProperties: true
+          description: 自訂中繼資料
+        sticky:
+          type: boolean
+          default: false
+          description: 置頂文章
+        template:
+          type: string
+          description: 主題模板檔案
+        categories:
+          type: array
+          items:
+            type: string
+          description: 分類 term ID 陣列
+        tags:
+          type: array
+          items:
+            type: string
+          description: 標籤 term ID 陣列
+    PostUpdate:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date-time
+        date_gmt:
+          type: string
+          format: date-time
+        slug:
+          type: string
+        status:
+          type: string
+          enum:
+          - draft
+          - pending
+          - publish
+          - private
+          - future
+        password:
+          type: string
+        title:
+          type: string
+          maxLength: 200
+        content:
+          type: string
+        excerpt:
+          type: string
+        author:
+          type: string
+          description: 變更作者（僅 Editor+ 可用）
+        featured_media:
+          type: string
+        comment_status:
+          type: string
+          enum:
+          - open
+          - closed
+        ping_status:
+          type: string
+          enum:
+          - open
+          - closed
+        format:
+          type: string
+          enum:
+          - standard
+          - aside
+          - chat
+          - gallery
+          - link
+          - image
+          - quote
+          - status
+          - video
+          - audio
+        meta:
+          type: object
+          additionalProperties: true
+        sticky:
+          type: boolean
+        template:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+    PostResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        date:
+          type: string
+          format: date-time
+          description: 發布日期（站台時區）
+        date_gmt:
+          type: string
+          format: date-time
+          description: 發布日期（GMT）
+        guid:
+          type: string
+          readOnly: true
+          description: 全域唯一識別 URL
+        link:
+          type: string
+          format: uri
+          readOnly: true
+          description: 文章前台 URL
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+        modified_gmt:
+          type: string
+          format: date-time
+          readOnly: true
+        slug:
+          type: string
+        status:
+          type: string
+        type:
+          type: string
+          readOnly: true
+        password:
+          type: string
+          description: 密碼保護（僅 edit context 回傳）
+        permalink_template:
+          type: string
+          readOnly: true
+          description: 僅 edit context
+        generated_slug:
+          type: string
+          readOnly: true
+          description: 僅 edit context
+        title:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        content:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+            protected:
+              type: boolean
+              description: 是否密碼保護
+        excerpt:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+            protected:
+              type: boolean
+        author:
+          type: string
+          description: 作者 ID
+        featured_media:
+          type: string
+          description: 特色圖片 ID
+        comment_status:
+          type: string
+        ping_status:
+          type: string
+        sticky:
+          type: boolean
+        template:
+          type: string
+        format:
+          type: string
+        meta:
+          type: object
+        categories:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+    PostListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer
+        page:
+          type: integer
+        per_page:
+          type: integer

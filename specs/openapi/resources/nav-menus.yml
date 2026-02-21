@@ -1,0 +1,403 @@
+paths:
+  /api/nav-menus:
+    get:
+      tags:
+      - Nav Menus
+      summary: 導航選單列表
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      - name: search
+        in: query
+        schema:
+          type: string
+        description: 依名稱搜尋
+      - name: orderby
+        in: query
+        schema:
+          type: string
+          enum:
+          - name
+          - id
+          default: name
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: asc
+      - name: include
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 僅包含指定選單 ID
+      - name: exclude
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 排除指定選單 ID
+      - name: slug
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 依 slug 篩選
+      responses:
+        '200':
+          description: 導航選單列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavMenuListResponse'
+        '400':
+          description: 無效的查詢參數
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Nav Menus
+      summary: 建立導航選單
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavMenuCreate'
+      responses:
+        '201':
+          description: 導航選單建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavMenuResponse'
+        '400':
+          description: 請求參數錯誤（如 name 遺漏）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 edit_theme_options）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/nav-menus/{id}:
+    get:
+      tags:
+      - Nav Menus
+      summary: 取得導航選單
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 導航選單詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavMenuResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 導航選單不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Nav Menus
+      summary: 更新導航選單
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavMenuUpdate'
+      responses:
+        '200':
+          description: 導航選單更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavMenuResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 導航選單不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    put:
+      tags:
+      - Nav Menus
+      summary: 更新導航選單（PUT 別名）
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavMenuUpdate'
+      responses:
+        '200':
+          description: 導航選單更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavMenuResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 導航選單不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Nav Menus
+      summary: 刪除導航選單
+      description: 不支援回收桶，必須加 force=true 永久刪除。同時清除關聯的選單項目。
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        required: true
+        schema:
+          type: boolean
+          default: true
+        description: 必須為 true，導航選單不支援回收桶
+      responses:
+        '200':
+          description: 導航選單已刪除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavMenuDeleteResponse'
+        '400':
+          description: 未提供 force=true
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 導航選單不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    NavMenuCreate:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          description: 選單名稱
+        slug:
+          type: string
+          description: URL 代稱（不提供則自動從 name 產生，重複時自動加後綴數字）
+        description:
+          type: string
+          description: 選單說明
+        auto_add:
+          type: boolean
+          default: false
+          description: 是否自動將新頂層頁面加入此選單
+        locations:
+          type: array
+          items:
+            type: string
+          description: 選單位置陣列
+        meta:
+          type: object
+          additionalProperties: true
+          description: 自訂中繼資料
+    NavMenuUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 選單名稱
+        slug:
+          type: string
+          description: URL 代稱
+        description:
+          type: string
+          description: 選單說明
+        auto_add:
+          type: boolean
+          description: 是否自動將新頂層頁面加入此選單
+        locations:
+          type: array
+          items:
+            type: string
+          description: 選單位置陣列
+        meta:
+          type: object
+          additionalProperties: true
+          description: 自訂中繼資料
+    NavMenuResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        auto_add:
+          type: boolean
+        locations:
+          type: array
+          items:
+            type: string
+        meta:
+          type: object
+    NavMenuListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NavMenuResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer
+    NavMenuDeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        previous:
+          $ref: '#/components/schemas/NavMenuResponse'

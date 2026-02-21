@@ -1,0 +1,307 @@
+paths:
+  /api/navigations/{nav_id}/revisions:
+    get:
+      tags:
+      - Navigation Revisions
+      summary: 區塊導航修訂版本列表
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: nav_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: offset
+        in: query
+        schema:
+          type: integer
+        description: 跳過前 N 筆結果
+      - name: orderby
+        in: query
+        schema:
+          type: string
+          enum:
+          - date
+          - id
+          default: date
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 修訂版本列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationRevisionListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 導航不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/navigations/{nav_id}/autosaves:
+    post:
+      tags:
+      - Navigation Revisions
+      summary: 建立區塊導航自動儲存
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: nav_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavigationRevisionCreate'
+      responses:
+        '201':
+          description: 自動儲存建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationRevisionResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 導航不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/navigations/{nav_id}/revisions/{revision_id}:
+    get:
+      tags:
+      - Navigation Revisions
+      summary: 取得區塊導航修訂版本
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: nav_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: revision_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 修訂版本詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationRevisionResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 修訂版本不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Navigation Revisions
+      summary: 刪除區塊導航修訂版本
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: nav_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: revision_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        required: true
+        schema:
+          type: boolean
+          default: true
+        description: 必須為 true，修訂版本不支援回收桶
+      responses:
+        '200':
+          description: 修訂版本已刪除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationRevisionResponse'
+        '400':
+          description: 未提供 force=true
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 修訂版本不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    NavigationRevisionCreate:
+      type: object
+      properties:
+        title:
+          type: string
+          description: 導航標題
+        content:
+          type: string
+          description: 導航內容
+    NavigationRevisionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        author:
+          type: string
+          description: 作者 ID
+        date:
+          type: string
+          format: date-time
+          description: 修訂日期（站台時區）
+        date_gmt:
+          type: string
+          format: date-time
+          description: 修訂日期（GMT）
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+        modified_gmt:
+          type: string
+          format: date-time
+          readOnly: true
+        parent:
+          type: string
+          description: 父導航 ID
+        slug:
+          type: string
+        guid:
+          type: string
+          readOnly: true
+          description: 全域唯一識別 URL
+        title:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+        content:
+          type: object
+          properties:
+            raw:
+              type: string
+              description: 僅 edit context
+            rendered:
+              type: string
+            protected:
+              type: boolean
+              description: 是否密碼保護
+    NavigationRevisionListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NavigationRevisionResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer

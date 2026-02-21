@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: wpnext-postgres
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: wpnext
+      POSTGRES_PASSWORD: wpnext
+      POSTGRES_DB: wpnext_dev
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

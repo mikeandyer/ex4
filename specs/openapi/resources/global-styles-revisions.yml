@@ -1,0 +1,176 @@
+paths:
+  /api/global-styles/{id}/revisions:
+    get:
+      tags:
+      - Global Styles Revisions
+      summary: 全域樣式修訂版本列表
+      description: '查詢指定全域樣式的修訂版本歷史記錄。
+
+        預設依日期降序排列。
+
+        需要 edit_theme_options 能力（僅 Administrator）。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 父全域樣式 ID
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 修訂版本列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GlobalStylesRevisionListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 父全域樣式不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/global-styles/{id}/revisions/{revision_id}:
+    get:
+      tags:
+      - Global Styles Revisions
+      summary: 取得單一全域樣式修訂版本
+      description: '取得指定全域樣式的單一修訂版本快照（含 styles 與 settings）。
+
+        需要 edit_theme_options 能力（僅 Administrator）。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 父全域樣式 ID
+      - name: revision_id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 修訂版本 ID
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 修訂版本詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GlobalStylesRevisionResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 全域樣式或修訂版本不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    GlobalStylesRevisionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        author:
+          type: string
+          description: 作者 ID
+        date:
+          type: string
+          format: date-time
+          description: 修訂日期（站台時區）
+        date_gmt:
+          type: string
+          format: date-time
+          description: 修訂日期（GMT）
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+        modified_gmt:
+          type: string
+          format: date-time
+          readOnly: true
+        parent:
+          type: string
+          description: 父全域樣式 ID
+        styles:
+          type: object
+          additionalProperties: true
+          description: 該修訂版本的 styles 快照
+        settings:
+          type: object
+          additionalProperties: true
+          description: 該修訂版本的 settings 快照
+    GlobalStylesRevisionListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GlobalStylesRevisionResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer

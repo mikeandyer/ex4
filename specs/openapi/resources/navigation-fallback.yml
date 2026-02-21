@@ -1,0 +1,72 @@
+paths:
+  /api/navigation-fallback:
+    get:
+      tags:
+      - Navigation Fallback
+      summary: 取得備用導航選單
+      description: '回傳最適合的現有已發布導航；若不存在則自動建立一個。
+
+        需要 create_posts、edit_theme_options、edit_posts 權限。
+
+        '
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - embed
+          - edit
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 備用導航選單
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationFallbackResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator 等級，具備 create_posts + edit_theme_options + edit_posts）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    NavigationFallbackResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: object
+          properties:
+            raw:
+              type: string
+            rendered:
+              type: string
+        slug:
+          type: string
+        status:
+          type: string
+        type:
+          type: string
+          readOnly: true
+          description: 固定為 wp_navigation
+        content:
+          type: object
+          properties:
+            raw:
+              type: string
+            rendered:
+              type: string

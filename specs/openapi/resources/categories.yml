@@ -1,0 +1,424 @@
+paths:
+  /api/categories:
+    get:
+      tags:
+      - Categories
+      summary: 分類列表
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          default: 10
+          maximum: 100
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+        description: 回應內容範圍（edit 需認證 Editor+）
+      - name: search
+        in: query
+        schema:
+          type: string
+        description: 依名稱搜尋
+      - name: parent
+        in: query
+        schema:
+          type: string
+        description: 依父分類 ID 篩選（0 為頂層）
+      - name: hide_empty
+        in: query
+        schema:
+          type: boolean
+          default: false
+        description: 隱藏無文章的分類
+      - name: orderby
+        in: query
+        schema:
+          type: string
+          enum:
+          - name
+          - id
+          - slug
+          - count
+          - description
+          - include
+          default: name
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: asc
+      - name: include
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 僅包含指定分類 ID
+      - name: exclude
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 排除指定分類 ID
+      - name: slug
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+        description: 依 slug 篩選
+      - name: post
+        in: query
+        schema:
+          type: string
+        description: 依關聯文章 ID 篩選
+      responses:
+        '200':
+          description: 分類列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryListResponse'
+        '400':
+          description: 無效的查詢參數
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 需認證才能使用 edit context
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Categories
+      summary: 建立分類
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryCreate'
+      responses:
+        '201':
+          description: 分類建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Editor+）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/categories/{id}:
+    get:
+      tags:
+      - Categories
+      summary: 取得分類
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+        description: 回應內容範圍
+      responses:
+        '200':
+          description: 分類詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '401':
+          description: 需認證才能使用 edit context
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 分類不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    post:
+      tags:
+      - Categories
+      summary: 更新分類
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryUpdate'
+      responses:
+        '200':
+          description: 分類更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '400':
+          description: 請求參數錯誤（如 parent 為自身）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 分類不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    put:
+      tags:
+      - Categories
+      summary: 更新分類（PUT 別名）
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryUpdate'
+      responses:
+        '200':
+          description: 分類更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 分類不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+    delete:
+      tags:
+      - Categories
+      summary: 刪除分類
+      description: 分類不支援回收桶，必須加 force=true 永久刪除
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: force
+        in: query
+        required: true
+        schema:
+          type: boolean
+          default: true
+        description: 必須為 true，分類不支援回收桶
+      responses:
+        '200':
+          description: 分類已刪除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryDeleteResponse'
+        '400':
+          description: 未提供 force=true
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 分類不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    CategoryCreate:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          description: 分類名稱
+        slug:
+          type: string
+          description: URL 代稱（不提供則自動從 name 產生，重複時自動加後綴數字）
+        description:
+          type: string
+          description: 分類說明
+        parent:
+          type: string
+          description: 父分類 ID（0 或省略表示頂層）
+        meta:
+          type: object
+          additionalProperties: true
+          description: 自訂中繼資料
+    CategoryUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 分類名稱
+        slug:
+          type: string
+          description: URL 代稱
+        description:
+          type: string
+          description: 分類說明
+        parent:
+          type: string
+          description: 父分類 ID（不可為自身）
+        meta:
+          type: object
+          additionalProperties: true
+          description: 自訂中繼資料
+    CategoryResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        taxonomy:
+          type: string
+          readOnly: true
+          description: 固定為 category
+        parent:
+          type: string
+          description: 父分類 ID，0 表示頂層
+        count:
+          type: integer
+          readOnly: true
+          description: 關聯文章數
+        link:
+          type: string
+          format: uri
+          readOnly: true
+          description: 分類前台 URL
+        meta:
+          type: object
+    CategoryListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryResponse'
+        total:
+          type: integer
+        total_pages:
+          type: integer
+    CategoryDeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        previous:
+          $ref: '#/components/schemas/CategoryResponse'

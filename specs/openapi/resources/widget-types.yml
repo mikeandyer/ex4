@@ -1,0 +1,112 @@
+paths:
+  /api/widget-types:
+    get:
+      tags:
+      - Widget Types
+      summary: 小工具類型列表
+      description: 查詢已註冊的小工具類型列表。需要 edit_theme_options 能力（僅 Administrator）。唯讀資源。
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+      responses:
+        '200':
+          description: 小工具類型列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetTypeListResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+  /api/widget-types/{id}:
+    get:
+      tags:
+      - Widget Types
+      summary: 取得小工具類型
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: context
+        in: query
+        schema:
+          type: string
+          enum:
+          - view
+          - edit
+          - embed
+          default: view
+      responses:
+        '200':
+          description: 小工具類型資料
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetTypeResponse'
+        '401':
+          description: 未認證
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '403':
+          description: 權限不足（需 Administrator）
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+        '404':
+          description: 小工具類型不存在
+          content:
+            application/json:
+              schema:
+                $ref: ../shared/error.yml#/components/schemas/Error
+components:
+  schemas:
+    WidgetTypeResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Widget 類型識別碼（如 calendar, text, search）
+        name:
+          type: string
+          description: 顯示名稱
+        description:
+          type: string
+          description: 類型說明
+        is_multi:
+          type: boolean
+          description: 是否支援多實例
+        classname:
+          type: string
+          description: Widget 的 CSS class 名稱
+    WidgetTypeListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WidgetTypeResponse'

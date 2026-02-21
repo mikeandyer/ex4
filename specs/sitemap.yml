@@ -1,0 +1,26 @@
+# =============================================================================
+# Frontend Sitemap — 前端路由的唯一真實來源 (Single Source of Truth)
+# =============================================================================
+# 每個 entry 定義一個前端頁面，包含：
+#   - page: 頁面名稱（Feature File 中使用的識別名稱）
+#   - route: URL 路徑（對應 Next.js App Router 路由）
+#   - auth: 是否需要認證
+#   - api_calls: 此頁面會呼叫的 API 端點（須與 api.yml 一致）
+#
+# 用途：
+#   - Phase 00 Pre-Flight Check 的對齊驗證
+#   - Step Definition 中的路由參考
+#   - 確保 Feature File ↔ sitemap.yml ↔ api.yml 三方一致
+# =============================================================================
+
+# ==========================================================
+# Page Builder（頁面編輯器）
+# ==========================================================
+
+- page: PageBuilderEditor
+  route: /pages/:id/edit
+  auth: true
+  api_calls:
+    - GET /api/pages/{id}          # 載入頁面內容
+    - GET /api/block-types         # 載入區塊類型（區塊面板）
+    - PATCH /api/pages/{id}        # 儲存頁面內容
