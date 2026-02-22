@@ -1,8 +1,8 @@
 ---
 name: infrastructure-tech-stack-discovery
 description: Discuss and decide the infrastructure tech stack for each Port before implementing Real Adapters. Produces an infra.md consumed by 06-System-Real-Adapter.
-args: See arguments.yml in this directory
-input: Port interfaces (${PORTS_DIR}/*.py) + Fake adapters (${HELPERS_DIR}/fake_*.py) + ${ENVIRONMENT_PY_PATH} + ${REQUIREMENTS_TXT_PATH} + User's infrastructure context
+args: See prompts/config.toml ([shared] + [system-actor])
+input: Port interfaces (${SRC_DIR}/ports/*.py) + Fake adapters (${HELPERS_DIR}/fake_*.py) + ${ENVIRONMENT_PY_PATH} + ${REQUIREMENTS_TXT_PATH} + User's infrastructure context
 output: ${INFRA_DECISION_PATH}
 ---
 
@@ -40,7 +40,7 @@ output: ${INFRA_DECISION_PATH}
 
 ### 初始化
 
-1. 讀取 `${PORTS_DIR}/` 下所有 Port Interface（ABC），識別每個 Port 的方法簽名。
+1. 讀取 `${SRC_DIR}/ports/` 下所有 Port Interface（ABC），識別每個 Port 的方法簽名。
 2. 讀取 `${HELPERS_DIR}/fake_*.py`，了解每個 Fake 的行為（作為 Real Adapter 的參考）。
 3. 讀取現有 `${INFRA_DECISION_PATH}`（若存在），將已決策的 Port 標記為 `decided`。
 4. 向用戶展示 Port 清單與分析概覽。
@@ -221,7 +221,7 @@ AI 可以根據以下資訊主動提案技術選項：
 ## 分析概覽展示格式
 
 ```
-從 ${PORTS_DIR}/ 中識別出以下 Port Interface：
+從 ${SRC_DIR}/ports/ 中識別出以下 Port Interface：
 
 【Ports】（共 N 個）
 - MysqlPort — 方法: create_database, is_available

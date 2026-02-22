@@ -1,7 +1,7 @@
 /**
  * Frontend-Actor 生命週期 Hooks — 管理 Playwright 瀏覽器的啟動與清理。
  *
- * 與 hooks.ts（User-Actor / System-Actor）分離，避免 API 測試啟動不必要的瀏覽器。
+ * 與 hooks.ts（API-Actor / System-Actor）分離，避免 API 測試啟動不必要的瀏覽器。
  * 透過 Cucumber profile 選擇性載入：
  *   - `default` profile → hooks.ts（DB + Server）
  *   - `frontend` profile → frontend-hooks.ts（Browser + catch-all route）

@@ -1,0 +1,20 @@
+import { Then } from '@cucumber/cucumber';
+import assert from 'node:assert/strict';
+import { CustomWorld } from '@support/world';
+
+function getNested(obj: unknown, path: string): unknown {
+  const parts = path.split('.');
+  let cur: unknown = obj;
+  for (const p of parts) {
+    if (cur == null || typeof cur !== 'object') return undefined;
+    cur = (cur as Record<string, unknown>)[p];
+  }
+  return cur;
+}
+
+Then('查詢結果不應包含欄位 {string}', async function (this: CustomWorld, fieldName: string) {
+  const data = this.queryResult ?? this.lastResult;
+  assert.ok(data, '沒有查詢結果');
+  const val = getNested(data, fieldName);
+  assert.ok(val === undefined, `查詢結果不應包含欄位 "${fieldName}"，但該欄位存在`);
+});

@@ -9,9 +9,8 @@ E2E Step Definition 樣板（註解）→ 可執行 E2E 測試程式碼（紅燈
 ## Input
 1. Step Definition 樣板（包含 TODO 註解，來自 01-Feature-to-Step-Definition-Template）
 2. **DBML（`${ENTITY_SPECS_DIR}/erm.dbml`）**— 作為 database schema（ORM Models）的唯一來源（Single Source of Truth）
-3. **API 規格（`${API_SPECS_DIR}/api.yml`）**— 既有 API 端點的 SSOT（由 User-Actor 建立），用於 Query/ReadModel 步驟參考
-4. Tech Stack（由 patterns 文件定義）
-5. Handler Prompts（System-Actor handlers/ + User-Actor handlers/ 中的 Query-Handler.md、ReadModel-Then-Handler.md）
+3. Tech Stack（由 patterns 文件定義）
+4. Handler Prompts（System-Actor handlers/）
 
 ## Output
 
@@ -25,24 +24,26 @@ E2E Step Definition 樣板（註解）→ 可執行 E2E 測試程式碼（紅燈
 ### 2. 基礎設施定義
 **如果測試中需要用到的基礎設施尚不存在**，則按以下規則定義：
 
-#### 生產環境基礎設施 (在 `app/` 中定義)
-- **ORM Models**：放在 `app/models/`
-- **Repositories**：放在 `app/repositories/`
-- **Port Interfaces**：放在 `app/ports/`（EventCollector, InfrastructurePort, WordPressPort, DNSPort）
-- **Domain Service Interfaces**：放在 `${SERVICES_DIR}/`（僅定義介面，`raise NotImplementedError`）
+#### 生產環境基礎設施
+> 各組件的放置位置，請參照 `${ARCHITECTURE_PATH}`。
+
+- **ORM Models / Prisma Schema**：資料模型定義
+- **Repositories**：資料存取層
+- **Port Interfaces**：外部服務界面（EventCollector, InfrastructurePort, WordPressPort, DNSPort）
+- **Domain Service Interfaces**：僅定義介面（`raise NotImplementedError`）
 
 #### 測試專用基礎設施
 - **helpers/**（`${HELPERS_DIR}/`）：InMemoryEventCollector, FakeInfrastructure, FakeWordPress, FakeDNS 等
 - **environment**（`${ALL_FEATURES_DIR}/environment`）：統一環境設定，紅燈階段需在此新增 Repos、Fakes、Services 的注入
 
-**為什麼要放在 app/?**
+**為什麼是生產環境程式碼？**
 - Models、Repositories、Ports 是生產環境也需要的程式碼
 - 綠燈階段實作 Domain Service 時，會直接使用這些組件
 - 測試只是使用它們，不應該擁有它們
 
 **關鍵原則：僅定義介面和基礎設施，不實作 Domain Service 業務邏輯**
-- Model 和 Repository 類別定義完整（放在 `app/`）
-- Port Interface 定義完整（放在 `app/ports/`）
+- Model 和 Repository 類別定義完整（放置位置見 `${ARCHITECTURE_PATH}`）
+- Port Interface 定義完整（放置位置見 `${ARCHITECTURE_PATH}`）
 - Domain Service 只定義介面，方法內 `raise NotImplementedError`
 - E2E 測試會因為 NotImplementedError 而失敗（紅燈）
 
@@ -52,31 +53,30 @@ E2E Step Definition 樣板（註解）→ 可執行 E2E 測試程式碼（紅燈
 
 ### System-Actor E2E 測試的紅燈特色
 
-與 User-Actor E2E 及 Unit Test 的關鍵差異：
+與 API-Actor E2E 及 Unit Test 的關鍵差異：
 
-| 面向 | Unit Test 紅燈 | User-Actor E2E 紅燈 | System-Actor E2E 紅燈 |
+| 面向 | Unit Test 紅燈 | API-Actor E2E 紅燈 | System-Actor E2E 紅燈 |
 |------|---------------|---------------------|----------------------|
 | 測試失敗原因 | Service 拋出 NotImplementedError | HTTP 404 Not Found | Service 拋出 NotImplementedError |
 | 需要定義的東西 | Entity, Repository, Service 介面 | ORM Model, Repository | ORM Model, Repository, Port, Service 介面, Fakes |
 | 不需要定義的東西 | 業務邏輯 | 後端 API (Controller/Service) | Domain Service 業務邏輯、API 端點（既有） |
 | 資料庫 | FakeRepository（不需要真實 DB） | 真實 DB（Testcontainers） | 真實 DB（Testcontainers） |
 | 外部服務 | — | — | Fake 實作（InMemory） |
-| 既有 API 驗證 | — | — | 可透過 context.api_client 查詢既有端點驗證結果 |
 
 ### ✅ 要做的事
 1. **完整實作 Step Definition 程式碼**：測試邏輯必須完整且正確
-2. **定義 ORM Models**：在 `app/models/` 中創建 ORM 定義
-3. **定義 Repository 類別**：在 `app/repositories/` 中創建 Repository
-4. **定義 Port Interfaces**：在 `app/ports/` 中定義外部服務介面
-5. **定義 Domain Service 介面**：在 `${SERVICES_DIR}/` 中創建 Service 骨架（`raise NotImplementedError`）
+2. **定義 ORM Models**：創建資料模型定義（放置位置見 `${ARCHITECTURE_PATH}`）
+3. **定義 Repository 類別**：創建 Repository（放置位置見 `${ARCHITECTURE_PATH}`）
+4. **定義 Port Interfaces**：定義外部服務介面（放置位置見 `${ARCHITECTURE_PATH}`）
+5. **定義 Domain Service 介面**：創建 Service 骨架 `raise NotImplementedError`（放置位置見 `${ARCHITECTURE_PATH}`）
 6. **定義 Fake 實作**：在 `${HELPERS_DIR}/` 中創建 Fake 外部服務
-7. **更新統一 environment**：在 `${ALL_FEATURES_DIR}/environment` 中新增此 feature 所需的 Repos、Fakes、Services 注入，以及 `api_client`、`jwt_helper`、`last_response` 的初始化（若尚未存在）
+7. **更新統一 environment**：在 `${ALL_FEATURES_DIR}/environment` 中新增此 feature 所需的 Repos、Fakes、Services 注入
 
 ### ❌ 不要做的事
 1. **不要實作 Domain Service 業務邏輯**：Service.execute() 內只有 `raise NotImplementedError`
 2. **不要讓測試通過**：測試應該因為 NotImplementedError 而失敗（紅燈）
 3. **不要跳過基礎設施定義**：測試需要的 Model、Repository、Port、Fake 必須定義
-4. **不要建立新的 API 端點**：System-Actor 豐富既有 API 端點的功能（由 User-Actor 建立），不建立新的 Controller 或路由
+4. **不要建立新的 API 端點**：System-Actor 豐富既有 API 端點的功能（由 API-Actor 建立），不建立新的 Controller 或路由
 
 ### 為什麼要這樣？
 這是 TDD 的核心流程：
@@ -181,17 +181,6 @@ E2E Step Definition 樣板（註解）→ 可執行 E2E 測試程式碼（紅燈
 - 依事件類型篩選
 - 驗證事件欄位值
 
-**When + Query（Query-Handler，來自 user-actor）**：
-- 從 context.ids 取得 user ID
-- 使用 context.jwt_helper 生成 JWT Token
-- 使用 context.api_client 調用既有 HTTP GET API
-- 儲存 response 到 context.last_response
-
-**Then + ReadModel（ReadModel-Then-Handler，來自 user-actor）**：
-- 從 context.last_response 取得 HTTP response
-- 解析回傳值
-- 驗證 API 回傳值（而非資料庫狀態）
-
 ### Step 3: 生成測試基礎設施
 包含必要的 Models、Repositories、Ports、Fakes、Service 介面
 
@@ -237,11 +226,11 @@ E2E Step Definition 樣板（註解）→ 可執行 E2E 測試程式碼（紅燈
 ### R2: 所有依賴從 context 取得
 必須從 context 取得所有依賴，不使用 fixture 參數。
 
-### R3: ORM Model 必須完整定義且放在 app/ 中
-Model 定義必須包含所有欄位、型別、主鍵，並放在 `app/models/` 中。
+### R3: ORM Model 必須完整定義
+Model 定義必須包含所有欄位、型別、主鍵（放置位置見 `${ARCHITECTURE_PATH}`）。
 
-### R4: Repository 必須使用 ORM 且放在 app/ 中
-Repository 內部必須使用 ORM 操作真實資料庫，並放在 `app/repositories/` 中。
+### R4: Repository 必須使用 ORM
+Repository 內部必須使用 ORM 操作真實資料庫（放置位置見 `${ARCHITECTURE_PATH}`）。
 
 ### R5: Domain Service 只定義介面
 紅燈階段 Domain Service 的 execute() 方法只有 `raise NotImplementedError`。
@@ -255,8 +244,8 @@ environment 必須使用 Testcontainers 啟動真實 DB。
 ### R8: Context 用於跨步驟傳遞資料
 使用 context 在 Given/When/Then 之間傳遞資料。
 
-### R9: Port Interface 必須定義在 app/ports/ 中
-外部服務的介面定義放在 `app/ports/`，Fake 實作放在 `${HELPERS_DIR}/`。
+### R9: Port Interface 必須正確定義
+外部服務的介面定義放置位置見 `${ARCHITECTURE_PATH}`，Fake 實作放在 `${HELPERS_DIR}/`。
 
 ### R10: EventCollector 必須正確初始化
 environment 中必須初始化 InMemoryEventCollector，並透過 `context.domain_events` 提供事件引用。
@@ -272,14 +261,13 @@ environment 中必須初始化 InMemoryEventCollector，並透過 `context.domai
 | 外部服務 | Fake | Fake |
 | 失敗原因 | NotImplementedError | NotImplementedError |
 | 需要定義 | Entity, Repository, Service 介面 | ORM Model, Repository, Port, Service 介面, Fakes |
-| Models 位置 | `app/models/` | `app/models/` |
-| Repositories 位置 | `app/repositories/` | `app/repositories/` |
-| Services 位置 | `app/services/` | `${SERVICES_DIR}/` |
-| 既有 API 驗證 | — | 可透過 context.api_client 查詢既有端點（api.yml） |
-| 不需要定義 | 業務邏輯 | Domain Service 業務邏輯、API 端點（已由 User-Actor 建立） |
+| Models 位置 | 見 `${ARCHITECTURE_PATH}` | 見 `${ARCHITECTURE_PATH}` |
+| Repositories 位置 | 見 `${ARCHITECTURE_PATH}` | 見 `${ARCHITECTURE_PATH}` |
+| Services 位置 | 見 `${ARCHITECTURE_PATH}` | 見 `${ARCHITECTURE_PATH}` |
+| 不需要定義 | 業務邏輯 | Domain Service 業務邏輯、API 端點（已由 API-Actor 建立） |
 
 **關鍵共同點**：
-- ✅ Models、Repositories、Ports **都放在 `app/` 中**（生產環境需要）
+- ✅ Models、Repositories、Ports 都是生產環境程式碼（放置位置見 `${ARCHITECTURE_PATH}`）
 - ✅ 測試只是使用這些組件，不擁有它們
 
 ---

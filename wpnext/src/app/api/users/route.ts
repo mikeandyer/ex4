@@ -132,9 +132,12 @@ export async function GET(req: NextRequest) {
     if (!isAdmin) return errorJson('permission denied', 403);
   }
 
-  // roles filter requires admin
+  // roles filter requires admin (check both roles and roles[] formats)
   const rolesParam = searchParams.get('roles');
-  if (rolesParam) {
+  const rolesArrayParam = searchParams.getAll('roles[]');
+  const allRolesParams = rolesArrayParam.length > 0 ? rolesArrayParam : (rolesParam ? [rolesParam] : []);
+
+  if (allRolesParams.length > 0) {
     if (!auth) return errorJson('permission denied', 403);
     if (!isAdmin) return errorJson('permission denied', 403);
   }
@@ -149,6 +152,11 @@ export async function GET(req: NextRequest) {
   const offset = Number(searchParams.get('offset') ?? 0);
 
   const where: Prisma.UserWhereInput = {};
+
+  // Exclude the requesting user from the list
+  if (auth?.userId) {
+    where.NOT = { id: auth.userId };
+  }
 
   // Only admin sees all users; others see users with published posts
   if (!isAdmin) {
@@ -173,26 +181,22 @@ export async function GET(req: NextRequest) {
     ];
   }
 
-  // roles filter
-  if (rolesParam) {
-    let roleValues: string[];
-    try {
-      roleValues = JSON.parse(rolesParam);
-    } catch {
-      roleValues = [rolesParam];
-    }
-    const upperRoles = roleValues.map((r) => r.toUpperCase());
-    // roles is stored as JSON array like ["AUTHOR"]
-    // We need to filter users whose roles array contains any of the requested roles
-    // Use OR with raw contains for each role
-    where.AND = upperRoles.map((role) => ({
-      roles: { string_contains: role },
+  // roles filter - use OR semantics: users with ANY of the listed roles
+  if (allRolesParams.length > 0) {
+    const upperRoles = allRolesParams.map((r) => r.toUpperCase());
+    const roleConditions = upperRoles.map((role) => ({
+      roles: { array_contains: role },
     }));
+    if (!where.AND) where.AND = [];
+    (where.AND as Prisma.UserWhereInput[]).push({ OR: roleConditions });
   }
 
-  // slug filter
+  // slug filter - supports slug=json, slug=value, and slug[]=value formats
+  const slugArrayParam = searchParams.getAll('slug[]');
   const slugParam = searchParams.get('slug');
-  if (slugParam) {
+  if (slugArrayParam.length > 0) {
+    where.slug = { in: slugArrayParam };
+  } else if (slugParam) {
     let slugs: string[];
     try {
       slugs = JSON.parse(slugParam);
@@ -202,29 +206,39 @@ export async function GET(req: NextRequest) {
     where.slug = { in: slugs };
   }
 
-  // include filter
-  const includeParam = searchParams.get('include');
+  // include filter - supports both include=json and include[]=id format
+  const includeParamSingle = searchParams.get('include');
+  const includeArrayParam = searchParams.getAll('include[]');
   let includeIds: string[] | null = null;
-  if (includeParam) {
+  if (includeArrayParam.length > 0) {
+    includeIds = includeArrayParam;
+  } else if (includeParamSingle) {
     try {
-      includeIds = JSON.parse(includeParam);
+      includeIds = JSON.parse(includeParamSingle);
     } catch {
-      includeIds = includeParam.split(',').filter(Boolean);
+      includeIds = includeParamSingle.split(',').filter(Boolean);
     }
-    where.id = { in: includeIds! };
+  }
+  if (includeIds) {
+    where.id = { in: includeIds };
   }
 
-  // exclude filter
-  const excludeParam = searchParams.get('exclude');
-  if (excludeParam) {
-    let excludeIds: string[];
+  // exclude filter - supports both exclude=json and exclude[]=id format
+  const excludeParamSingle = searchParams.get('exclude');
+  const excludeArrayParam = searchParams.getAll('exclude[]');
+  let excludeIds: string[] | null = null;
+  if (excludeArrayParam.length > 0) {
+    excludeIds = excludeArrayParam;
+  } else if (excludeParamSingle) {
     try {
-      excludeIds = JSON.parse(excludeParam);
+      excludeIds = JSON.parse(excludeParamSingle);
     } catch {
-      excludeIds = excludeParam.split(',').filter(Boolean);
+      excludeIds = excludeParamSingle.split(',').filter(Boolean);
     }
+  }
+  if (excludeIds) {
     if (includeIds) {
-      where.id = { in: includeIds.filter((id) => !excludeIds.includes(id)) };
+      where.id = { in: includeIds.filter((id) => !excludeIds!.includes(id)) };
     } else {
       where.id = { notIn: excludeIds };
     }
@@ -240,7 +254,8 @@ export async function GET(req: NextRequest) {
       orderBy = { displayName: orderParam };
       break;
     case 'id':
-      orderBy = { id: orderParam };
+      // Use createdAt for stable ordering (UUIDs are random)
+      orderBy = { createdAt: orderParam };
       break;
     case 'registered_date':
       orderBy = { registeredAt: orderParam };
@@ -312,15 +327,18 @@ export async function POST(req: NextRequest) {
     return errorJson('invalid email format', 400);
   }
 
-  // Role validation
+  // Role validation - accept both string and array formats
   let roles: string[] = ['SUBSCRIBER'];
-  if (body.roles && Array.isArray(body.roles) && body.roles.length > 0) {
-    for (const role of body.roles) {
-      if (!VALID_ROLES.includes(role.toLowerCase())) {
+  const rolesInput = body.roles
+    ? (Array.isArray(body.roles) ? body.roles : [body.roles])
+    : [];
+  if (rolesInput.length > 0) {
+    for (const role of rolesInput) {
+      if (!VALID_ROLES.includes(String(role).toLowerCase())) {
         return errorJson('invalid role', 400);
       }
     }
-    roles = body.roles.map((r: string) => r.toUpperCase());
+    roles = rolesInput.map((r: string) => String(r).toUpperCase());
   }
 
   // Uniqueness check

@@ -2,12 +2,9 @@
 name: sitemap-derivation
 description: Mechanically map completed feature files and ES Page Views to a frontend sitemap specification.
 args:
-  FEATURE_SPECS_DIR: ${SPECS_ROOT_DIR}/features
-  SPECS_ROOT_DIR: specs-frontend
-  BACKEND_SPECS_ROOT_DIR: specs
-  API_SPECS_PATH: ${BACKEND_SPECS_ROOT_DIR}/api.yml
-  ES_SPEC_PATH: ${SPECS_ROOT_DIR}/features/${DOMAIN}/es.md
-  SITEMAP_SPECS_PATH: ${SPECS_ROOT_DIR}/sitemap.yml
+  # 完整路徑變數見 prompts/config.toml ([shared] + [frontend-actor])
+  # FEATURE_DIR = ${FRONTEND_FEATURES_DIR}/${DOMAIN}，例如 specs/features/frontend/dashboard
+  DOMAIN: <由使用者提供>
 input: ${ES_SPEC_PATH}, ${FEATURE_SPECS_DIR}/*.feature
 output: ${SITEMAP_SPECS_PATH}
 ---

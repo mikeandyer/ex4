@@ -8,7 +8,17 @@ function serializeCategory(term: any, meta: any[] = [], context = 'view') {
     metaObj[m.metaKey] = m.metaValue;
   }
 
-  const base = {
+  if (context === 'embed') {
+    return {
+      id: term.id,
+      name: term.name,
+      slug: term.slug,
+      taxonomy: 'category',
+      link: `/category/${term.slug}`,
+    };
+  }
+
+  return {
     id: term.id,
     name: term.name,
     slug: term.slug,
@@ -16,14 +26,6 @@ function serializeCategory(term: any, meta: any[] = [], context = 'view') {
     parent: term.parentId ?? 0,
     count: term.count,
     link: `/category/${term.slug}`,
-  };
-
-  if (context === 'embed') {
-    return base;
-  }
-
-  return {
-    ...base,
     description: term.description ?? '',
     meta: metaObj,
   };

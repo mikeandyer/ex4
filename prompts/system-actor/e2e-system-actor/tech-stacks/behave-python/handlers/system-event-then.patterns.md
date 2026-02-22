@@ -175,7 +175,7 @@ event.wordpressUrl  # "https://..."
 ## Domain Service 使用 EventCollector
 
 ```python
-# ${SERVICES_DIR}/configure_dns_service.py
+# ${SRC_DIR}/services/configure_dns_service.py
 
 from app.ports.event_collector import DomainEvent
 
@@ -277,6 +277,7 @@ ${STEP_DEFINITIONS_DIR}/
 ${HELPERS_DIR}/
 └── in_memory_event_collector.py   # InMemoryEventCollector
 
+# 放置位置見 ${ARCHITECTURE_PATH}
 app/ports/
 └── event_collector.py             # EventCollector Interface + DomainEvent
 ```

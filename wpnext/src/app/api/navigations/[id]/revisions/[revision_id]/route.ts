@@ -23,6 +23,7 @@ function serializeRevision(post: any, context = 'view') {
       author: post.authorId,
       date: fmt(post.publishedAt ?? post.createdAt),
       parent: post.parentId ?? '',
+      slug: post.slug,
     };
   }
 
@@ -31,6 +32,7 @@ function serializeRevision(post: any, context = 'view') {
     author: post.authorId,
     date: fmt(post.publishedAt ?? post.createdAt),
     date_gmt: fmt(post.publishedAtGmt ?? post.createdAtGmt),
+    guid: { rendered: post.guid ?? `/?p=${post.id}` },
     modified: fmt(post.updatedAt),
     modified_gmt: fmt(post.updatedAtGmt),
     slug: post.slug,
@@ -87,8 +89,8 @@ export async function DELETE(
   });
   if (!revision) return errorJson('revision not found', 404);
 
-  const previous = serializeRevision(revision, 'view');
+  const serialized = serializeRevision(revision, 'view');
   await prisma.post.delete({ where: { id: revision_id } });
 
-  return Response.json({ deleted: true, previous });
+  return Response.json(serialized);
 }

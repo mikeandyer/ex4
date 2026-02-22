@@ -1,0 +1,24 @@
+import { When } from '@cucumber/cucumber';
+import { CustomWorld } from '@support/world';
+
+When(
+  '系統驗證查詢區塊修訂版本列表權限，requesterId {string}，requesterRole {string}，parentBlockId {string}，parentBlockAuthor ',
+  async function (this: CustomWorld, param1: string, param2: string, param3: string) {
+    const service = this.services.checkQueryBlockRevisionListPermissions as { execute(cmd: unknown): Promise<unknown> };
+    const cmd: Record<string, unknown> = {};
+    cmd['requesterId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
+    cmd['requesterRole'] = param2;
+    cmd['parentBlockId'] = param3;
+    try {
+      const result = await service.execute(cmd);
+      this.lastResult = result;
+      this.lastError = null;
+    } catch (error) {
+      if (error instanceof Error && error.message === 'Not yet implemented') {
+        throw error;
+      }
+      this.lastError = error instanceof Error ? error : new Error(String(error));
+      this.lastResult = null;
+    }
+  },
+);

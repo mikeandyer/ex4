@@ -85,7 +85,7 @@ assert context.last_error is None, \
 ## Domain Service 介面（raise NotImplementedError）
 
 ```python
-# ${SERVICES_DIR}/configure_dns_service.py
+# ${SRC_DIR}/services/configure_dns_service.py
 
 from app.ports.event_collector import EventCollector
 from app.ports.dns_port import DNSPort

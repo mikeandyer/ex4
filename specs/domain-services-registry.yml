@@ -1,0 +1,619 @@
+# Domain Services Registry
+# Single source of truth for the Orchestrator Actor.
+# Maps every API endpoint and its decomposed domain services across all 47 resources.
+#
+# ds_status values:
+#   specified    - granular domain service .feature files exist (ready to compose)
+#   api-mirrored - domain-services/ features mirror top-level API features 1:1 (not yet decomposed)
+#   documented   - only internal-logic.md exists (decomposition pending)
+#
+# 設計原則：每個 resource 擁有自己專屬的 Domain Service feature files，不跨 resource 引用。
+# 重複邏輯（如 slug 生成、分頁回應）以複製方式各自獨立實作，不建立共用參照。
+
+# ─────────────────────────────────────────────────────────────────────────────
+# RESOURCE GROUPS
+# Logical clusters the orchestrator uses when composing cross-resource workflows.
+# ─────────────────────────────────────────────────────────────────────────────
+resource_groups:
+  content_types:         [posts, pages, blocks, navigations, templates, template-parts]
+  revision_types:        [post-revisions, page-revisions, block-revisions, nav-menu-item-revisions, navigation-revisions, template-revisions, template-part-revisions]
+  taxonomy_types:        [categories, tags, taxonomies]
+  user_management:       [users, application-passwords]
+  navigation:            [nav-menus, nav-menu-items, nav-menu-item-revisions, menu-locations, navigation-fallback]
+  media_and_fonts:       [media, font-families, font-faces, font-collections]
+  block_metadata:        [block-types, block-patterns, block-pattern-categories, block-directory-items, pattern-directory-items, rendered-blocks]
+  site_configuration:    [settings, global-styles, global-styles-revisions, themes, plugins]
+  ui_widgets:            [widgets, widget-types, sidebars]
+  search_and_discovery:  [search-results, url-details, post-types, post-statuses]
+  site_health:           [wp-site-health-tests]
+  export:                [edit-site-export]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# RESOURCES
+# ─────────────────────────────────────────────────────────────────────────────
+resources:
+
+  # ── CONTENT TYPES ──────────────────────────────────────────────────────────
+
+  posts:
+    category: content_types
+    description: Standard blog posts — the most complex content type; reference implementation for all domain service patterns
+    ds_status: specified
+    internal_logic: specs/features/api-endpoint/posts/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/posts,      operation: list-posts,   feature: specs/features/api-endpoint/posts/posts-list-posts.feature }
+      - { method: POST,   path: /api/posts,      operation: create-post,  feature: specs/features/api-endpoint/posts/posts-create-post.feature }
+      - { method: GET,    path: /api/posts/{id}, operation: get-post,     feature: specs/features/api-endpoint/posts/posts-get-post.feature }
+      - { method: PATCH,  path: /api/posts/{id}, operation: update-post,  feature: specs/features/api-endpoint/posts/posts-update-post.feature }
+      - { method: DELETE, path: /api/posts/{id}, operation: delete-post,  feature: specs/features/api-endpoint/posts/posts-delete-post.feature }
+    domain_services:
+      permissions:
+        - { name: check-create-permissions, feature: specs/features/api-endpoint/posts/domain-services/check-create-permissions.feature }
+        - { name: check-update-permissions, feature: specs/features/api-endpoint/posts/domain-services/check-update-permissions.feature }
+      access_control:
+        - { name: resolve-post-access,       feature: specs/features/api-endpoint/posts/domain-services/resolve-post-access.feature }
+        - { name: resolve-list-visibility,   feature: specs/features/api-endpoint/posts/domain-services/resolve-list-visibility.feature }
+        - { name: resolve-password-protection, feature: specs/features/api-endpoint/posts/domain-services/resolve-password-protection.feature }
+      validation:
+        - { name: validate-create-input, feature: specs/features/api-endpoint/posts/domain-services/validate-create-input.feature }
+        - { name: validate-update-input, feature: specs/features/api-endpoint/posts/domain-services/validate-update-input.feature }
+      write_operations:
+        - { name: insert-post-record,        feature: specs/features/api-endpoint/posts/domain-services/insert-post-record.feature }
+        - { name: apply-partial-update,      feature: specs/features/api-endpoint/posts/domain-services/apply-partial-update.feature }
+        - { name: set-post-associations,     feature: specs/features/api-endpoint/posts/domain-services/set-post-associations.feature }
+        - { name: update-post-associations,  feature: specs/features/api-endpoint/posts/domain-services/update-post-associations.feature }
+        - { name: generate-unique-slug,      feature: specs/features/api-endpoint/posts/domain-services/generate-unique-slug.feature }
+        - { name: trash-post,                feature: specs/features/api-endpoint/posts/domain-services/trash-post.feature }
+        - { name: restore-post,              feature: specs/features/api-endpoint/posts/domain-services/restore-post.feature }
+        - { name: force-delete-post,         feature: specs/features/api-endpoint/posts/domain-services/force-delete-post.feature }
+      query_and_response:
+        - { name: apply-query-filters,       feature: specs/features/api-endpoint/posts/domain-services/apply-query-filters.feature }
+        - { name: build-paginated-response,  feature: specs/features/api-endpoint/posts/domain-services/build-paginated-response.feature }
+        - { name: filter-response-by-context, feature: specs/features/api-endpoint/posts/domain-services/filter-response-by-context.feature }
+
+  pages:
+    category: content_types
+    description: Hierarchical pages; supports parent hierarchy, revisions, and password protection
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/pages/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/pages,      operation: list-pages,   feature: specs/features/api-endpoint/pages/pages-list-pages.feature }
+      - { method: POST,   path: /api/pages,      operation: create-page,  feature: specs/features/api-endpoint/pages/pages-create-page.feature }
+      - { method: GET,    path: /api/pages/{id}, operation: get-page,     feature: specs/features/api-endpoint/pages/pages-get-page.feature }
+      - { method: PATCH,  path: /api/pages/{id}, operation: update-page,  feature: specs/features/api-endpoint/pages/pages-update-page.feature }
+      - { method: DELETE, path: /api/pages/{id}, operation: delete-page,  feature: specs/features/api-endpoint/pages/pages-delete-page.feature }
+    domain_services: {}  # pending decomposition
+
+  blocks:
+    category: content_types
+    description: Reusable block patterns stored as posts (post_type=wp_block)
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/blocks/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/blocks,      operation: list-blocks,   feature: specs/features/api-endpoint/blocks/blocks-list-blocks.feature }
+      - { method: POST,   path: /api/blocks,      operation: create-block,  feature: specs/features/api-endpoint/blocks/blocks-create-block.feature }
+      - { method: GET,    path: /api/blocks/{id}, operation: get-block,     feature: specs/features/api-endpoint/blocks/blocks-get-block.feature }
+      - { method: PATCH,  path: /api/blocks/{id}, operation: update-block,  feature: specs/features/api-endpoint/blocks/blocks-update-block.feature }
+      - { method: DELETE, path: /api/blocks/{id}, operation: delete-block,  feature: specs/features/api-endpoint/blocks/blocks-delete-block.feature }
+    domain_services: {}
+
+  navigations:
+    category: content_types
+    description: Block-based navigation menus (post_type=wp_navigation); supports autosave and revisions
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/navigations/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/navigations,      operation: list-navigations,   feature: specs/features/api-endpoint/navigations/navigations-list-navigations.feature }
+      - { method: POST,   path: /api/navigations,      operation: create-navigation,  feature: specs/features/api-endpoint/navigations/navigations-create-navigation.feature }
+      - { method: GET,    path: /api/navigations/{id}, operation: get-navigation,     feature: specs/features/api-endpoint/navigations/navigations-get-navigation.feature }
+      - { method: PATCH,  path: /api/navigations/{id}, operation: update-navigation,  feature: specs/features/api-endpoint/navigations/navigations-update-navigation.feature }
+      - { method: DELETE, path: /api/navigations/{id}, operation: delete-navigation,  feature: specs/features/api-endpoint/navigations/navigations-delete-navigation.feature }
+    domain_services: {}
+
+  templates:
+    category: content_types
+    description: Block theme templates (post_type=wp_template); theme-scoped, supports revisions
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/templates/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/templates,      operation: list-templates,   feature: specs/features/api-endpoint/templates/templates-list-templates.feature }
+      - { method: POST,   path: /api/templates,      operation: create-template,  feature: specs/features/api-endpoint/templates/templates-create-template.feature }
+      - { method: GET,    path: /api/templates/{id}, operation: get-template,     feature: specs/features/api-endpoint/templates/templates-get-template.feature }
+      - { method: PATCH,  path: /api/templates/{id}, operation: update-template,  feature: specs/features/api-endpoint/templates/templates-update-template.feature }
+      - { method: DELETE, path: /api/templates/{id}, operation: delete-template,  feature: specs/features/api-endpoint/templates/templates-delete-template.feature }
+    domain_services: {}
+
+  template-parts:
+    category: content_types
+    description: Block theme template parts (post_type=wp_template_part); header/footer regions
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/template-parts/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/template-parts,      operation: list-template-parts,   feature: specs/features/api-endpoint/template-parts/template-parts-list-template-parts.feature }
+      - { method: POST,   path: /api/template-parts,      operation: create-template-part,  feature: specs/features/api-endpoint/template-parts/template-parts-create-template-part.feature }
+      - { method: GET,    path: /api/template-parts/{id}, operation: get-template-part,     feature: specs/features/api-endpoint/template-parts/template-parts-get-template-part.feature }
+      - { method: PATCH,  path: /api/template-parts/{id}, operation: update-template-part,  feature: specs/features/api-endpoint/template-parts/template-parts-update-template-part.feature }
+      - { method: DELETE, path: /api/template-parts/{id}, operation: delete-template-part,  feature: specs/features/api-endpoint/template-parts/template-parts-delete-template-part.feature }
+    domain_services: {}
+
+  # ── REVISION TYPES ─────────────────────────────────────────────────────────
+
+  post-revisions:
+    category: revision_types
+    description: Auto-created snapshots of posts on each update; supports autosave
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/post-revisions/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/posts/{post_id}/revisions,          operation: list-revisions,   feature: specs/features/api-endpoint/post-revisions/post-revisions-list-revisions.feature }
+      - { method: GET,    path: /api/posts/{post_id}/revisions/{id},     operation: get-revision,     feature: specs/features/api-endpoint/post-revisions/post-revisions-get-revision.feature }
+      - { method: DELETE, path: /api/posts/{post_id}/revisions/{id},     operation: delete-revision,  feature: specs/features/api-endpoint/post-revisions/post-revisions-delete-revision.feature }
+      - { method: POST,   path: /api/posts/{post_id}/autosaves,          operation: create-autosave,  feature: specs/features/api-endpoint/post-revisions/post-revisions-create-autosave.feature }
+    domain_services: {}
+
+  page-revisions:
+    category: revision_types
+    description: Revisions for pages
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/page-revisions/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/pages/{page_id}/revisions,      operation: list-revisions,   feature: specs/features/api-endpoint/page-revisions/page-revisions-list-revisions.feature }
+      - { method: GET,    path: /api/pages/{page_id}/revisions/{id}, operation: get-revision,     feature: specs/features/api-endpoint/page-revisions/page-revisions-get-revision.feature }
+      - { method: DELETE, path: /api/pages/{page_id}/revisions/{id}, operation: delete-revision,  feature: specs/features/api-endpoint/page-revisions/page-revisions-delete-revision.feature }
+      - { method: POST,   path: /api/pages/{page_id}/autosaves,      operation: create-autosave,  feature: specs/features/api-endpoint/page-revisions/page-revisions-create-autosave.feature }
+    domain_services: {}
+
+  block-revisions:
+    category: revision_types
+    description: Revisions for reusable blocks
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/block-revisions/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/blocks/{block_id}/revisions,      operation: list-revisions,   feature: specs/features/api-endpoint/block-revisions/block-revisions-list-revisions.feature }
+      - { method: GET,    path: /api/blocks/{block_id}/revisions/{id}, operation: get-revision,     feature: specs/features/api-endpoint/block-revisions/block-revisions-get-revision.feature }
+      - { method: DELETE, path: /api/blocks/{block_id}/revisions/{id}, operation: delete-revision,  feature: specs/features/api-endpoint/block-revisions/block-revisions-delete-revision.feature }
+      - { method: POST,   path: /api/blocks/{block_id}/autosaves,      operation: create-autosave,  feature: specs/features/api-endpoint/block-revisions/block-revisions-create-autosave.feature }
+    domain_services: {}
+
+  navigation-revisions:
+    category: revision_types
+    description: Revisions for block navigations
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/navigation-revisions/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/navigations/{navigation_id}/revisions,      operation: list-revisions,   feature: specs/features/api-endpoint/navigation-revisions/navigation-revisions-list-revisions.feature }
+      - { method: GET,    path: /api/navigations/{navigation_id}/revisions/{id}, operation: get-revision,     feature: specs/features/api-endpoint/navigation-revisions/navigation-revisions-get-revision.feature }
+      - { method: DELETE, path: /api/navigations/{navigation_id}/revisions/{id}, operation: delete-revision,  feature: specs/features/api-endpoint/navigation-revisions/navigation-revisions-delete-revision.feature }
+      - { method: POST,   path: /api/navigations/{navigation_id}/autosaves,      operation: create-autosave,  feature: specs/features/api-endpoint/navigation-revisions/navigation-revisions-create-autosave.feature }
+    domain_services: {}
+
+  template-revisions:
+    category: revision_types
+    description: Revisions for block templates
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/template-revisions/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/templates/{template_id}/revisions,      operation: list-revisions,   feature: specs/features/api-endpoint/template-revisions/template-revisions-list-revisions.feature }
+      - { method: GET,    path: /api/templates/{template_id}/revisions/{id}, operation: get-revision,     feature: specs/features/api-endpoint/template-revisions/template-revisions-get-revision.feature }
+      - { method: DELETE, path: /api/templates/{template_id}/revisions/{id}, operation: delete-revision,  feature: specs/features/api-endpoint/template-revisions/template-revisions-delete-revision.feature }
+    domain_services: {}
+
+  template-part-revisions:
+    category: revision_types
+    description: Revisions for block template parts
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/template-part-revisions/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/template-parts/{template_part_id}/revisions,      operation: list-revisions,   feature: specs/features/api-endpoint/template-part-revisions/template-part-revisions-list-revisions.feature }
+      - { method: GET,    path: /api/template-parts/{template_part_id}/revisions/{id}, operation: get-revision,     feature: specs/features/api-endpoint/template-part-revisions/template-part-revisions-get-revision.feature }
+      - { method: DELETE, path: /api/template-parts/{template_part_id}/revisions/{id}, operation: delete-revision,  feature: specs/features/api-endpoint/template-part-revisions/template-part-revisions-delete-revision.feature }
+    domain_services: {}
+
+  nav-menu-item-revisions:
+    category: revision_types
+    description: Revisions for navigation menu items
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/nav-menu-item-revisions/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/menu-items/{menu_item_id}/revisions,      operation: list-revisions,   feature: specs/features/api-endpoint/nav-menu-item-revisions/nav-menu-item-revisions-list-revisions.feature }
+      - { method: GET,    path: /api/menu-items/{menu_item_id}/revisions/{id}, operation: get-revision,     feature: specs/features/api-endpoint/nav-menu-item-revisions/nav-menu-item-revisions-get-revision.feature }
+      - { method: DELETE, path: /api/menu-items/{menu_item_id}/revisions/{id}, operation: delete-revision,  feature: specs/features/api-endpoint/nav-menu-item-revisions/nav-menu-item-revisions-delete-revision.feature }
+      - { method: POST,   path: /api/menu-items/{menu_item_id}/autosaves,      operation: create-autosave,  feature: specs/features/api-endpoint/nav-menu-item-revisions/nav-menu-item-revisions-create-autosave.feature }
+    domain_services: {}
+
+  # ── TAXONOMY TYPES ─────────────────────────────────────────────────────────
+
+  categories:
+    category: taxonomy_types
+    description: Hierarchical post taxonomy; supports parent-child term hierarchy
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/categories/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/categories,      operation: list-categories,   feature: specs/features/api-endpoint/categories/categories-list-categories.feature }
+      - { method: POST,   path: /api/categories,      operation: create-category,   feature: specs/features/api-endpoint/categories/categories-create-category.feature }
+      - { method: GET,    path: /api/categories/{id}, operation: get-category,      feature: specs/features/api-endpoint/categories/categories-get-category.feature }
+      - { method: PATCH,  path: /api/categories/{id}, operation: update-category,   feature: specs/features/api-endpoint/categories/categories-update-category.feature }
+      - { method: DELETE, path: /api/categories/{id}, operation: delete-category,   feature: specs/features/api-endpoint/categories/categories-delete-category.feature }
+    domain_services: {}
+
+  tags:
+    category: taxonomy_types
+    description: Flat post taxonomy; supports tag-based post filtering
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/tags/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/tags,      operation: list-tags,   feature: specs/features/api-endpoint/tags/tags-list-tags.feature }
+      - { method: POST,   path: /api/tags,      operation: create-tag,  feature: specs/features/api-endpoint/tags/tags-create-tag.feature }
+      - { method: GET,    path: /api/tags/{id}, operation: get-tag,     feature: specs/features/api-endpoint/tags/tags-get-tag.feature }
+      - { method: PATCH,  path: /api/tags/{id}, operation: update-tag,  feature: specs/features/api-endpoint/tags/tags-update-tag.feature }
+      - { method: DELETE, path: /api/tags/{id}, operation: delete-tag,  feature: specs/features/api-endpoint/tags/tags-delete-tag.feature }
+    domain_services: {}
+
+  taxonomies:
+    category: taxonomy_types
+    description: Read-only taxonomy registry (lists registered taxonomies and their properties)
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/taxonomies/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/taxonomies,             operation: list-taxonomies, feature: specs/features/api-endpoint/taxonomies/taxonomies-list-taxonomies.feature }
+      - { method: GET, path: /api/taxonomies/{taxonomy},  operation: get-taxonomy,    feature: specs/features/api-endpoint/taxonomies/taxonomies-get-taxonomy.feature }
+    domain_services: {}
+
+  # ── USER MANAGEMENT ────────────────────────────────────────────────────────
+
+  users:
+    category: user_management
+    description: User accounts; includes /me shortcut; delete requires content reassignment
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/users/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/users,     operation: list-users,          feature: specs/features/api-endpoint/users/users-list-users.feature }
+      - { method: POST,   path: /api/users,     operation: create-user,         feature: specs/features/api-endpoint/users/users-create-user.feature }
+      - { method: GET,    path: /api/users/me,  operation: get-current-user,    feature: specs/features/api-endpoint/users/users-get-current-user.feature }
+      - { method: GET,    path: /api/users/{id}, operation: get-user,           feature: specs/features/api-endpoint/users/users-get-user.feature }
+      - { method: PATCH,  path: /api/users/me,  operation: update-current-user, feature: specs/features/api-endpoint/users/users-update-current-user.feature }
+      - { method: PATCH,  path: /api/users/{id}, operation: update-user,        feature: specs/features/api-endpoint/users/users-update-user.feature }
+      - { method: DELETE, path: /api/users/{id}, operation: delete-user,        feature: specs/features/api-endpoint/users/users-delete-user.feature }
+    domain_services: {}
+
+  application-passwords:
+    category: user_management
+    description: Per-user app passwords for Basic Auth; scoped under /users/{user_id}/application-passwords
+    ds_status: api-mirrored  # domain-services/ features mirror top-level API features — decomposition pending
+    internal_logic: specs/features/api-endpoint/application-passwords/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/users/{user_id}/application-passwords,          operation: list-application-passwords,          feature: specs/features/api-endpoint/application-passwords/application-passwords-list-application-passwords.feature }
+      - { method: POST,   path: /api/users/{user_id}/application-passwords,          operation: create-application-password,         feature: specs/features/api-endpoint/application-passwords/application-passwords-create-application-password.feature }
+      - { method: GET,    path: /api/users/{user_id}/application-passwords/{uuid},   operation: get-application-password,            feature: specs/features/api-endpoint/application-passwords/application-passwords-get-application-password.feature }
+      - { method: PATCH,  path: /api/users/{user_id}/application-passwords/{uuid},   operation: update-application-password,         feature: specs/features/api-endpoint/application-passwords/application-passwords-update-application-password.feature }
+      - { method: DELETE, path: /api/users/{user_id}/application-passwords/{uuid},   operation: delete-application-password,         feature: specs/features/api-endpoint/application-passwords/application-passwords-delete-application-password.feature }
+      - { method: DELETE, path: /api/users/{user_id}/application-passwords,          operation: delete-all-application-passwords,    feature: specs/features/api-endpoint/application-passwords/application-passwords-delete-all-application-passwords.feature }
+    domain_services:
+      api_mirrored:
+        - { name: list-application-passwords,       feature: specs/features/api-endpoint/application-passwords/domain-services/application-passwords-list-application-passwords.feature }
+        - { name: create-application-password,      feature: specs/features/api-endpoint/application-passwords/domain-services/application-passwords-create-application-password.feature }
+        - { name: get-application-password,         feature: specs/features/api-endpoint/application-passwords/domain-services/application-passwords-get-application-password.feature }
+        - { name: update-application-password,      feature: specs/features/api-endpoint/application-passwords/domain-services/application-passwords-update-application-password.feature }
+        - { name: delete-application-password,      feature: specs/features/api-endpoint/application-passwords/domain-services/application-passwords-delete-application-password.feature }
+        - { name: delete-all-application-passwords, feature: specs/features/api-endpoint/application-passwords/domain-services/application-passwords-delete-all-application-passwords.feature }
+
+  # ── NAVIGATION ─────────────────────────────────────────────────────────────
+
+  nav-menus:
+    category: navigation
+    description: Classic WordPress navigation menus (taxonomy-based); not the same as block navigations
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/nav-menus/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/menus,      operation: list-nav-menus,   feature: specs/features/api-endpoint/nav-menus/nav-menus-list-nav-menus.feature }
+      - { method: POST,   path: /api/menus,      operation: create-nav-menu,  feature: specs/features/api-endpoint/nav-menus/nav-menus-create-nav-menu.feature }
+      - { method: GET,    path: /api/menus/{id}, operation: get-nav-menu,     feature: specs/features/api-endpoint/nav-menus/nav-menus-get-nav-menu.feature }
+      - { method: PATCH,  path: /api/menus/{id}, operation: update-nav-menu,  feature: specs/features/api-endpoint/nav-menus/nav-menus-update-nav-menu.feature }
+      - { method: DELETE, path: /api/menus/{id}, operation: delete-nav-menu,  feature: specs/features/api-endpoint/nav-menus/nav-menus-delete-nav-menu.feature }
+    domain_services: {}
+
+  nav-menu-items:
+    category: navigation
+    description: Individual items within a classic navigation menu
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/nav-menu-items/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/menu-items,      operation: list-nav-menu-items,   feature: specs/features/api-endpoint/nav-menu-items/nav-menu-items-list-nav-menu-items.feature }
+      - { method: POST,   path: /api/menu-items,      operation: create-nav-menu-item,  feature: specs/features/api-endpoint/nav-menu-items/nav-menu-items-create-nav-menu-item.feature }
+      - { method: GET,    path: /api/menu-items/{id}, operation: get-nav-menu-item,     feature: specs/features/api-endpoint/nav-menu-items/nav-menu-items-get-nav-menu-item.feature }
+      - { method: PATCH,  path: /api/menu-items/{id}, operation: update-nav-menu-item,  feature: specs/features/api-endpoint/nav-menu-items/nav-menu-items-update-nav-menu-item.feature }
+      - { method: DELETE, path: /api/menu-items/{id}, operation: delete-nav-menu-item,  feature: specs/features/api-endpoint/nav-menu-items/nav-menu-items-delete-nav-menu-item.feature }
+    domain_services: {}
+
+  menu-locations:
+    category: navigation
+    description: Theme-registered menu location slots (read-only); menus are assigned to locations
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/menu-locations/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/menu-locations,            operation: list-menu-locations, feature: specs/features/api-endpoint/menu-locations/menu-locations-list-menu-locations.feature }
+      - { method: GET, path: /api/menu-locations/{location}, operation: get-menu-location,   feature: specs/features/api-endpoint/menu-locations/menu-locations-get-menu-location.feature }
+    domain_services: {}
+
+  navigation-fallback:
+    category: navigation
+    description: Returns the fallback navigation when no navigation block has been assigned
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/navigation-fallback/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/navigation-fallback, operation: get-fallback, feature: specs/features/api-endpoint/navigation-fallback/navigation-fallback-get-fallback.feature }
+    domain_services: {}
+
+  # ── MEDIA & FONTS ──────────────────────────────────────────────────────────
+
+  media:
+    category: media_and_fonts
+    description: Uploaded media files (images, video, audio, docs); supports file upload via multipart
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/media/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/media,      operation: list-media,   feature: specs/features/api-endpoint/media/media-list-media.feature }
+      - { method: POST,   path: /api/media,      operation: create-media, feature: specs/features/api-endpoint/media/media-create-media.feature }
+      - { method: GET,    path: /api/media/{id}, operation: get-media,    feature: specs/features/api-endpoint/media/media-get-media.feature }
+      - { method: PATCH,  path: /api/media/{id}, operation: update-media, feature: specs/features/api-endpoint/media/media-update-media.feature }
+      - { method: DELETE, path: /api/media/{id}, operation: delete-media, feature: specs/features/api-endpoint/media/media-delete-media.feature }
+    domain_services: {}
+
+  font-families:
+    category: media_and_fonts
+    description: Font family records; parent resource for font-faces
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/font-families/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/font-families,      operation: list-font-families,   feature: specs/features/api-endpoint/font-families/font-families-list-font-families.feature }
+      - { method: POST,   path: /api/font-families,      operation: create-font-family,   feature: specs/features/api-endpoint/font-families/font-families-create-font-family.feature }
+      - { method: GET,    path: /api/font-families/{id}, operation: get-font-family,      feature: specs/features/api-endpoint/font-families/font-families-get-font-family.feature }
+      - { method: PATCH,  path: /api/font-families/{id}, operation: update-font-family,   feature: specs/features/api-endpoint/font-families/font-families-update-font-family.feature }
+      - { method: DELETE, path: /api/font-families/{id}, operation: delete-font-family,   feature: specs/features/api-endpoint/font-families/font-families-delete-font-family.feature }
+    domain_services: {}
+
+  font-faces:
+    category: media_and_fonts
+    description: Individual font face variants (weight/style/file) scoped under a font-family
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/font-faces/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/font-families/{font_family_id}/font-faces,      operation: list-font-faces,   feature: specs/features/api-endpoint/font-faces/font-faces-list-font-faces.feature }
+      - { method: POST,   path: /api/font-families/{font_family_id}/font-faces,      operation: create-font-face,  feature: specs/features/api-endpoint/font-faces/font-faces-create-font-face.feature }
+      - { method: GET,    path: /api/font-families/{font_family_id}/font-faces/{id}, operation: get-font-face,     feature: specs/features/api-endpoint/font-faces/font-faces-get-font-face.feature }
+      - { method: DELETE, path: /api/font-families/{font_family_id}/font-faces/{id}, operation: delete-font-face,  feature: specs/features/api-endpoint/font-faces/font-faces-delete-font-face.feature }
+    domain_services: {}
+
+  font-collections:
+    category: media_and_fonts
+    description: Curated font collection bundles from external sources (read-only)
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/font-collections/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/font-collections,      operation: list-font-collections, feature: specs/features/api-endpoint/font-collections/font-collections-list-font-collections.feature }
+      - { method: GET, path: /api/font-collections/{id}, operation: get-font-collection,   feature: specs/features/api-endpoint/font-collections/font-collections-get-font-collection.feature }
+    domain_services: {}
+
+  # ── BLOCK METADATA ─────────────────────────────────────────────────────────
+
+  block-types:
+    category: block_metadata
+    description: Registered block type registry (read-only); returns server-side block definitions
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/block-types/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/block-types,        operation: list-block-types, feature: specs/features/api-endpoint/block-types/block-types-list-block-types.feature }
+      - { method: GET, path: /api/block-types/{slug}, operation: get-block-type,   feature: specs/features/api-endpoint/block-types/block-types-get-block-type.feature }
+    domain_services: {}
+
+  block-patterns:
+    category: block_metadata
+    description: Theme-provided block patterns (read-only); includes core and plugin-registered patterns
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/block-patterns/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/block-patterns, operation: list-block-patterns, feature: specs/features/api-endpoint/block-patterns/block-patterns-list-block-patterns.feature }
+    domain_services: {}
+
+  block-pattern-categories:
+    category: block_metadata
+    description: Categories for block patterns (read-only)
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/block-pattern-categories/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/block-pattern-categories, operation: list-block-pattern-categories, feature: specs/features/api-endpoint/block-pattern-categories/block-pattern-categories-list-block-pattern-categories.feature }
+    domain_services: {}
+
+  block-directory-items:
+    category: block_metadata
+    description: Proxies WordPress.org block plugin search (read-only); used by block inserter
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/block-directory-items/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/block-directory-items, operation: search-items, feature: specs/features/api-endpoint/block-directory-items/block-directory-items-search-items.feature }
+    domain_services: {}
+
+  pattern-directory-items:
+    category: block_metadata
+    description: Proxies WordPress.org pattern directory search (read-only)
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/pattern-directory-items/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/pattern-directory-items, operation: list-pattern-directory-items, feature: specs/features/api-endpoint/pattern-directory-items/pattern-directory-items-list-pattern-directory-items.feature }
+    domain_services: {}
+
+  rendered-blocks:
+    category: block_metadata
+    description: Server-side renders a dynamic block given its attributes; returns rendered HTML
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/rendered-blocks/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: POST, path: /api/rendered-blocks, operation: render-block, feature: specs/features/api-endpoint/rendered-blocks/rendered-blocks-render-block.feature }
+    domain_services: {}
+
+  # ── SITE CONFIGURATION ─────────────────────────────────────────────────────
+
+  settings:
+    category: site_configuration
+    description: Site-wide settings (blogname, blogdescription, timezone, etc.); GET+PATCH only
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/settings/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,   path: /api/settings, operation: get-settings,    feature: specs/features/api-endpoint/settings/settings-get-settings.feature }
+      - { method: PATCH, path: /api/settings, operation: update-settings,  feature: specs/features/api-endpoint/settings/settings-update-settings.feature }
+    domain_services: {}
+
+  global-styles:
+    category: site_configuration
+    description: Active theme's global styles (colors, typography, spacing); GET+PATCH only
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/global-styles/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,   path: /api/global-styles, operation: get-global-styles,    feature: specs/features/api-endpoint/global-styles/global-styles-get-global-styles.feature }
+      - { method: PATCH, path: /api/global-styles, operation: update-global-styles,  feature: specs/features/api-endpoint/global-styles/global-styles-update-global-styles.feature }
+    domain_services: {}
+
+  global-styles-revisions:
+    category: site_configuration
+    description: Revision history for global styles changes
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/global-styles-revisions/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/global-styles/revisions,             operation: list-revisions, feature: specs/features/api-endpoint/global-styles-revisions/global-styles-revisions-list-revisions.feature }
+      - { method: GET, path: /api/global-styles/revisions/{revision_id}, operation: get-revision, feature: specs/features/api-endpoint/global-styles-revisions/global-styles-revisions-get-revision.feature }
+    domain_services: {}
+
+  themes:
+    category: site_configuration
+    description: Installed themes; returns theme metadata and support flags (read-only)
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/themes/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/themes,               operation: list-themes, feature: specs/features/api-endpoint/themes/themes-list-themes.feature }
+      - { method: GET, path: /api/themes/{stylesheet},  operation: get-theme,   feature: specs/features/api-endpoint/themes/themes-get-theme.feature }
+    domain_services: {}
+
+  plugins:
+    category: site_configuration
+    description: Plugin management; install/activate/deactivate/delete require filesystem access
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/plugins/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/plugins,         operation: list-plugins,   feature: specs/features/api-endpoint/plugins/plugins-list-plugins.feature }
+      - { method: POST,   path: /api/plugins,         operation: create-plugin,  feature: specs/features/api-endpoint/plugins/plugins-create-plugin.feature }
+      - { method: GET,    path: /api/plugins/{plugin}, operation: get-plugin,    feature: specs/features/api-endpoint/plugins/plugins-get-plugin.feature }
+      - { method: PATCH,  path: /api/plugins/{plugin}, operation: update-plugin, feature: specs/features/api-endpoint/plugins/plugins-update-plugin.feature }
+      - { method: DELETE, path: /api/plugins/{plugin}, operation: delete-plugin, feature: specs/features/api-endpoint/plugins/plugins-delete-plugin.feature }
+    domain_services: {}
+
+  # ── UI / WIDGETS ───────────────────────────────────────────────────────────
+
+  widgets:
+    category: ui_widgets
+    description: Widget instances placed in sidebar areas
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/widgets/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/widgets,      operation: list-widgets,   feature: specs/features/api-endpoint/widgets/widgets-list-widgets.feature }
+      - { method: POST,   path: /api/widgets,      operation: create-widget,  feature: specs/features/api-endpoint/widgets/widgets-create-widget.feature }
+      - { method: GET,    path: /api/widgets/{id}, operation: get-widget,     feature: specs/features/api-endpoint/widgets/widgets-get-widget.feature }
+      - { method: PATCH,  path: /api/widgets/{id}, operation: update-widget,  feature: specs/features/api-endpoint/widgets/widgets-update-widget.feature }
+      - { method: DELETE, path: /api/widgets/{id}, operation: delete-widget,  feature: specs/features/api-endpoint/widgets/widgets-delete-widget.feature }
+    domain_services: {}
+
+  widget-types:
+    category: ui_widgets
+    description: Registered widget type registry (read-only)
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/widget-types/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/widget-types,              operation: list-widget-types, feature: specs/features/api-endpoint/widget-types/widget-types-list-widget-types.feature }
+      - { method: GET, path: /api/widget-types/{widget_type}, operation: get-widget-type,  feature: specs/features/api-endpoint/widget-types/widget-types-get-widget-type.feature }
+    domain_services: {}
+
+  sidebars:
+    category: ui_widgets
+    description: Widget area (sidebar) containers; widgets are assigned to sidebars
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/sidebars/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,   path: /api/sidebars,      operation: list-sidebars,   feature: specs/features/api-endpoint/sidebars/sidebars-list-sidebars.feature }
+      - { method: GET,   path: /api/sidebars/{id}, operation: get-sidebar,     feature: specs/features/api-endpoint/sidebars/sidebars-get-sidebar.feature }
+      - { method: PATCH, path: /api/sidebars/{id}, operation: update-sidebar,  feature: specs/features/api-endpoint/sidebars/sidebars-update-sidebar.feature }
+    domain_services: {}
+
+  # ── SEARCH & DISCOVERY ─────────────────────────────────────────────────────
+
+  search-results:
+    category: search_and_discovery
+    description: Cross-type full-text search across posts, pages, and other content
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/search-results/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/search, operation: list-search-results, feature: specs/features/api-endpoint/search-results/search-results-list-search-results.feature }
+    domain_services: {}
+
+  url-details:
+    category: search_and_discovery
+    description: Fetches oEmbed-style metadata (title, description, icon) for a remote URL
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/url-details/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/url-details, operation: get-url-details, feature: specs/features/api-endpoint/url-details/url-details-get-url-details.feature }
+    domain_services: {}
+
+  post-types:
+    category: search_and_discovery
+    description: Registered post type registry (read-only); includes custom post types
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/post-types/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/types,       operation: list-post-types, feature: specs/features/api-endpoint/post-types/post-types-list-post-types.feature }
+      - { method: GET, path: /api/types/{type}, operation: get-post-type,  feature: specs/features/api-endpoint/post-types/post-types-get-post-type.feature }
+    domain_services: {}
+
+  post-statuses:
+    category: search_and_discovery
+    description: Registered post status registry (read-only); publish, draft, pending, private, trash
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/post-statuses/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/statuses,          operation: list-post-statuses, feature: specs/features/api-endpoint/post-statuses/post-statuses-list-post-statuses.feature }
+      - { method: GET, path: /api/statuses/{status}, operation: get-post-status,    feature: specs/features/api-endpoint/post-statuses/post-statuses-get-post-status.feature }
+    domain_services: {}
+
+  comments:
+    category: search_and_discovery
+    description: Post/page comments; visibility rules depend on post status and site settings
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/comments/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET,    path: /api/comments,      operation: list-comments,   feature: specs/features/api-endpoint/comments/comments-list-comments.feature }
+      - { method: POST,   path: /api/comments,      operation: create-comment,  feature: specs/features/api-endpoint/comments/comments-create-comment.feature }
+      - { method: GET,    path: /api/comments/{id}, operation: get-comment,     feature: specs/features/api-endpoint/comments/comments-get-comment.feature }
+      - { method: PATCH,  path: /api/comments/{id}, operation: update-comment,  feature: specs/features/api-endpoint/comments/comments-update-comment.feature }
+      - { method: DELETE, path: /api/comments/{id}, operation: delete-comment,  feature: specs/features/api-endpoint/comments/comments-delete-comment.feature }
+    domain_services: {}
+
+  # ── SITE HEALTH ────────────────────────────────────────────────────────────
+
+  wp-site-health-tests:
+    category: site_health
+    description: Site health diagnostic checks; each test is an independent GET; results are not cacheable
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/wp-site-health-tests/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: GET, path: /api/site-health/tests/background-updates,    operation: get-background-updates,    feature: specs/features/api-endpoint/wp-site-health-tests/wp-site-health-tests-get-background-updates.feature }
+      - { method: GET, path: /api/site-health/tests/directory-sizes,       operation: get-directory-sizes,       feature: specs/features/api-endpoint/wp-site-health-tests/wp-site-health-tests-get-directory-sizes.feature }
+      - { method: GET, path: /api/site-health/tests/dotorg-communication,  operation: get-dotorg-communication,  feature: specs/features/api-endpoint/wp-site-health-tests/wp-site-health-tests-get-dotorg-communication.feature }
+    domain_services: {}
+
+  # ── EXPORT ─────────────────────────────────────────────────────────────────
+
+  edit-site-export:
+    category: export
+    description: Packages current theme templates and template parts into a downloadable ZIP
+    ds_status: documented
+    internal_logic: specs/features/api-endpoint/edit-site-export/domain-services/internal-logic.md
+    api_endpoints:
+      - { method: POST, path: /api/edit-site-export, operation: export, feature: specs/features/api-endpoint/edit-site-export/edit-site-export-export.feature }
+    domain_services: {}

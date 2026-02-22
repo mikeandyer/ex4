@@ -201,25 +201,28 @@ export async function GET(req: NextRequest) {
     where.authorId = { not: authorExclude };
   }
 
-  // Include specific page IDs
+  // Include specific page IDs (supports include[] or include=id1,id2)
+  const includeArrayParams = searchParams.getAll('include[]');
   const includeParam = searchParams.get('include');
-  const includeIds = includeParam ? includeParam.split(',') : null;
+  const includeIds = includeArrayParams.length > 0 ? includeArrayParams : (includeParam ? includeParam.split(',') : null);
   if (includeIds) {
     where.id = { in: includeIds };
   }
 
-  // Exclude specific page IDs
+  // Exclude specific page IDs (supports exclude[] or exclude=id1,id2)
+  const excludeArrayParams = searchParams.getAll('exclude[]');
   const excludeParam = searchParams.get('exclude');
-  if (excludeParam) {
-    const excludeIds = excludeParam.split(',');
+  const excludeIds = excludeArrayParams.length > 0 ? excludeArrayParams : (excludeParam ? excludeParam.split(',') : null);
+  if (excludeIds) {
     where.id = { notIn: excludeIds };
   }
 
-  // Slug filter
+  // Slug filter (supports slug[] or slug=slug1,slug2)
+  const slugArrayParams = searchParams.getAll('slug[]');
   const slugParam = searchParams.get('slug');
-  if (slugParam) {
-    const slugs = slugParam.split(',');
-    where.slug = { in: slugs };
+  const slugIds = slugArrayParams.length > 0 ? slugArrayParams : (slugParam ? slugParam.split(',') : null);
+  if (slugIds) {
+    where.slug = { in: slugIds };
   }
 
   // Parent filter
@@ -240,13 +243,18 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // Parent exclude filter
+  // Parent exclude filter: include pages with no parent OR parentId not in excluded set
+  // (NOT approach excludes NULL parentId rows in SQL, so use OR instead)
   const parentExcludeParams = searchParams.getAll('parent_exclude[]');
   if (parentExcludeParams.length > 0) {
-    const excludeConditions = parentExcludeParams.map((p) => ({ parentId: p }));
     where.AND = [
       ...(where.AND as any[] ?? []),
-      { NOT: { OR: excludeConditions } },
+      {
+        OR: [
+          { parentId: null },
+          { parentId: { notIn: parentExcludeParams } },
+        ],
+      },
     ];
   }
 
@@ -267,9 +275,10 @@ export async function GET(req: NextRequest) {
 
   // Search
   const search = searchParams.get('search');
+  const searchColumnsArrayParam = searchParams.getAll('search_columns[]');
   const searchColumnsParam = searchParams.get('search_columns');
   if (search) {
-    const searchColumns = searchColumnsParam ? searchColumnsParam.split(',') : ['title', 'content', 'excerpt'];
+    const searchColumns = searchColumnsArrayParam.length > 0 ? searchColumnsArrayParam : (searchColumnsParam ? searchColumnsParam.split(',') : ['title', 'content', 'excerpt']);
     const orConditions: Prisma.PostWhereInput[] = [];
     if (searchColumns.includes('title')) {
       orConditions.push({ title: { contains: search, mode: 'insensitive' } });
@@ -303,7 +312,7 @@ export async function GET(req: NextRequest) {
       orderBy = { slug: orderParam };
       break;
     case 'id':
-      orderBy = { createdAt: orderParam };
+      orderBy = { id: orderParam };
       break;
     case 'author':
       orderBy = { authorId: orderParam };
@@ -322,22 +331,30 @@ export async function GET(req: NextRequest) {
   }
 
   // Count total
-  const total = await prisma.post.count({ where });
+  let total: number;
+  let pages: Awaited<ReturnType<typeof prisma.post.findMany>>;
+  try {
+    total = await prisma.post.count({ where });
 
-  // Calculate skip
-  const skip = offset > 0 ? offset : (page - 1) * perPage;
+    // Calculate skip
+    const skip = offset > 0 ? offset : (page - 1) * perPage;
 
-  // Fetch pages
-  const pages = await prisma.post.findMany({
-    where,
-    include: {
-      meta: true,
-      termRelationships: { include: { term: true } },
-    },
-    ...(orderBy ? { orderBy } : {}),
-    skip,
-    take: perPage,
-  });
+    // Fetch pages
+    pages = await prisma.post.findMany({
+      where,
+      include: {
+        meta: true,
+        termRelationships: { include: { term: true } },
+      },
+      ...(orderBy ? { orderBy } : {}),
+      skip,
+      take: perPage,
+    });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error('[pages GET] Prisma error:', msg, 'where:', JSON.stringify(where));
+    return errorJson('query error: ' + msg, 500);
+  }
 
   // Handle orderby=include (preserve include array order)
   let serialized: ReturnType<typeof serializePage>[];

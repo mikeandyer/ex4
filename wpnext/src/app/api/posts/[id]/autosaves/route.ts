@@ -75,7 +75,8 @@ export async function GET(
   const autosaves = await prisma.post.findMany({
     where: {
       parentId: id,
-      type: { in: ['AUTOSAVE', 'REVISION'] as any },
+      type: 'REVISION',
+      slug: { endsWith: '-autosave' },
     },
     include: { meta: true },
     orderBy: { createdAt: 'desc' },
@@ -111,7 +112,8 @@ export async function POST(
     where: {
       parentId: id,
       authorId: auth.userId,
-      type: 'AUTOSAVE' as any,
+      type: 'REVISION',
+      slug: { endsWith: '-autosave' },
     },
   });
 
@@ -124,7 +126,7 @@ export async function POST(
       content: body.content ?? post.content,
       excerpt: body.excerpt ?? post.excerpt,
       status: 'INHERIT' as any,
-      type: 'AUTOSAVE' as any,
+      type: 'REVISION',
       publishedAt: now,
       publishedAtGmt: now,
       createdAt: now,

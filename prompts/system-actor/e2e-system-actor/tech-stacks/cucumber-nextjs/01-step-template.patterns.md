@@ -148,6 +148,20 @@ grep -r "Given\|When\|Then" ${STEP_DEFINITIONS_DIR}/
 
 ---
 
+## System-Actor Step 類型說明
+
+System-Actor 的 When 步驟分為兩類：
+
+- **System Command**（有 DB 寫入）：使用 `System-Command-Handler`，後置條件用 Aggregate-Then 驗證 DB 狀態。
+- **System Query**（無 DB 寫入）：使用 `System-Query-Handler`，後置條件用 ReadModel-Then 驗證 `this.lastResult`。
+
+System-Actor **不使用**以下類型（屬於 API-Actor 的領域）：
+- **HTTP-based ReadModel-Then**：如 `Then('回應中應包含：', ...)`（驗證 HTTP API 回應 JSON）。System-Actor 的 ReadModel-Then 讀取的是 Domain Service 的直接回傳值，不是 HTTP 回應。
+
+若 Feature File 中出現 HTTP-based ReadModel-Then 步驟，應視為 Feature File 的寫法錯誤，回到行為探索階段修正。
+
+---
+
 ## 常見 Step Definition 範例（System-Actor E2E 版本）
 
 ### Aggregate Given（建立前置資料 - 寫入 DB）
@@ -238,6 +252,43 @@ Then('網站 {string} 的 status 應為 {string}', async function (this: CustomW
 });
 ```
 
+### System Query（直接呼叫 Domain Query Service，無 DB 寫入）
+
+```typescript
+// ${STEP_DEFINITIONS_DIR}/system-queries/filter-response-by-context.ts
+
+import { When } from '@cucumber/cucumber';
+import { CustomWorld } from '../../support/world';
+
+When('系統以 {string} context 過濾文章 {string} 的回應欄位', async function (this: CustomWorld, context: string, postId: string) {
+  /**
+   * TODO: [事件風暴部位: System Query - FilterResponseByContext]
+   * TODO: 參考 System-Query-Handler.md 實作
+   * TODO: 從 this.services 取得 Domain Query Service
+   * TODO: 使用 try/catch 呼叫 service.execute()
+   * TODO: 將回傳值存入 this.lastResult
+   */
+});
+```
+
+### ReadModel Then（驗證 Query Service 回傳值）
+
+```typescript
+// ${STEP_DEFINITIONS_DIR}/read-model-then/query-result-field-exists.ts
+
+import { Then } from '@cucumber/cucumber';
+import { CustomWorld } from '../../support/world';
+
+Then('查詢結果應包含欄位 {string}', function (this: CustomWorld, fieldName: string) {
+  /**
+   * TODO: [事件風暴部位: ReadModel - QueryResult]
+   * TODO: 參考 System-ReadModel-Handler.md 實作
+   * TODO: 從 this.lastResult 取得 Query Service 回傳值
+   * TODO: 驗證欄位存在（不查 DB，不使用 HTTP）
+   */
+});
+```
+
 ### Event Then（驗證領域事件）
 
 ```typescript
@@ -284,15 +335,15 @@ cucumber-js 會自動偵測並載入，無需手動註冊。
 ## 專案結構
 
 > 通用結構請參閱：
-> - **共用結構**：`prompts/shared/project-structure.core.md`
+> - **架構 SSOT**：`${ARCHITECTURE_PATH}`
 > - **Next.js 特定結構**：`prompts/rules/tech-stacks/nextjs-typescript/project-structure.patterns.md`
 
 **System-Actor 領域範例**（.ts 副檔名）：
 
 ```
 ${SRC_DIR}/services/
-├── website-service.ts           # User-Actor Service（已存在）
-└── ${SERVICE_MODULE}/           # System-Actor Domain Services
+├── website-service.ts           # API-Actor Service（已存在）
+└── <service-module>/           # System-Actor Domain Services
     ├── index.ts
     ├── provision-infrastructure-service.ts
     ├── install-wordpress-service.ts

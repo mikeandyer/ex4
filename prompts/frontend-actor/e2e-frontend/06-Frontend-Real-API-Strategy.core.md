@@ -1,7 +1,7 @@
 ---
 name: frontend-real-api-strategy
 description: Implement Strategy Pattern to switch tests between Mock API (Mode 1) and Real API (Mode 2). Same .feature files, different data sources.
-args: See arguments.core.yml + ${TECH_STACK_DIR}/arguments.yml
+args: See prompts/config.toml ([shared] + [frontend-actor])
 input: ${FRONTEND_INFRA_DECISION_PATH} (Mode 2 decisions) + existing test fixtures + test config + Backend startup script
 output: Strategy Pattern implementation + updated test config
 ---

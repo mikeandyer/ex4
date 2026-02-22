@@ -28,6 +28,7 @@ function serializeNavMenuItem(post: any, meta: any[] = [], termRelationships: an
     title: { rendered: post.title },
     url: getMetaValue(meta, '_menu_item_url'),
     type: getMetaValue(meta, '_menu_item_type') || 'custom',
+    type_label: (getMetaValue(meta, '_menu_item_type') || 'custom') === 'custom' ? 'Custom Link' : (getMetaValue(meta, '_menu_item_type') || 'custom') === 'post_type' ? 'Post' : 'Taxonomy',
     status: post.status.toLowerCase(),
     attr_title: getMetaValue(meta, '_menu_item_attr-title'),
     description: post.excerpt ?? '',

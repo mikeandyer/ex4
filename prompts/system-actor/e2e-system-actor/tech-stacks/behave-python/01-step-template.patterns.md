@@ -114,6 +114,20 @@ grep -r "@given\|@when\|@then" ${STEP_DEFINITIONS_DIR}/
 
 ---
 
+## System-Actor Step 類型說明
+
+System-Actor 的 When 步驟分為兩類：
+
+- **System Command**（有 DB 寫入）：使用 `System-Command-Handler`，後置條件用 Aggregate-Then 驗證 DB 狀態。
+- **System Query**（無 DB 寫入）：使用 `System-Query-Handler`，後置條件用 ReadModel-Then 驗證 `context.last_result`。
+
+System-Actor **不使用**以下類型（屬於 API-Actor 的領域）：
+- **HTTP-based ReadModel-Then**：如 `@then('回應中應包含：')`（驗證 HTTP API 回應 JSON）。System-Actor 的 ReadModel-Then 讀取的是 Domain Service 的直接回傳值，不是 HTTP 回應。
+
+若 Feature File 中出現 HTTP-based ReadModel-Then 步驟，應視為 Feature File 的寫法錯誤，回到行為探索階段修正。
+
+---
+
 ## 常見 Step Definition 範例（System-Actor E2E 版本）
 
 ### Aggregate Given（建立前置資料 - 寫入 DB）
@@ -208,6 +222,45 @@ def step_impl(context, website_id, expected_status):
     pass
 ```
 
+### System Query（直接呼叫 Domain Query Service，無 DB 寫入）
+
+```python
+# ${STEP_DEFINITIONS_DIR}/system_queries/filter_response_by_context.py
+
+from behave import when
+
+
+@when('系統以 "{context_type}" context 過濾文章 "{post_id}" 的回應欄位')
+def step_impl(context, context_type, post_id):
+    """
+    TODO: [事件風暴部位: System Query - FilterResponseByContext]
+    TODO: 參考 System-Query-Handler.md 實作
+    TODO: 從 context.services 取得 Domain Query Service
+    TODO: 使用 try/except 呼叫 service.execute()
+    TODO: 將回傳值存入 context.last_result
+    """
+    pass
+```
+
+### ReadModel Then（驗證 Query Service 回傳值）
+
+```python
+# ${STEP_DEFINITIONS_DIR}/read_model_then/query_result_field_exists.py
+
+from behave import then
+
+
+@then('查詢結果應包含欄位 "{field_name}"')
+def step_impl(context, field_name):
+    """
+    TODO: [事件風暴部位: ReadModel - QueryResult]
+    TODO: 參考 System-ReadModel-Handler.md 實作
+    TODO: 從 context.last_result 取得 Query Service 回傳值
+    TODO: 驗證欄位存在（不查 DB，不使用 HTTP）
+    """
+    pass
+```
+
 ### Event Then（驗證領域事件）
 
 ```python
@@ -238,11 +291,17 @@ def step_impl(context):
 from .aggregate_given import website
 from .aggregate_given import wordpress_status
 
-# System Commands
+# System Commands（Write Commands，有 DB 寫入）
 from .system_commands import configure_dns
 
-# Aggregate Then
+# System Queries（Query Commands，無 DB 寫入）
+from .system_queries import filter_response_by_context
+
+# Aggregate Then（驗證 Write Command 後的 DB 狀態）
 from .aggregate_then import website_status
+
+# ReadModel Then（驗證 Query Command 的服務回傳值）
+from .read_model_then import query_result_field_exists
 
 # Event Then
 from .event_then import deployment_completed
@@ -251,10 +310,16 @@ from .event_then import deployment_completed
 from .common_then import success
 ```
 
-若新建了 `${STEP_DEFINITIONS_DIR}/system_commands/configure_dns.py`，
-則在 `__init__.py` 的 `# System Commands` 區塊中加入：
+若新建了 `${STEP_DEFINITIONS_DIR}/system_queries/filter_response_by_context.py`，
+則在 `__init__.py` 的 `# System Queries` 區塊中加入：
 ```python
-from .system_commands import configure_dns
+from .system_queries import filter_response_by_context
+```
+
+若新建了 `${STEP_DEFINITIONS_DIR}/read_model_then/query_result_field_exists.py`，
+則在 `__init__.py` 的 `# ReadModel Then` 區塊中加入：
+```python
+from .read_model_then import query_result_field_exists
 ```
 
 ---
@@ -262,21 +327,23 @@ from .system_commands import configure_dns
 ## 專案結構
 
 > 通用結構請參閱：
-> - **共用結構**：`prompts/shared/project-structure.core.md`
+> - **架構 SSOT**：`${ARCHITECTURE_PATH}`
 > - **FastAPI 特定結構**：`prompts/rules/tech-stacks/fastapi-python/project-structure.patterns.md`
 
 **System-Actor 領域範例**（.py 副檔名）：
 
 ```
+# 放置位置見 ${ARCHITECTURE_PATH}
 app/services/
-├── website_service.py         # User-Actor Service（已存在）
-└── ${SERVICE_MODULE}/         # System-Actor Domain Services
+├── website_service.py         # API-Actor Service（已存在）
+└── <service-module>/         # System-Actor Domain Services
     ├── __init__.py
     ├── provision_infrastructure_service.py
     ├── install_wordpress_service.py
     ├── configure_wordpress_service.py
     └── configure_dns_service.py
 
+# 放置位置見 ${ARCHITECTURE_PATH}
 app/ports/                     # Port Interfaces
 ├── event_collector.py         # EventCollector + DomainEvent
 ├── infrastructure_port.py     # InfrastructurePort

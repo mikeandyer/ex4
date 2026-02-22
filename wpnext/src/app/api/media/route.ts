@@ -3,7 +3,8 @@ import prisma from '@/lib/prisma';
 import { verifyToken, errorJson, isAuthorOrAbove, isEditorOrAbove } from '@/lib/auth';
 import { Prisma } from '@/generated/prisma/client';
 
-const UPLOAD_DIR = process.env.UPLOAD_DIR ?? './uploads';
+import os from 'os';
+const UPLOAD_DIR = process.env.UPLOAD_DIR ?? os.tmpdir() + '/wpnext-uploads';
 const MAX_FILE_SIZE = 8 * 1024 * 1024; // 8MB
 
 const BLOCKED_MIME_TYPES = new Set([
@@ -279,7 +280,7 @@ export async function GET(req: NextRequest) {
     case 'slug': orderBy = { slug: orderParam }; break;
     case 'author': orderBy = { authorId: orderParam }; break;
     case 'modified': orderBy = { updatedAt: orderParam }; break;
-    case 'id': orderBy = { id: orderParam }; break;
+    case 'id': orderBy = { createdAt: orderParam }; break;
     default: orderBy = { publishedAt: orderParam };
   }
 

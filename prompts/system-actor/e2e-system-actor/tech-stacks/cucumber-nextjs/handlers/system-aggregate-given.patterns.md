@@ -273,6 +273,7 @@ await this.prisma.$executeRaw`INSERT INTO infra_status ...`;
 ## File Organization
 
 ```
+# 放置位置見 ${ARCHITECTURE_PATH}
 app/
 ├── repositories/            # Repository 實作
 │   ├── website-repository.ts

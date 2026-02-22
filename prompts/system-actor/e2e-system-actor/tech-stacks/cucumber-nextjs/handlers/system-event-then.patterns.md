@@ -153,7 +153,7 @@ event.wordpressUrl;  // 'https://...'
 ## Domain Service 使用 EventCollector
 
 ```typescript
-// ${SERVICES_DIR}/configure-dns-service.ts
+// ${SRC_DIR}/services/configure-dns-service.ts
 
 import { DomainEvent } from '@/app/ports/event-collector';
 
@@ -265,6 +265,7 @@ ${STEP_DEFINITIONS_DIR}/
 ${HELPERS_DIR}/
 └── in-memory-event-collector.ts   # InMemoryEventCollector
 
+# 放置位置見 ${ARCHITECTURE_PATH}
 app/ports/
 └── event-collector.ts             # EventCollector Interface + DomainEvent
 ```

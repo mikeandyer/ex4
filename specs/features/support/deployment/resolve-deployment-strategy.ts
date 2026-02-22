@@ -14,6 +14,7 @@
 
 import { DeploymentStrategy } from './deployment-strategy';
 import { DevServerStrategy } from './dev-server-strategy';
+import { NoopDeploymentStrategy } from './noop-strategy';
 import { VercelStrategy } from './vercel-strategy';
 import { GkeStrategy } from './gke-strategy';
 import { config } from '../config';
@@ -21,9 +22,12 @@ import { config } from '../config';
 /**
  * Strategy Registry — 策略名稱對應建構函式。
  * 新增策略時只需在此新增一行。
+ *
+ * noop: 不啟動 Next.js 伺服器，適用於 domain-services（直接呼叫 Domain Service）。
  */
 const registry: Record<string, () => DeploymentStrategy> = {
   'dev-server': () => new DevServerStrategy(),
+  'noop': () => new NoopDeploymentStrategy(),
   'vercel': () => new VercelStrategy(),
   'gke': () => new GkeStrategy(),
 };

@@ -138,9 +138,10 @@ model Website {
 }
 ```
 
-Repository 類別放在 `app/repositories/` 目錄：
+Repository 類別放在 `app/repositories/` 目錄（見 ${ARCHITECTURE_PATH}）：
 
 ```
+# 放置位置見 ${ARCHITECTURE_PATH}
 app/repositories/
 ├── website-repository.ts
 ├── deployment-repository.ts

@@ -2,17 +2,12 @@
 name: new-requirement
 description: Coordinate requirement changes (add/modify/delete) across all spec artifacts by analyzing impact and delegating to existing prompts.
 args:
-  SPECS_ROOT_DIR: specs
-  ES_SPEC_PATH: ${FEATURE_SPECS_DIR}/es.md
-  PARENT_ES_SPEC_PATH: ${PARENT_ES_SPEC_PATH}
-  ENTITY_SPECS_PATH: ${ENTITY_SPECS_PATH}
-  API_SPEC_PATH: ${API_SPEC_PATH}
-  FEATURE_SPECS_DIR: ${FEATURE_SPECS_DIR}
-  API_SPECS_DIR: ${API_SPECS_DIR}
-  ENTITY_SPECS_DIR: ${ENTITY_SPECS_DIR}
-  MAX_QUESTIONS_PER_ROUND: 10
-input: User change request (natural language) + existing specs + ${PARENT_ES_SPEC_PATH} (Parent ES) + ${ENTITY_SPECS_PATH} (Entity model) + ${API_SPEC_PATH} (API spec)
-output: Updated ${ES_SPEC_PATH}, ${FEATURE_SPECS_DIR}/*.feature, ${API_SPECS_DIR}/api.yml, ${ENTITY_SPECS_DIR}/erm.dbml
+  # 完整路徑變數見 prompts/config.toml ([shared] + [system-actor])
+  FEATURE_SPECS_DIR: <由使用者提供>
+  PARENT_ES_SPEC_PATH: <由使用者提供，可選>
+  ENTITY_SPECS_PATH: <由使用者提供，可選>
+input: User change request (natural language) + existing specs + ${PARENT_ES_SPEC_PATH} (Parent ES) + ${ENTITY_SPECS_PATH} (Entity model)
+output: Updated ${ES_SPEC_PATH}, ${FEATURE_SPECS_DIR}/*.feature, ${ENTITY_SPECS_DIR}/erm.dbml
 ---
 
 # 需求變更協調器
@@ -26,9 +21,8 @@ output: Updated ${ES_SPEC_PATH}, ${FEATURE_SPECS_DIR}/*.feature, ${API_SPECS_DIR
 | 層級 | 委託對象 | 產出 |
 |------|---------|------|
 | ES 層 | 直接修改 `${ES_SPEC_PATH}` | 更新的 ES spec |
-| 行為層 | `./01A-behavior-discovery.md` | `${FEATURE_SPECS_DIR}/*.feature` |
-| API 層 | `./01B-api-derivation.md` | `${API_SPECS_DIR}/api.yml` |
-| 實體層 | `./01C-entity-derivation.md` | `${ENTITY_SPECS_DIR}/erm.dbml` |
+| 行為層 | `./01A-system-behavior-discovery.md` | `${FEATURE_SPECS_DIR}/*.feature` |
+| 實體層 | `./01C-system-entity-derivation.md` | `${ENTITY_SPECS_DIR}/erm.dbml` |
 
 ---
 
@@ -82,7 +76,6 @@ Q: <問題描述>（請提供簡短答案，10 字內）
 
 - `${ES_SPEC_PATH}`
 - `${FEATURE_SPECS_DIR}/*.feature`
-- `${API_SPECS_DIR}/api.yml`
 - `${ENTITY_SPECS_DIR}/erm.dbml`
 
 建立對現有系統的完整理解。
@@ -93,7 +86,7 @@ Q: <問題描述>（請提供簡短答案，10 字內）
 
 | 類型 | 說明 | 範例 |
 |------|------|------|
-| **新增** | 新的 Command / Read Model / Aggregate | 「我想增加一個退款功能」 |
+| **新增** | 新的 Command / Aggregate | 「我想增加一個退款功能」 |
 | **修改** | 既有項目的 Rules / 參數 / 描述 / Aggregate 屬性變動 | 「訂單建立後應該要寄送通知信」 |
 | **刪除** | 移除既有項目 | 「取消付款資訊功能，改為直接在訂單中處理」 |
 
@@ -120,9 +113,6 @@ Q: <問題描述>（請提供簡短答案，10 字內）
   行為層（Feature Files）：
   - <FeatureName>.feature: <預計變更說明>
 
-  API 層（api.yml）：
-  - <endpoint>: <預計變更說明>
-
   實體層（erm.dbml）：
   - <TableName>: <預計變更說明>
 
@@ -136,41 +126,36 @@ Q: <問題描述>（請提供簡短答案，10 字內）
 用戶確認影響範圍後，依序更新各層級的 spec。更新順序：
 
 ```
-ES 層 → 行為層 → API 層 → 實體層
+ES 層 → 行為層 → 實體層
 ```
 
 #### 新增需求
 
-1. **ES 層**：在 `${ES_SPEC_PATH}` 中新增 Command / Read Model / Aggregate。遵循 `./00-es-kick-off-discovery.md` 的格式與提案原則。
-2. **行為層**：委託 `./01A-behavior-discovery.md`，對新增項目生成 Feature File。若 ES 項目為 clear，使用草稿模式；含 `(待澄清)` 則進入澄清模式。
-3. **API 層**：委託 `./01B-api-derivation.md`，將新增的 Feature File 映射為 API endpoint，合併至現有 `api.yml`。
-4. **實體層**：委託 `./01C-entity-derivation.md`，更新 `erm.dbml`。新增的 Aggregate 映射為新 Table，或補充既有 Table 的屬性。
+1. **ES 層**：在 `${ES_SPEC_PATH}` 中新增 Command / Aggregate。遵循 `./00-system-es-kick-off-discovery.md` 的格式與提案原則。
+2. **行為層**：委託 `./01A-system-behavior-discovery.md`，對新增項目生成 Feature File。若 ES 項目為 clear，使用草稿模式；含 `(待澄清)` 則進入澄清模式。
+3. **實體層**：委託 `./01C-system-entity-derivation.md`，更新 `erm.dbml`。新增的 Aggregate 映射為新 Table，或補充既有 Table 的屬性。
 
 #### 修改需求
 
 1. **ES 層**：修改 `${ES_SPEC_PATH}` 中受影響項目的 Rules / 參數 / Description / Aggregate 屬性。
-2. **行為層**：委託 `./01A-behavior-discovery.md`，重新生成受影響的 Feature File。未受影響的 Feature File 不變。
-3. **API 層**：委託 `./01B-api-derivation.md`，重新生成受影響的 API endpoint。未受影響的 endpoint 不變。
-4. **實體層**：委託 `./01C-entity-derivation.md`，更新受影響的 Table / Enum 定義。
+2. **行為層**：委託 `./01A-system-behavior-discovery.md`，重新生成受影響的 Feature File。未受影響的 Feature File 不變。
+3. **實體層**：委託 `./01C-system-entity-derivation.md`，更新受影響的 Table / Enum 定義。
 
 #### 刪除需求
 
-1. **ES 層**：從 `${ES_SPEC_PATH}` 中移除被刪除的 Command / Read Model。若 Aggregate 不再被任何 Command / Read Model 引用，一併移除。
+1. **ES 層**：從 `${ES_SPEC_PATH}` 中移除被刪除的 Command。若 Aggregate 不再被任何 Command 引用，一併移除。
 2. **行為層**：刪除對應的 Feature File。
-3. **API 層**：從 `api.yml` 中移除對應的 endpoint。
-4. **實體層**：從 `erm.dbml` 中移除不再被引用的 Table / Enum，或移除不再需要的欄位。
+3. **實體層**：從 `erm.dbml` 中移除不再被引用的 Table / Enum，或移除不再需要的欄位。
 
-**刪除操作需特別注意級聯影響：** 刪除一個 Command 可能連帶影響其他 Command 的 Predecessors、共用的 Aggregate 屬性等。AI 必須在影響分析階段完整列出所有級聯影響。
+**刪除操作需特別注意級聯影響：** 刪除一個 Command 可能連帶影響共用的 Aggregate 屬性等。AI 必須在影響分析階段完整列出所有級聯影響。
 
 ### 5. 一致性驗證
 
 所有更新完成後，驗證各 spec 之間的一致性：
 
-- `${ES_SPEC_PATH}` 中的每個 Command / Read Model 都有對應的 Feature File
-- 每個 Feature File 都有對應的 API endpoint
+- `${ES_SPEC_PATH}` 中的每個 Command 都有對應的 Feature File
 - `erm.dbml` 中的每個 Table 都可追溯至 ES Aggregate
 - Feature File 中的 datatable 欄位與 `erm.dbml` 的 Table 屬性一致
-- API endpoint 的 schema 與 Feature File 的參數一致
 
 若發現不一致，列出並提請用戶確認修正方向。
 
@@ -178,13 +163,13 @@ ES 層 → 行為層 → API 層 → 實體層
 
 ## 最小變更原則
 
-**只更新受影響的項目，不觸碰未受影響的 spec。** 不因為變更了某個 Command 而重寫整個 `api.yml` 或所有 Feature Files。保持變更的精確性與可追溯性。
+**只更新受影響的項目，不觸碰未受影響的 spec。** 不因為變更了某個 Command 而重寫所有 Feature Files 或整個 `erm.dbml`。保持變更的精確性與可追溯性。
 
 ---
 
 ## 核心約束
 
-- **不重寫現有 sub-prompt 的邏輯。** Feature File 格式、API 映射規則、DBML 格式等皆由各自的 prompt 定義，本 prompt 僅負責調度。
+- **不重寫現有 sub-prompt 的邏輯。** Feature File 格式、DBML 格式等皆由各自的 prompt 定義，本 prompt 僅負責調度。
 - **影響分析必須在執行前獲得用戶確認。** 不可跳過確認直接修改 spec。
 - **嚴格遵守用戶的變更描述，不擅自擴大變更範圍。**
 
@@ -203,7 +188,6 @@ ES 層 → 行為層 → API 層 → 實體層
 【已更新的檔案】
 - ${ES_SPEC_PATH}
 - ${FEATURE_SPECS_DIR}/<affected>.feature
-- ${API_SPECS_DIR}/api.yml
 - ${ENTITY_SPECS_DIR}/erm.dbml
 
 所有 spec 一致性驗證通過。

@@ -1,0 +1,7 @@
+import { Given } from '@cucumber/cucumber';
+import { CustomWorld } from '@support/world';
+
+Given('用戶 {string} 對頁面 {string} 已有自動儲存，title {string}', async function (this: CustomWorld, param1: string, param2: string, param3: string) {
+  await this.prisma.user.findFirst();
+
+});

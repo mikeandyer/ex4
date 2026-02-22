@@ -13,8 +13,8 @@ When 語句描述**系統執行內部操作**（System Command）
 ## Task
 直接呼叫 Domain Service 方法（不經過 HTTP）
 
-## Key Difference（與 User-Actor 的差異）
-- **User-Actor Command**: 透過 HTTP API Endpoint 調用
+## Key Difference（與 API-Actor 的差異）
+- **API-Actor Command**: 透過 HTTP API Endpoint 調用
 - **System-Actor Command**: 直接呼叫 Domain Service 方法，不經過 HTTP 層
 
 ## E2E 特色

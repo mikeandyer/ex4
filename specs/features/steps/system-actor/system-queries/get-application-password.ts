@@ -1,0 +1,84 @@
+import { When } from '@cucumber/cucumber';
+import { CustomWorld } from '@support/world';
+import { parseParamString } from '../helpers/parse-params';
+
+/**
+ * [事件風暴部位: System Query - GetApplicationPassword]
+ * 參考 System-Query-Handler.md
+ */
+When(
+  /^系統對用戶 "([^"]*)" 取得應用程式密碼 "([^"]*)"，(.+)$/,
+  async function (this: CustomWorld, userIdRef: string, uuid: string, paramStr: string) {
+    const params = parseParamString(paramStr);
+    const requesterIdRaw = params['requester_id'];
+    const requesterId = requesterIdRaw === null || requesterIdRaw === '' ? null : (this.ids.get(requesterIdRaw) ?? requesterIdRaw);
+    const requesterRole = params['requester_role'] ?? '';
+    const userId = this.ids.get(userIdRef) ?? userIdRef;
+
+    const service = this.services.getApplicationPassword as { execute(cmd: unknown): Promise<unknown> };
+
+    try {
+      const result = await service.execute({ requesterId, requesterRole, userId, uuid });
+      this.lastResult = result;
+      this.queryResult = result;
+      this.lastError = null;
+    } catch (error) {
+      if (error instanceof Error && error.message === 'Not yet implemented') throw error;
+      this.lastError = error instanceof Error ? error : new Error(String(error));
+      this.lastResult = null;
+      this.queryResult = null;
+    }
+  },
+);
+
+When(
+  /^系統對用戶 "([^"]*)" 取得應用程式密碼，(.+)$/,
+  async function (this: CustomWorld, userIdRef: string, paramStr: string) {
+    const params = parseParamString(paramStr);
+    const requesterIdRaw = params['requester_id'];
+    const requesterId = requesterIdRaw === null || requesterIdRaw === '' ? null : (this.ids.get(requesterIdRaw) ?? requesterIdRaw);
+    const requesterRole = params['requester_role'] ?? '';
+    const userId = this.ids.get(userIdRef) ?? userIdRef;
+    const uuid = params['uuid'] ?? '';
+
+    const service = this.services.getApplicationPassword as { execute(cmd: unknown): Promise<unknown> };
+
+    try {
+      const result = await service.execute({ requesterId, requesterRole, userId, uuid });
+      this.lastResult = result;
+      this.queryResult = result;
+      this.lastError = null;
+    } catch (error) {
+      if (error instanceof Error && error.message === 'Not yet implemented') throw error;
+      this.lastError = error instanceof Error ? error : new Error(String(error));
+      this.lastResult = null;
+      this.queryResult = null;
+    }
+  },
+);
+
+When(
+  /^系統取得應用程式密碼，(.+)$/,
+  async function (this: CustomWorld, paramStr: string) {
+    const params = parseParamString(paramStr);
+    const requesterIdRaw = params['requester_id'];
+    const requesterId = requesterIdRaw === null || requesterIdRaw === '' ? null : (this.ids.get(requesterIdRaw) ?? requesterIdRaw);
+    const requesterRole = params['requester_role'] ?? '';
+    const userId = params['user_id'] === null || params['user_id'] === '' ? '' : (this.ids.get(params['user_id']!) ?? params['user_id']);
+    const uuid = params['uuid'] ?? '';
+
+    const service = this.services.getApplicationPassword as { execute(cmd: unknown): Promise<unknown> };
+
+    try {
+      const result = await service.execute({ requesterId, requesterRole, userId, uuid });
+      this.lastResult = result;
+      this.queryResult = result;
+      this.lastError = null;
+    } catch (error) {
+      if (error instanceof Error && error.message === 'Not yet implemented') throw error;
+      this.lastError = error instanceof Error ? error : new Error(String(error));
+      this.lastResult = null;
+      this.queryResult = null;
+    }
+  },
+);

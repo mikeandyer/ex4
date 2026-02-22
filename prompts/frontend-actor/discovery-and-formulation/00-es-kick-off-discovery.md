@@ -2,14 +2,9 @@
 name: frontend-es-kick-off-discovery
 description: Clarify raw user ideas through Frontend Event Storming concepts, producing a structured ES markdown as input for the formulation stage. Adapted for React + Playwright frontend development.
 args:
-  SPECS_ROOT_DIR: specs-frontend
-  BACKEND_SPECS_ROOT_DIR: specs
-  ES_SPEC_PATH: ${SPECS_ROOT_DIR}/features/${DOMAIN}/es.md
-  API_SPECS_PATH: ${BACKEND_SPECS_ROOT_DIR}/api.yml
-  ENTITY_SPECS_PATH: ${BACKEND_SPECS_ROOT_DIR}/erm.dbml
-  MAX_QUESTIONS_PER_ROUND: 10
-  MAX_ES_ITEMS: 10
-  DFS_BANDWIDTH: 3
+  # 完整路徑變數見 prompts/config.toml ([shared] + [frontend-actor])
+  # FEATURE_DIR = ${FRONTEND_FEATURES_DIR}/${DOMAIN}，例如 specs/features/frontend/dashboard
+  DOMAIN: <由使用者提供>
 input: User idea (raw text) | Backend API spec (api.yml)
 output: ${ES_SPEC_PATH}
 ---

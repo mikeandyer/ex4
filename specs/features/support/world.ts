@@ -16,7 +16,7 @@ export interface JwtHelper {
  * Cucumber-js 在每個 Scenario 開始時自動建立一個新的 CustomWorld 實例，
  * 並在該 Scenario 的所有 Given / When / Then 步驟中以 `this` 傳入。
  *
- * === User-Actor / System-Actor 專用 ===
+ * === API-Actor / System-Actor 專用 ===
  * - lastResponse: 最後一次 Command 或 Query 的 HTTP 回應
  * - queryResult: 從 lastResponse 解析出的 JSON 內容
  * - prisma: Prisma Client，供 Aggregate-Given / Aggregate-Then 直接操作資料庫
@@ -42,10 +42,25 @@ export class CustomWorld extends World {
   baseUrl: string = process.env.BASE_URL ?? 'http://localhost:3000';
   jwtHelper!: JwtHelper;
 
-  // ── User-Actor / System-Actor 專用 ──
+  // ── API-Actor / System-Actor 專用 ──
   lastResponse: Response | null = null;
   queryResult: unknown = null;
   prisma!: PrismaClient;
+
+  // ── System-Actor 專用（Domain Service 直接呼叫） ──
+  lastError: Error | null = null;
+  lastResult: unknown = null;
+  services: Record<string, { execute(command: unknown): Promise<unknown> }> = {};
+
+  // ── UseCase-Actor 專用 ──
+  useCaseParams: Record<string, string> = {};
+  serviceStubs: Record<string, { execute: (...args: unknown[]) => Promise<unknown> }> = {};
+  serviceCallOrder: string[] = [];
+  serviceCalls: Record<string, { called: boolean; lastArgs: unknown[] }> = {};
+
+  serviceSpy(serviceClass: string) {
+    return this.serviceCalls[serviceClass] ?? { called: false, lastArgs: [] };
+  }
 
   // ── Frontend-Actor 專用（Playwright） ──
   browser?: Browser;

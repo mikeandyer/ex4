@@ -269,6 +269,7 @@ db_session.execute("INSERT INTO infra_status ...")
 ## File Organization
 
 ```
+# 放置位置見 ${ARCHITECTURE_PATH}
 app/
 ├── models/                  # SQLAlchemy Models
 │   ├── website.py

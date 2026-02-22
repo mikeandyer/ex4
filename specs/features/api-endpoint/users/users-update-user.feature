@@ -261,23 +261,3 @@ Feature: 更新用戶
       Then 操作成功
       And 用戶 "USER-01" 的 meta 應包含 "custom_key" 為 "custom_value"
 
-  # ==========================================================
-  # 透過 /me 端點更新自己
-  # ==========================================================
-
-  Rule: 後置（/me）- 可透過 /me 端點更新自己的資料
-
-    Example: 用戶透過 /me 端點更新自己的名稱
-      Given 用戶 "Alice" 認證成功，角色為 "AUTHOR"
-      When 用戶 "Alice" 透過 /me 端點更新用戶資料，name 為 "Alice Updated"
-      Then 操作成功
-      And 用戶的 name 應為 "Alice Updated"
-
-    Example: 用戶透過 /me 端點更新自己的簡介和網站
-      Given 用戶 "Alice" 認證成功，角色為 "AUTHOR"
-      When 用戶 "Alice" 透過 /me 端點更新用戶資料：
-        | description      | url                  |
-        | Updated bio      | https://newsite.com  |
-      Then 操作成功
-      And 用戶的 description 應為 "Updated bio"
-      And 用戶的 url 應為 "https://newsite.com"

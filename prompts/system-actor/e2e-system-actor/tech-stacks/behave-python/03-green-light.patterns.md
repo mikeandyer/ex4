@@ -50,7 +50,7 @@ behave ${FEATURE_DIR}/ --tags=~@ignore
 ### Domain Service 實作（綠燈）
 
 ```python
-# ${SERVICES_DIR}/configure_dns_service.py
+# ${SRC_DIR}/services/configure_dns_service.py
 
 class ConfigureDNSService:
     def __init__(

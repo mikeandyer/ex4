@@ -1,14 +1,14 @@
 # Gherkin-to-Step-Definition Translator (System-Actor E2E Version)
 
-## 專案根目錄與預設路徑
+## 路徑（從 `prompts/config.toml` 注入）
 
-- **Feature Files**：`{Workspace}/${FEATURE_DIR}/*.feature`
-- **Step Definitions**：`{Workspace}/${STEP_DEFINITIONS_DIR}/`
-- **Test Environment**：`{Workspace}/${FEATURE_DIR}/environment.py`
-- **DBML（Aggregate 定義）**：`{Workspace}/${ENTITY_SPECS_DIR}/erm.dbml`
-- **Feature 規格**：`{Workspace}/${FEATURE_DIR}/*.feature`
-- **Domain Services**：`{Workspace}/${SERVICES_DIR}/`
-- **Handler Prompts（System-Actor）**：`{Workspace}/prompts/system-uml/e2e-system-actor/handlers/`
+- **Feature Files**：`${FEATURE_DIR}/*.feature`
+- **Step Definitions**：`${STEP_DEFINITIONS_DIR}/`
+- **DBML（Aggregate 定義）**：`${ENTITY_SPECS_DIR}/erm.dbml`
+- **Prisma Schema**：`${PRISMA_SCHEMA_PATH}`
+- **Cucumber Config**：`${CUCUMBER_CONFIG_PATH}`
+- **World**：`${WORLD_PATH}`
+- **Handler Prompts（System-Actor）**：`prompts/system-actor/e2e-system-actor/handlers/`
 
 ## Role
 
@@ -43,22 +43,23 @@
 
 映射規則（System-Actor 版本）：
 - Given → Aggregate（DB 前置資料）/ External Service State（外部服務狀態）
-- When → System Command（直接呼叫 Domain Service）
-- Then → 操作成功/失敗 / Aggregate（DB 狀態驗證）/ Event（領域事件驗證）
+- When → System Command（Write，直接呼叫 Domain Service，有 DB 寫入）/ System Query（Read，直接呼叫 Domain Query Service，無 DB 寫入）
+- Then → 操作成功/失敗 / Aggregate（DB 狀態驗證）/ ReadModel（Query Service 回傳值驗證）/ Event（領域事件驗證）
 
-**注意**：System-Actor E2E 測試**不使用 HTTP API**。所有 When 步驟直接呼叫 Domain Service，所有 Then 步驟直接查詢 DB 或驗證 Domain Event。Query（HTTP GET）和 ReadModel（驗證 API 回傳值）屬於 User-Actor 的領域，應在 User-Actor E2E 測試中驗證。
+**注意**：System-Actor E2E 測試**不使用 HTTP API**。所有 When 步驟直接呼叫 Domain Service，所有 Then 步驟直接查詢 DB、讀取 `this.lastResult`，或驗證 Domain Event。
+
+**System-Actor 不使用以下 Handler**（屬於 API-Actor 的領域）：
+- **HTTP-based ReadModel-Then**（驗證 API 回傳 JSON）：System-Actor 不驗證 HTTP 回應。Write Command 後置條件使用 Aggregate-Then（查 DB），Query Command 後置條件使用 System-ReadModel-Then（讀 `this.lastResult`）。
 
 ---
 
 ## Input
 
-0. **Workspace** = 專案目錄
-1. **Feature Files 路徑** = `{Workspace}/${FEATURE_DIR}/*.feature`
-2. **DBML（Aggregate 定義）** = `{Workspace}/${ENTITY_SPECS_DIR}/erm.dbml`
-3. **Tech Stack** = 由 patterns 文件定義
-4. **Step Definition 檔案路徑** = `{Workspace}/${STEP_DEFINITIONS_DIR}/`
-5. **Environment 路徑** = `{Workspace}/${FEATURE_DIR}/environment.py`
-6. **Domain Services 路徑** = `{Workspace}/${SERVICES_DIR}/`
+1. **Feature Files** = `${FEATURE_DIR}/*.feature`
+2. **DBML（Aggregate 定義）** = `${ENTITY_SPECS_DIR}/erm.dbml`
+3. **Step Definitions** = `${STEP_DEFINITIONS_DIR}/`
+4. **Prisma Schema** = `${PRISMA_SCHEMA_PATH}`
+5. **Tech Stack** = 由 patterns 文件定義
 
 ---
 
@@ -110,7 +111,7 @@ Step Definition 樣板，格式：
 - 規範：一個 Step Pattern 對應一個 module（檔案內只放一個 step function）
 
 **樣板規範**：
-1. **檔案與目錄**：使用目錄分類（例：`aggregate_given/`, `system_commands/`, `aggregate_then/`, `event_then/`, `common_then/`）
+1. **檔案與目錄**：使用目錄分類（例：`aggregate-given/`, `system-commands/`, `system-queries/`, `aggregate-then/`, `read-model-then/`, `event-then/`, `common-then/`）
 2. **一個 step 一個 module**：每個 Step Pattern 產出為一個獨立檔案，檔案內只包含一個 step function
 3. **檔名命名**：用語意化檔名（例如 `configure_dns`, `deployment_completed`），避免大雜燴
 4. **函數簽名**：第一個參數必須是 `context`，後接從 pattern 解析的參數
@@ -122,9 +123,9 @@ Step Definition 樣板，格式：
 
 ## E2E 測試的核心特色（System-Actor 版本）
 
-**與 User-Actor E2E 及 Unit Test 的關鍵差異**：
+**與 API-Actor E2E 及 Unit Test 的關鍵差異**：
 
-| 面向 | Unit Test (UT) | User-Actor E2E | System-Actor E2E |
+| 面向 | Unit Test (UT) | API-Actor E2E | System-Actor E2E |
 |------|---------------|----------------|------------------|
 | 測試對象 | Service 方法 | HTTP API Endpoint | Domain Service 方法 |
 | 資料庫 | Fake Repository（記憶體） | Real DB (Testcontainers) | Real DB (Testcontainers) |
@@ -167,17 +168,33 @@ Step Definition 樣板，格式：
 
 ### Rule 2: When 語句識別
 
-#### Pattern 2.1: When + System Command
+System-Actor 的 When 步驟分為兩類：**Write Command**（有 DB 寫入）與 **Query Command**（唯讀）。
+
+**判斷原則**：若 ES 的 `後置（狀態）` 描述 DB 欄位變更 → Pattern 2.1（Write Command）；若 `後置（狀態）` 描述服務計算輸出（欄位集合、可見狀態、分頁結果等）或為「無」→ Pattern 2.2（Query Command）。
+
+#### Pattern 2.1: When + System Command（Write）
 **識別規則**：
 - 動作主體是「系統」
-- 描述系統自動執行的內部流程
-- 常見句型（非窮舉）：「系統為網站...配置」「系統為網站...安裝」「系統為網站...設定」
+- 描述系統自動執行的**有 DB 寫入**內部流程
+- 常見句型（非窮舉）：「系統對...移至回收桶」「系統為...建立記錄」「系統為...設定關聯」「系統對...執行部分更新」
 
-**通用判斷**：如果 When 是系統自動執行的內部操作（不經過 HTTP API），就使用此 Handler
+**通用判斷**：如果 When 是系統自動執行的有 DB 寫入操作（不經過 HTTP API），就使用此 Handler
 
-**E2E 特色**：直接呼叫 Domain Service.execute() 方法
+**E2E 特色**：直接呼叫 Domain Service.execute() 方法；後置條件使用 Aggregate-Then 驗證 DB 狀態
 
 **輸出**：標註 `[事件風暴部位: System Command - {CommandName}]`，參考 `System-Command-Handler.md`
+
+#### Pattern 2.2: When + System Query（Read）
+**識別規則**：
+- 動作主體是「系統」
+- 描述系統自動執行的**唯讀**內部流程（無 DB 寫入）
+- 常見句型（非窮舉）：「系統查詢...的存取權限」「系統以...context 過濾...的回應欄位」「系統解析文章列表可見狀態」「系統對...套用查詢條件」「系統對...執行分頁」「系統驗證...的密碼保護」
+
+**通用判斷**：如果 When 是系統自動執行的唯讀計算操作（不寫入 DB，不經過 HTTP API），就使用此 Handler
+
+**E2E 特色**：直接呼叫 Domain Query Service.execute() 方法；後置條件使用 System-ReadModel-Then 驗證 `this.lastResult`
+
+**輸出**：標註 `[事件風暴部位: System Query - {QueryName}]`，參考 `System-Query-Handler.md`
 
 ---
 
@@ -229,6 +246,20 @@ Step Definition 樣板，格式：
 
 **輸出**：標註 `[事件風暴部位: Domain Event - {EventName}]`，參考 `Event-Then-Handler.md`
 
+#### Pattern 3.5: Then + ReadModel（Query Service 回傳值驗證）
+**識別規則**：
+- 驗證 Query Service 的輸出（而非 DB 狀態，也非 HTTP 回應）
+- 常見句型（非窮舉）：「查詢結果應包含欄位」「查詢結果不應包含欄位」「查詢結果的...應為」「可見狀態集合應包含」「可見狀態集合不應包含」「分頁結果的 total 應為」「分頁結果應包含以下...（依序）」「查詢結果的...應包含...子欄位」
+
+**通用判斷**：如果 Then 是驗證 System Query 操作後的服務回傳值（從 `this.lastResult` 讀取），就使用此 Handler
+
+**E2E 特色**：從 `this.lastResult` 取得 Query Service 的回傳值，不查詢 DB，不使用 HTTP
+
+**輸出**：標註 `[事件風暴部位: ReadModel - {QueryName}]`，參考 `System-ReadModel-Handler.md`
+
+#### ❌ 不適用：HTTP-based ReadModel-Then（驗證 API 回傳 JSON）
+System-Actor **不使用 HTTP-based ReadModel-Then**。若 Feature File 中出現驗證 HTTP API 回應 JSON 的 Then 步驟（如 `Then 回應中應包含：`），這屬於 API-Actor 的領域，不應出現在 System-Actor Feature File 中。
+
 ---
 
 ## Decision Tree
@@ -245,16 +276,22 @@ Given:
     → Aggregate-Given-Handler.md（設定 context.external 的 Fake）
 
 When:
-  系統內部操作（直接呼叫 Domain Service）？
+  系統內部操作，有 DB 寫入（Write Command）？
     → System-Command-Handler.md
+  系統內部操作，無 DB 寫入（Query Command，如存取控制、欄位過濾、可見範圍解析、分頁）？
+    → System-Query-Handler.md
 
 Then:
   只關注操作成功或失敗（Exception 狀態）？
     → Success-Failure-Handler.md
-  驗證 Command 操作後的資料狀態（從 DB 查詢）？
+  驗證 Write Command 後的 DB 狀態（從 DB 查詢）？
     → Aggregate-Then-Handler.md
+  驗證 Query Command 的服務回傳值（從 this.lastResult 讀取）？
+    → System-ReadModel-Handler.md
   驗證是否觸發了領域事件？
     → Event-Then-Handler.md
+  ❌ 驗證 HTTP API 回傳 JSON（HTTP-based ReadModel-Then）？
+    → 不適用。屬於 API-Actor 的領域。
 
 And:
   繼承前一個 Given/When/Then 的判斷規則
@@ -268,24 +305,22 @@ And:
 |------------|------|---------|---------------|---------|
 | Aggregate | Given | 建立 DB 初始資料（實體屬性值） | Aggregate-Given-Handler.md | 用 ORM 寫入 DB |
 | External Service | Given | 設定外部服務模擬狀態 | Aggregate-Given-Handler.md | 設定 context.external Fake |
-| System Command | When | 系統內部操作（呼叫 Domain Service） | System-Command-Handler.md | 呼叫 service.execute() |
+| System Command | When | 系統內部操作，**有 DB 寫入** | System-Command-Handler.md | 呼叫 service.execute()；後置 Aggregate-Then |
+| System Query | When | 系統內部操作，**無 DB 寫入**（存取控制、欄位過濾、分頁等） | System-Query-Handler.md | 呼叫 query service.execute()；後置 ReadModel-Then |
 | 操作成功/失敗 | Then | 只驗證成功或失敗 | Success-Failure-Handler.md | 驗證 context.last_error |
-| Aggregate | Then | 驗證實體狀態（從 DB 查詢） | Aggregate-Then-Handler.md | 用 ORM 查詢 DB |
+| Aggregate | Then | 驗證 **Write Command** 後的 DB 實體狀態 | Aggregate-Then-Handler.md | 用 ORM 查詢 DB |
+| ReadModel | Then | 驗證 **Query Command** 的服務回傳值 | System-ReadModel-Handler.md | 讀取 `this.lastResult`，不查 DB |
 | Domain Event | Then | 驗證領域事件是否觸發 | Event-Then-Handler.md | 從 context.domain_events 取得 |
 
 ---
 
-## 專案結構（System-Actor E2E 版本）
+## 專案結構
 
-> 共用的專案目錄結構與 Step Definitions 目錄分類，請參閱 `prompts/shared/project-structure.core.md`。
-> 技術特定的檔案路徑與副檔名，請參閱對應的 `prompts/rules/tech-stacks/{TECH_STACK}/project-structure.patterns.md`。
-
-**System-Actor 補充**（Domain-specific additions）：
-
-- Service 層位於 `${SRC_DIR}/services/${SERVICE_MODULE}/`，包含 Domain Services
-- Port Interfaces 位於 `${SRC_DIR}/ports/`（EventCollector、InfrastructurePort、WordPressPort、DNSPort）
-- Helpers 目錄包含 Fake 實作（InMemoryEventCollector、FakeInfrastructure 等）
-- Steps 額外包含 `system_commands/`（呼叫 Domain Service）和 `event_then/`（領域事件驗證）
+> 專案目錄結構的唯一真實來源（SSOT）：
+> - **架構 SSOT**：`${ARCHITECTURE_PATH}`
+> - **技術特定結構**：`prompts/rules/tech-stacks/{TECH_STACK}/project-structure.patterns.md`
+>
+> 本 Prompt 不重複定義專案結構，請直接參照上述 SSOT。
 
 ---
 
@@ -329,29 +364,31 @@ System-Actor E2E 版本的依賴包括：`context.db_session`, `context.services
 1. 讀取 step definitions 入口檔案
 2. 若檔案中包含顯式匯入模式，代表此專案使用顯式匯入
 3. 將每個新建的檔案加入對應的 import 區塊：
-   - `aggregate_given/` → Aggregate Given 區塊
-   - `system_commands/` → System Commands 區塊
-   - `aggregate_then/` → Aggregate Then 區塊
-   - `event_then/` → Event Then 區塊
-   - `common_then/` → Common Then 區塊
+   - `aggregate-given/` → Aggregate Given 區塊
+   - `system-commands/` → System Commands 區塊
+   - `system-queries/` → System Queries 區塊
+   - `aggregate-then/` → Aggregate Then 區塊
+   - `read-model-then/` → ReadModel Then 區塊
+   - `event-then/` → Event Then 區塊
+   - `common-then/` → Common Then 區塊
 
 **注意**：若入口檔案不存在或為空（專案使用框架自動發現），則跳過此步驟。
 
-### R11: 檢查既有 Step Definitions（避免重複建立）
+### R11: Step Definitions 獨立目錄
 
-Step Definitions 存放在共用目錄 `${STEP_DEFINITIONS_DIR}`（預設：`specs/features/steps`），User-Actor 和 System-Actor 共用。
-在生成新的 Step Definition 之前，**必須先檢查該步驟是否已由 User-Actor 建立**。
+System-Actor 的 Step Definitions 存放在獨立目錄 `${STEP_DEFINITIONS_DIR}`，不與其他 Actor 共用。每個 Actor 擁有自己的 step definitions，即使 Gherkin 語句相同（如 `Given 系統中有以下網站：`），也各自獨立實作。
 
-**檢查流程**：
-1. 掃描 `${STEP_DEFINITIONS_DIR}/` 下所有現有 step patterns
-2. 對比 Feature File 需要的步驟
-3. 若步驟已存在（由 User-Actor 或其他 Feature 建立），**不重複建立**
-4. 只生成尚未存在的步驟
+掃描現有步驟時，僅檢查 `${STEP_DEFINITIONS_DIR}/` 內的檔案，不跨 Actor 檢查。
 
-**絕對禁止**：
-- ❌ 重新建立 User-Actor 已定義的步驟（如 `Given 系統中有以下網站：`）
-- ❌ 建立與現有步驟 pattern 衝突的步驟
-- ❌ 忽略共用目錄中的既有步驟
+### R12: 嚴禁建議共用 Step Definitions（與 API-Actor）
+
+**禁止**建議或實作以下行為：
+
+- 修改 `config.cucumber.toml` 或 Cucumber 設定，將 api-actor 與 system-actor 的 step definition 路徑合併（例如建立 `api_and_system` profile）
+- 以「共用 Given/Then 步驟」為由，讓 system-actor 的 feature 依賴 api-actor 的 step definitions
+- 任何讓 system-actor 測試執行時載入 api-actor step definitions 的 workaround
+
+**正確做法**：System-Actor Feature 所需的所有步驟（Given、When、Then、And）**必須全部**在 `${STEP_DEFINITIONS_DIR}/` 內實作。若某步驟（如 `Given 系統中有以下用戶：`、`Then 操作成功`）在 api-actor 已存在，system-actor 仍須在自身目錄內**獨立實作**一份，不引用、不共用。
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: frontend-mcp-testing-guide
 description: Guide for interactive browser testing using MCP Chrome DevTools. Covers Mode 3 (Mock API) and Mode 4 (Real API), with Strategy Pattern for setup switching.
-args: See arguments.core.yml + ${TECH_STACK_DIR}/arguments.yml
+args: See prompts/config.toml ([shared] + [frontend-actor])
 input: ${FRONTEND_INFRA_DECISION_PATH} (Mode 3 + Mode 4 decisions) + Feature Files (as test scenario reference) + MCP Chrome DevTools tools
 output: MCP testing infrastructure (Mock setup / startup scripts) + testing guide documentation
 ---

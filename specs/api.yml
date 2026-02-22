@@ -445,49 +445,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-    put:
-      tags:
-        - Posts
-      summary: 更新文章（PUT 別名）
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PostUpdate'
-      responses:
-        '200':
-          description: 文章更新成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostResponse'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 文章不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
     delete:
       tags:
         - Posts
@@ -514,51 +471,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PostResponse'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 文章不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /api/posts/{id}/restore:
-    post:
-      tags:
-        - Posts
-      summary: 從回收桶還原文章
-      description: 非 WordPress 原生端點，自訂擴充。WordPress 原生透過 PUT status=draft 還原。
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: 文章已還原
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostResponse'
-        '400':
-          description: 文章不在回收桶中
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
         '401':
           description: 未認證
           content:
@@ -1793,49 +1705,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-    put:
-      tags:
-        - Categories
-      summary: 更新分類（PUT 別名）
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CategoryUpdate'
-      responses:
-        '200':
-          description: 分類更新成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CategoryResponse'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 分類不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
     delete:
       tags:
         - Categories
@@ -2158,49 +2027,6 @@ paths:
                 $ref: '#/components/schemas/Error'
         '403':
           description: 權限不足（需 Editor+）
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 留言不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    put:
-      tags:
-        - Comments
-      summary: 更新留言（PUT 別名）
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CommentUpdate'
-      responses:
-        '200':
-          description: 留言更新成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CommentResponse'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足
           content:
             application/json:
               schema:
@@ -2566,49 +2392,6 @@ paths:
                 $ref: '#/components/schemas/Error'
         '403':
           description: 權限不足（需 Administrator）
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 字型家族不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    put:
-      tags:
-        - Font Families
-      summary: 更新字型家族（PUT 別名）
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/FontFamilyUpdate'
-      responses:
-        '200':
-          description: 字型家族更新成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FontFamilyResponse'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足
           content:
             application/json:
               schema:
@@ -3445,49 +3228,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-    put:
-      tags:
-        - Nav Menus
-      summary: 更新導航選單（PUT 別名）
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/NavMenuUpdate'
-      responses:
-        '200':
-          description: 導航選單更新成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/NavMenuResponse'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 導航選單不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
     delete:
       tags:
         - Nav Menus
@@ -3706,49 +3446,6 @@ paths:
       tags:
         - Nav Menu Items
       summary: 更新導航選單項目
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/NavMenuItemUpdate'
-      responses:
-        '200':
-          description: 選單項目更新成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/NavMenuItemResponse'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 選單項目不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    put:
-      tags:
-        - Nav Menu Items
-      summary: 更新導航選單項目（PUT 別名）
       security:
         - BearerAuth: []
       parameters:
@@ -4278,49 +3975,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-    put:
-      tags:
-        - Navigations
-      summary: 更新區塊導航（PUT 別名）
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/NavigationUpdate'
-      responses:
-        '200':
-          description: 區塊導航更新成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/NavigationResponse'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 導航不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
     delete:
       tags:
         - Navigations
@@ -4347,50 +4001,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NavigationResponse'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足（需 Editor+）
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 導航不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /api/navigations/{id}/restore:
-    post:
-      tags:
-        - Navigations
-      summary: 從回收桶還原區塊導航
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: 導航已還原
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/NavigationResponse'
-        '400':
-          description: 導航不在回收桶中
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
         '401':
           description: 未認證
           content:
@@ -4890,49 +4500,6 @@ paths:
                 $ref: '#/components/schemas/Error'
         '403':
           description: 權限不足（需 manage_categories 能力，Editor+）
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 標籤不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    put:
-      tags:
-        - Tags
-      summary: 更新標籤（PUT 別名）
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TagUpdate'
-      responses:
-        '200':
-          description: 標籤更新成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TagResponse'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足
           content:
             application/json:
               schema:
@@ -7760,55 +7327,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-    put:
-      tags:
-        - Pages
-      summary: 更新頁面（PUT 別名）
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PageUpdate'
-      responses:
-        '200':
-          description: 頁面更新成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageResponse'
-        '400':
-          description: 請求參數錯誤
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 頁面不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
     delete:
       tags:
         - Pages
@@ -7835,51 +7353,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PageResponse'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 頁面不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /api/pages/{id}/restore:
-    post:
-      tags:
-        - Pages
-      summary: 從回收桶還原頁面
-      description: 非 WordPress 原生端點，自訂擴充。將 status=trash 的頁面還原為 draft。
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: 頁面已還原
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageResponse'
-        '400':
-          description: 頁面不在回收桶中
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
         '401':
           description: 未認證
           content:
@@ -8577,49 +8050,6 @@ paths:
           schema:
             type: string
           description: 外掛路徑識別碼
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PluginUpdate'
-      responses:
-        '200':
-          description: 外掛狀態更新成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PluginResponse'
-        '401':
-          description: 未認證
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: 權限不足（需 Administrator）
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: 外掛不存在
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    put:
-      tags:
-        - Plugins
-      summary: 更新外掛狀態（PUT 別名）
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: plugin
-          in: path
-          required: true
-          schema:
-            type: string
       requestBody:
         required: true
         content:

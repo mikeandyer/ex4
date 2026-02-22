@@ -11,7 +11,7 @@
 #
 # BDD 框架統一決策：
 #   全部 Actor 使用 Cucumber-js 作為 BDD 框架。
-#   - System / User / Orchestrator：Cucumber-js 直接呼叫函式（無瀏覽器）
+#   - System / API / Orchestrator：Cucumber-js 直接呼叫函式（無瀏覽器）
 #   - Frontend：Cucumber-js + Playwright 作為瀏覽器驅動
 # =============================================================================
 
@@ -20,7 +20,7 @@
 # 值必須對應各 Actor 的 tech-stacks/ 資料夾下的子目錄名稱。
 [tech-stacks]
 system-actor   = "cucumber-nextjs"
-user-actor     = "cucumber-nextjs"
+api-actor      = "cucumber-nextjs"
 frontend-actor = "cucumber-playwright-nextjs"
 orchestrator   = "cucumber-nextjs"
 
@@ -28,18 +28,20 @@ orchestrator   = "cucumber-nextjs"
 # 共用變數（跨 Actor）
 # =============================================================================
 # 全部 Actor 共用同一個 specs/ 目錄（Next.js 單一程式庫，不再分 specs-frontend）
+# Step Definitions 各 Actor 獨立，不共用（見各 Actor 區段的 STEP_DEFINITIONS_DIR）
 [shared]
 SPECS_ROOT_DIR          = "specs"
 ALL_FEATURES_DIR        = "${SPECS_ROOT_DIR}/features"
-STEP_DEFINITIONS_DIR    = "${ALL_FEATURES_DIR}/steps"
+STEPS_ROOT_DIR          = "${ALL_FEATURES_DIR}/steps"
 HELPERS_DIR             = "${ALL_FEATURES_DIR}/helpers"
 ENTITY_SPECS_DIR        = "${SPECS_ROOT_DIR}"
 API_SPECS_DIR           = "${SPECS_ROOT_DIR}"
 API_OPENAPI_DIR         = "${SPECS_ROOT_DIR}/openapi"
+API_SPECS_PATH          = "${API_OPENAPI_DIR}/root.yml"
 MAX_QUESTIONS_PER_ROUND = 10
 
-# ===== 專案結構 SSOT =====
-PROJECT_STRUCTURE_CORE = "prompts/shared/project-structure.core.md"
+# ===== 架構 SSOT（專案結構 + 各 Actor 產出程式碼放哪一層、哪個目錄） =====
+ARCHITECTURE_PATH = "${SPECS_ROOT_DIR}/architecture.md"
 
 # ===== Next.js 專案根目錄 =====
 NEXTJS_ROOT = "wpnext"
@@ -64,19 +66,16 @@ API_ROUTES_DIR = "${APP_DIR}/api"
 # 測試 Domain Services、Prisma Models、Port/Adapter（無瀏覽器，直接呼叫函式）
 [system-actor]
 
-# --- 使用者提供（每次 session） ---
-FEATURE_DIR    = "<由使用者提供>"
-SERVICE_MODULE = "<由使用者提供>"
+# --- Step Definitions（獨立目錄，不與其他 Actor 共用） ---
+STEP_DEFINITIONS_DIR = "${STEPS_ROOT_DIR}/system-actor"
 
-# --- 自動推導 ---
-SERVICES_DIR = "${SRC_DIR}/services/${SERVICE_MODULE}"
+# --- 使用者提供（每次 session） ---
+FEATURE_DIR = "<由使用者提供>"
 
 # --- 技術棧目錄（自動解析） ---
 TECH_STACK_DIR = "prompts/system-actor/e2e-system-actor/tech-stacks/${tech-stacks.system-actor}"
 
-# --- 基礎設施與 Port ---
-PORTS_DIR           = "${SRC_DIR}/ports"
-ADAPTERS_DIR        = "${SRC_DIR}/adapters"
+# --- 基礎設施 ---
 INFRA_DECISION_PATH = "${SPECS_ROOT_DIR}/infra.md"
 
 # --- cucumber-nextjs 專用 ---
@@ -85,19 +84,22 @@ TEST_CMD_FAKE = "npx cucumber-js ${ALL_FEATURES_DIR}/ --tags \"not @ignore\""
 TEST_CMD_REAL = "ADAPTER_STRATEGY=real npx cucumber-js ${ALL_FEATURES_DIR}/ --tags \"not @ignore\""
 
 # =============================================================================
-# User-Actor
+# API-Actor
 # =============================================================================
 # 測試 API Routes（app/api/）透過 HTTP 呼叫（無瀏覽器，使用 fetch/supertest）
-[user-actor]
+[api-actor]
+
+# --- Step Definitions（獨立目錄，不與其他 Actor 共用） ---
+STEP_DEFINITIONS_DIR = "${STEPS_ROOT_DIR}/api-actor"
 
 # --- 使用者提供（每次 session） ---
 FEATURE_DIR = "<由使用者提供>"
 
 # --- 技術棧目錄 ---
-TECH_STACK_DIR = "prompts/user-actor/e2e-user-httpapi/tech-stacks/${tech-stacks.user-actor}"
+TECH_STACK_DIR = "prompts/api-actor/e2e-api-actor/tech-stacks/${tech-stacks.api-actor}"
 
 # --- cucumber-nextjs 專用 ---
-[user-actor.cucumber-nextjs]
+[api-actor.cucumber-nextjs]
 TEST_CMD          = "npx cucumber-js ${ALL_FEATURES_DIR}/ --tags \"not @ignore\""
 GLOBAL_SETUP_PATH = "${ALL_FEATURES_DIR}/support/globalSetup.ts"
 
@@ -117,9 +119,18 @@ DEPLOYMENT_STRATEGY_REGISTRY  = "${DEPLOYMENT_STRATEGY_DIR}/resolve-deployment-s
 # Frontend-Actor
 # =============================================================================
 # 測試 UI/UX（Admin Dashboard、Block Editor、Theme）使用 Cucumber-js + Playwright
+# 前端 Domain 完全獨立，與後端 Domain 無對應關係。
+# 所有前端 Feature 存放於 specs/features/frontend/ 命名空間下。
 [frontend-actor]
 
+# --- Step Definitions（獨立目錄，不與其他 Actor 共用） ---
+STEP_DEFINITIONS_DIR = "${STEPS_ROOT_DIR}/frontend-actor"
+
+# --- 前端功能規格根目錄（前端獨立命名空間） ---
+FRONTEND_FEATURES_DIR = "${ALL_FEATURES_DIR}/frontend"
+
 # --- 使用者提供（每次 session） ---
+# 例如：${FRONTEND_FEATURES_DIR}/dashboard
 FEATURE_DIR = "<由使用者提供>"
 
 # --- 前端專用 ---
@@ -133,8 +144,8 @@ TECH_STACK_DIR = "prompts/frontend-actor/e2e-frontend/tech-stacks/${tech-stacks.
 FIXTURES_DIR           = "${SPECS_ROOT_DIR}/fixtures"
 PAGE_OBJECTS_DIR       = "${FIXTURES_DIR}/page-objects"
 PLAYWRIGHT_CONFIG_PATH = "${SPECS_ROOT_DIR}/playwright.config.ts"
-TEST_CMD               = "npx cucumber-js ${ALL_FEATURES_DIR}/ --tags \"not @ignore\""
-TEST_CMD_REAL          = "USE_REAL_API=1 npx cucumber-js ${ALL_FEATURES_DIR}/ --tags \"not @ignore\""
+TEST_CMD               = "npx cucumber-js ${FRONTEND_FEATURES_DIR}/ --tags \"not @ignore\""
+TEST_CMD_REAL          = "USE_REAL_API=1 npx cucumber-js ${FRONTEND_FEATURES_DIR}/ --tags \"not @ignore\""
 FRONTEND_DEV_COMMAND   = "npm run dev"
 
 # =============================================================================
@@ -143,18 +154,27 @@ FRONTEND_DEV_COMMAND   = "npm run dev"
 # 測試 Pipeline 編排流程（無瀏覽器，直接呼叫函式）
 [orchestrator]
 
+# --- Step Definitions（獨立目錄，不與其他 Actor 共用） ---
+STEP_DEFINITIONS_DIR = "${STEPS_ROOT_DIR}/orchestrator"
+
+# --- 其他 Actor 的 Step Definitions（唯讀參考，Copy-Don't-Guess） ---
+SYSTEM_ACTOR_STEPS_DIR = "${STEPS_ROOT_DIR}/system-actor"
+API_ACTOR_STEPS_DIR    = "${STEPS_ROOT_DIR}/api-actor"
+
 # --- 使用者提供（每次 session） ---
-FEATURE_DIR    = "<由使用者提供>"
-SERVICE_MODULE = "<由使用者提供>"
+FEATURE_DIR = "<由使用者提供>"
 
 # --- 自動推導 ---
-SERVICES_DIR             = "${SRC_DIR}/services/${SERVICE_MODULE}"
 ORCHESTRATOR_FEATURE_DIR = "${ALL_FEATURES_DIR}/orchestrator"
 ORCH_DECISION_PATH       = "${ORCHESTRATOR_FEATURE_DIR}/orch.md"
+REGISTRY_PATH            = "${SPECS_ROOT_DIR}/domain-services-registry.yml"
+
+# --- 每個 resource 的 mapping 輸出（per-resource，orchestrator 子目錄） ---
+# 完整路徑：${ALL_FEATURES_DIR}/api-endpoint/{resource}/${MAPPING_SUBDIR}/${MAPPING_FILE_NAME}
+MAPPING_SUBDIR           = "orchestrator"
+MAPPING_FILE_NAME        = "mapping.md"
 
 # --- 基礎設施（與 system-actor 共用） ---
-PORTS_DIR           = "${SRC_DIR}/ports"
-ADAPTERS_DIR        = "${SRC_DIR}/adapters"
 INFRA_DECISION_PATH = "${SPECS_ROOT_DIR}/infra.md"
 
 # --- 技術棧目錄 ---

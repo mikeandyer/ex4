@@ -2,13 +2,9 @@
 name: frontend-formulation
 description: Orchestrate the frontend formulation stage — manage knowledge map, and coordinate incremental updates to produce feature files from the frontend Event Storming spec.
 args:
-  SPECS_ROOT_DIR: specs-frontend
-  BACKEND_SPECS_ROOT_DIR: specs
-  ES_SPEC_PATH: ${SPECS_ROOT_DIR}/features/${DOMAIN}/es.md
-  FEATURE_SPECS_DIR: ${SPECS_ROOT_DIR}/features
-  API_SPECS_PATH: ${BACKEND_SPECS_ROOT_DIR}/api.yml
-  MAX_QUESTIONS_PER_ROUND: 10
-  SITEMAP_SPECS_PATH: ${SPECS_ROOT_DIR}/sitemap.yml
+  # 完整路徑變數見 prompts/config.toml ([shared] + [frontend-actor])
+  # FEATURE_DIR = ${FRONTEND_FEATURES_DIR}/${DOMAIN}，例如 specs/features/frontend/dashboard
+  DOMAIN: <由使用者提供>
 input: User idea (raw text) | ${ES_SPEC_PATH} (Frontend Event Storming spec)
 output: ${FEATURE_SPECS_DIR}/*.feature, ${SITEMAP_SPECS_PATH}
 ---

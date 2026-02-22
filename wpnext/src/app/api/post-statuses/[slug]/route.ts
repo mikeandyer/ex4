@@ -36,7 +36,7 @@ const ALL_STATUSES: Record<string, PostStatusData> = {
     slug: 'draft',
   },
   pending: {
-    name: 'Pending Review',
+    name: 'Pending',
     public: false,
     queryable: false,
     date_floating: true,

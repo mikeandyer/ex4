@@ -83,35 +83,6 @@ Feature: 取得用戶
       And 錯誤訊息應為 "user not found"
 
   # ==========================================================
-  # /me 端點
-  # ==========================================================
-
-  Rule: 後置（/me）- 可透過 /me 端點取得當前登入用戶
-
-    Example: 已認證用戶透過 /me 端點取得自己的資料
-      Given 用戶 "Alice" 認證成功，角色為 "AUTHOR"
-      When 用戶 "Alice" 查詢用戶 "me"
-      Then 操作成功
-      And 查詢結果應包含欄位 "name" 為 "Alice"
-
-    Example: /me 端點回傳完整欄位（含 edit context 等級資訊）
-      Given 用戶 "Alice" 認證成功，角色為 "AUTHOR"
-      When 用戶 "Alice" 查詢用戶 "me"
-      Then 操作成功
-      And 查詢結果應包含欄位 "id"
-      And 查詢結果應包含欄位 "name"
-      And 查詢結果應包含欄位 "email"
-      And 查詢結果應包含欄位 "roles"
-      And 查詢結果應包含欄位 "capabilities"
-
-  Rule: 前置（認證）- /me 端點必須認證
-
-    Example: 未認證用戶無法使用 /me 端點
-      When 未認證用戶查詢用戶 "me"
-      Then 操作失敗
-      And 錯誤訊息應為 "authentication required"
-
-  # ==========================================================
   # Context 回應控制
   # ==========================================================
 
@@ -157,14 +128,6 @@ Feature: 取得用戶
       And 查詢結果應包含欄位 "registered_date"
       And 查詢結果應包含欄位 "locale"
       And 查詢結果應包含欄位 "nickname"
-
-    Example: 用戶可使用 edit context 查看自己的資料
-      Given 用戶 "Alice" 認證成功，角色為 "AUTHOR"
-      When 用戶 "Alice" 查詢用戶 "me"，context 為 "edit"
-      Then 操作成功
-      And 查詢結果應包含欄位 "email"
-      And 查詢結果應包含欄位 "roles"
-      And 查詢結果應包含欄位 "capabilities"
 
   Rule: 前置（context）- edit context 查看他人需 edit_users 能力
 

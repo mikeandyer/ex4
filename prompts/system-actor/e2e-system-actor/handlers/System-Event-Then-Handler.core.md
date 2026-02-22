@@ -120,7 +120,7 @@ ${STEP_DEFINITIONS_DIR}/
 ${HELPERS_DIR}/
 └── in_memory_event_collector.*   # InMemoryEventCollector
 
-app/ports/
+# Port 目錄（見 ${ARCHITECTURE_PATH} Layer 3b）
 └── event_collector.*             # EventCollector Interface + DomainEvent
 ```
 

@@ -19,7 +19,8 @@ function serializeTag(term: any, meta: any[] = [], context = 'view') {
   };
 
   if (context === 'embed') {
-    return base;
+    const { count: _count, ...embedBase } = base;
+    return embedBase;
   }
 
   return {
@@ -177,7 +178,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
 
   if (!body.name || body.name.trim() === '') {
-    return errorJson('tag name is required', 400);
+    return errorJson('name is required', 400);
   }
 
   const baseSlug = body.slug

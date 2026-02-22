@@ -18,7 +18,8 @@ function serializeTag(term: any, meta: any[] = [], context = 'view') {
   };
 
   if (context === 'embed') {
-    return base;
+    const { count: _count, ...embedBase } = base;
+    return embedBase;
   }
 
   return {

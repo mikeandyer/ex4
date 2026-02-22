@@ -26,6 +26,7 @@ function serializeRevision(post: any, context = 'view') {
     author: post.authorId,
     date: fmt(post.publishedAt ?? post.createdAt),
     date_gmt: fmt(post.publishedAtGmt ?? post.createdAtGmt),
+    guid: { rendered: post.guid ?? `/?p=${post.id}` },
     modified: fmt(post.updatedAt),
     modified_gmt: fmt(post.updatedAtGmt),
     slug: post.slug,
@@ -47,7 +48,7 @@ export async function GET(
   if (!isAdministrator(auth.role)) return errorJson('permission denied', 403);
 
   const parent = await prisma.post.findFirst({ where: { id, type: 'NAV_MENU_ITEM' } });
-  if (!parent) return errorJson('nav menu item not found', 404);
+  if (!parent) return errorJson('menu item not found', 404);
 
   const context = searchParams.get('context') ?? 'view';
   const perPage = Number(searchParams.get('per_page') ?? 10);

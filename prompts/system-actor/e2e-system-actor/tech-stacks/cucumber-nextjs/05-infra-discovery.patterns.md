@@ -22,7 +22,7 @@
 探索階段展示每個 Port Interface 時，使用以下格式：
 
 ```typescript
-// ${PORTS_DIR}/<port-name>.ts
+// ${SRC_DIR}/ports/<port-name>.ts
 export interface <PortName> {
   methodA(arg1: string): Promise<boolean>;
   methodB(arg1: string, arg2: number): Promise<Record<string, unknown>>;

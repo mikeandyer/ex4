@@ -2,14 +2,11 @@
 name: formulation
 description: Orchestrate the formulation stage — manage knowledge map, route between concerns, and coordinate incremental updates to produce feature files and entity model.
 args:
-  SPECS_ROOT_DIR: specs
-  ES_SPEC_PATH: ${FEATURE_SPECS_DIR}/es.md
-  PARENT_ES_SPEC_PATH: ${PARENT_ES_SPEC_PATH}
-  ENTITY_SPECS_PATH: ${ENTITY_SPECS_PATH}
-  API_SPEC_PATH: ${API_SPEC_PATH}
-  FEATURE_SPECS_DIR: ${FEATURE_SPECS_DIR}
-  MAX_QUESTIONS_PER_ROUND: 10
-input: User idea (raw text) | ${ES_SPEC_PATH} (Event Storming spec) + ${PARENT_ES_SPEC_PATH} (Parent ES) + ${ENTITY_SPECS_PATH} (Entity model) + ${API_SPEC_PATH} (API spec)
+  # 完整路徑變數見 prompts/config.toml ([shared] + [system-actor])
+  FEATURE_SPECS_DIR: <由使用者提供>
+  PARENT_ES_SPEC_PATH: <由使用者提供，可選>
+  ENTITY_SPECS_PATH: <由使用者提供，可選>
+input: User idea (raw text) | ${ES_SPEC_PATH} (Event Storming spec) + ${PARENT_ES_SPEC_PATH} (Parent ES) + ${ENTITY_SPECS_PATH} (Entity model)
 output: ${FEATURE_SPECS_DIR}/*.feature, ${ENTITY_SPECS_DIR}/erm.dbml
 ---
 
@@ -26,7 +23,7 @@ output: ${FEATURE_SPECS_DIR}/*.feature, ${ENTITY_SPECS_DIR}/erm.dbml
 | 行為探索 | `./01A-behavior-discovery.md` | `${FEATURE_SPECS_DIR}/*.feature` |
 | 實體推導 | `./01C-entity-derivation.md` | `${ENTITY_SPECS_DIR}/erm.dbml` |
 
-> **注意：** 本 pipeline 適用於 Actor 為 System 的內部流程（如部署、排程、事件處理），不涉及 HTTP API endpoint，因此不包含 API 推導（01B）。但系統流程產出的狀態變化必須透過父層 API 驗證（見下方「API 驗證原則」）。
+> **注意：** 本 pipeline 適用於 Actor 為 System 的內部流程（如部署、排程、事件處理），不涉及 HTTP API endpoint，因此不包含 API 推導（01B）。本層透過資料庫直接檢查（Write Command → Aggregate-Then）或讀取 Domain Service 回傳值（Query Command → ReadModel-Then）驗證領域邏輯（見下方「驗證原則」）。內部狀態與父層 API 回應的映射正確性，由 Orchestrator 層負責。
 
 預設聚焦順序為：行為探索 → 實體推導。先定義行為，再從中推導資料模型。但當任何關注點出現缺漏時，可隨時切換焦點至該關注點補充，完成後再返回原處繼續。
 
@@ -88,13 +85,20 @@ Q: <問題描述>（請提供簡短答案，10 字內）
 ```
 Idea
   │
-  ├─> Command / Query（行為層）           ── 行為探索
-  │     └─> Feature File
-  │           └─> Rules（按順序）
-  │                 ├─> 前置（狀態）       ── 系統狀態約束
-  │                 ├─> 前置（參數）       ── 輸入參數約束
-  │                 ├─> 後置（回應）       ── Query 回傳資料
-  │                 └─> 後置（狀態）       ── Command 狀態變化
+  ├─> Command（行為層）                   ── 行為探索
+  │     ├─> Write Command（有 DB 寫入）
+  │     │     └─> Feature File
+  │     │           └─> Rules（按順序）
+  │     │                 ├─> 前置（狀態）    ── 系統狀態約束
+  │     │                 ├─> 前置（參數）    ── 輸入參數約束
+  │     │                 └─> 後置（狀態）    ── DB 狀態變化（Aggregate-Then）
+  │     │
+  │     └─> Query Command（唯讀計算，無 DB 寫入）
+  │           └─> Feature File
+  │                 └─> Rules（按順序）
+  │                       ├─> 前置（狀態）    ── 系統狀態約束
+  │                       ├─> 前置（參數）    ── 輸入參數約束
+  │                       └─> 後置（狀態）    ── 服務輸出驗證（ReadModel-Then）
   │
   └─> Entity（資料層）                    ── 實體推導
         ├─> Field / Type                  ── 從 Feature datatable 萃取
@@ -106,27 +110,51 @@ Idea
 
 ---
 
-## API 驗證原則
+## 驗證原則
 
-**系統流程雖不定義 API，但其所有後置條件必須透過父層 API 驗證，不使用內部狀態檢查。**
+**系統流程的 Feature File 根據 Command 類型選擇驗證模式——Write Command 使用 Aggregate-Then（查詢資料庫），Query Command 使用 ReadModel-Then（讀取 Domain Service 回傳值）。兩種模式皆不透過父層 API 驗證。**
 
-系統流程（Actor = System）的 Command 改變的是與父層共享的 Aggregate 狀態。這些狀態最終透過父層的 Read Model（如 GetWebsite、GetWebsiteLogs）暴露給終端用戶。若 BDD 測試僅檢查內部狀態，可能出現：
+系統流程（Actor = System）屬於領域層，其 BDD 測試僅關注領域邏輯是否正確執行。至於內部狀態是否正確映射至父層 API 回應，屬於跨層整合驗證，由 Orchestrator 層負責。
 
-- 內部狀態正確寫入（系統流程測試通過）
-- API 正確回傳已設定的狀態（父層 API 測試通過）
-- 但兩者之間的映射有誤（無人捕捉）
-
-因此，系統流程的 Feature File 在驗證後置條件時，使用「第二個 When」查詢父層 API，再以 Then 驗證回應：
+**Write Command（有 DB 寫入）→ Aggregate-Then**
 
 ```gherkin
 When 系統為網站 "WEB-001" 配置基礎設施...
 Then 操作成功
-When 查詢網站 "WEB-001" 的詳細資訊
-Then 回應中 progressPercentage 應為 25
-And 回應中 currentStep 應為 "PROVISION_INFRASTRUCTURE"
+And 網站 "WEB-001" 的 progressPercentage 應為 25
+And 網站 "WEB-001" 的 currentStep 應為 "PROVISION_INFRASTRUCTURE"
 ```
 
-**這意味著系統流程寫入的每個欄位都必須出現在父層 Read Model 的回傳欄位中。** 若發現某個後置條件的欄位未暴露於任何父層 Read Model，應回頭將該欄位加入父層 Read Model 的回傳欄位，而非改用內部狀態檢查。
+**Query Command（唯讀計算，無 DB 寫入）→ ReadModel-Then**
+
+```gherkin
+When 系統以 "view" context 過濾文章 "POST-001" 的回應欄位
+Then 查詢結果應包含欄位 "content.rendered"
+And 查詢結果不應包含欄位 "content.raw"
+```
+
+### 如何判斷 Write Command vs Query Command
+
+根據 ES 中的**後置（狀態）**欄位判斷：
+
+- **後置描述 DB 欄位的值變化**（如「status 設為 draft」「slug 已寫入」）→ Write Command → Aggregate-Then
+- **後置描述計算輸出或為「無」**（如「回傳欄位集合」「可見狀態清單」「無」）→ Query Command → ReadModel-Then
+
+### 關鍵約束
+
+1. **When 步驟區分 Write Command 與 Query Command。** Write Command 使用 System-Command-Handler；Query Command 使用 System-Query-Handler（也是 When 步驟，但不寫入 DB）。
+2. **所有後置條件驗證在 Then 層完成。** Write Command 後每個 Then/And 步驟獨立查詢資料庫斷言 Aggregate 狀態；Query Command 後每個 Then/And 步驟從 `this.lastResult` 讀取 Domain Service 回傳值進行斷言。
+3. **System-ReadModel-Then 不同於 API-Actor 的 HTTP ReadModel-Then。** System-ReadModel-Then 驗證 Domain Service 的直接回傳值（不使用 HTTP、不查資料庫），是 Query Command 驗證的合法手段。HTTP-based ReadModel-Then（驗證 API 回傳 JSON）屬於 API-Actor 的領域。
+
+### 職責分離
+
+| 層級 | 驗證範圍 | 驗證方式 |
+|------|---------|---------|
+| 系統流程（Write Command） | 領域邏輯、狀態寫入是否正確 | Aggregate-Then（資料庫直接查詢） |
+| 系統流程（Query Command） | Domain Service 計算輸出是否正確 | System-ReadModel-Then（讀取 `this.lastResult`） |
+| Orchestrator | 內部狀態 → API 回應的映射是否正確 | 透過父層 API 驗證 |
+
+這樣的分離確保每層測試各自的關注點：系統流程不依賴父層 API 定義即可獨立驗證，映射正確性則由 Orchestrator 在整合層面捕捉。
 
 行為探索（01A）在生成系統流程的 Feature File 時，必須遵循此原則。
 
@@ -140,11 +168,10 @@ And 回應中 currentStep 應為 "PROVISION_INFRASTRUCTURE"
    - `${ENTITY_SPECS_DIR}/erm.dbml`
 3. 根據現有檔案內容，建立初始知識地圖（見下方格式），將已存在且完整的項目標記為 `clear`，內容不完整的標記為 `partial`，不存在的標記為 `missing`。
 4. 判斷輸入來源：
-   - **若 `${ES_SPEC_PATH}` 存在**：讀取其中的 Commands 與 Read Models，每個 Command 對應一個 Feature（Command 類型），每個 Read Model 對應一個 Feature（Query 類型）。此為權威來源，不重新識別、不合併、不拆分。
+   - **若 `${ES_SPEC_PATH}` 存在**：讀取其中的 Commands，每個 Command 對應一個 Feature。此為權威來源，不重新識別、不合併、不拆分。
    - **`${PARENT_ES_SPEC_PATH}`**：讀取父層 ES 的 Aggregates 定義。當本 ES 中的 Aggregate 僅有引用而無完整屬性表時（如「定義於根 ES」），從父層 ES 取得該 Aggregate 的完整屬性定義，供實體推導使用。
    - **`${ENTITY_SPECS_PATH}`**：讀取現有實體模型，確保實體推導時與既有 Table 定義一致。
-   - **`${API_SPEC_PATH}`**：讀取現有 API 規格，確保 Feature File 中的資料與 API schema 一致。
-   - **若 `${ES_SPEC_PATH}` 不存在**：接收用戶的 idea，解析識別新的 Command、Query、Entity。
+   - **若 `${ES_SPEC_PATH}` 不存在**：接收用戶的 idea，解析識別新的 Command、Entity。
 5. 將識別結果與現有知識地圖合併，新項目標記為 `missing`。
 6. **判斷是否進入初版草稿生成**（見下方）。
 7. 向用戶展示分析概覽：
@@ -160,13 +187,13 @@ And 回應中 currentStep 應為 "PROVISION_INFRASTRUCTURE"
 
 ### 觸發條件
 
-`${ES_SPEC_PATH}` 存在且其中有 clear 的 Commands / Read Models（即有無 `(待澄清)` 標記的項目）。
+`${ES_SPEC_PATH}` 存在且其中有 clear 的 Commands（即無 `(待澄清)` 標記的項目）。
 
 ### 草稿生成流程
 
 依序呼叫兩個 sub-prompt 產出草稿：
 
-1. **行為探索（01A）**：對所有 clear 的 Commands / Read Models，直接生成完整的 Feature File 草稿（含具體 datatable 測試資料）。含 `(待澄清)` 的項目暫時跳過。
+1. **行為探索（01A）**：對所有 clear 的 Commands，直接生成完整的 Feature File 草稿（含具體 datatable 測試資料）。含 `(待澄清)` 的項目暫時跳過。
 2. **實體推導（01C）**：從 ES Aggregates 直接映射為 Tables 初版。若 Aggregate 屬性表定義於 `${PARENT_ES_SPEC_PATH}`，從父層 ES 取得完整定義。Aggregate 屬性中的不確定部分（型別、約束等）標記為待確認，延後至 Feature Files 完成後再補充。
 
 ### 草稿展示
@@ -213,7 +240,6 @@ And 回應中 currentStep 應為 "PROVISION_INFRASTRUCTURE"
 - 狀態: clear | partial | missing
 - 前置（狀態）: clear | partial | missing
 - 前置（參數）: clear | partial | missing
-- 後置（回應）: clear | partial | missing
 - 後置（狀態）: clear | partial | missing
 
 ### 實體
@@ -262,7 +288,7 @@ And 回應中 currentStep 應為 "PROVISION_INFRASTRUCTURE"
 當用戶帶入新 idea 擴充已完成的系統：
 
 1. 讀取現有規格檔案，將已有項目標記為 `clear`。
-2. 解析新 idea，識別新增的 Command、Query、Entity。
+2. 解析新 idea，識別新增的 Command、Entity。
 3. 新項目加入知識地圖，標記為 `missing`。
 4. 僅對新增與受影響的項目執行探索流程。
 5. 更新結果合併回現有規格檔案。
@@ -278,7 +304,7 @@ And 回應中 currentStep 應為 "PROVISION_INFRASTRUCTURE"
 
 【行為】
 - <功能名1>（Command）— Rules: missing
-- <功能名2>（Query）— Rules: missing
+- <功能名2>（Command）— Rules: missing
 
 【實體】
 - <實體名1> — missing

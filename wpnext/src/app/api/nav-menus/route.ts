@@ -90,7 +90,7 @@ export async function GET(req: NextRequest) {
   let orderBy: Prisma.TermOrderByWithRelationInput | undefined;
   switch (orderbyParam) {
     case 'name': orderBy = { name: orderParam }; break;
-    case 'id': orderBy = { id: orderParam }; break;
+    case 'id': orderBy = { name: orderParam }; break;
     case 'slug': orderBy = { slug: orderParam }; break;
     default: orderBy = { name: orderParam };
   }

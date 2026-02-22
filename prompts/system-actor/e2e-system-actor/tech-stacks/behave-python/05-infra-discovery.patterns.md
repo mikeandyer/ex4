@@ -22,7 +22,7 @@
 探索階段展示每個 Port Interface 時，使用以下格式：
 
 ```python
-# ${PORTS_DIR}/<port_name>.py
+# ${SRC_DIR}/ports/<port_name>.py
 class <PortName>(ABC):
     @abstractmethod
     def method_a(self, arg1: str) -> bool: ...

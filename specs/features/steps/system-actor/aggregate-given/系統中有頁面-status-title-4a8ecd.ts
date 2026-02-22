@@ -1,0 +1,17 @@
+import { Given } from '@cucumber/cucumber';
+import { CustomWorld } from '@support/world';
+import { postRefToUuid, commentRefToUuid, attachmentRefToUuid, termRefToUuid } from '../helpers/post-given-helper';
+
+Given('系統中有頁面 {string}，status {string}，title {string}', async function (this: CustomWorld, param1: string, param2: string, param3: string) {
+  const explicitId = postRefToUuid(param1);
+  const authorId = (await this.prisma.user.findFirst())?.id ?? this.ids.values().next().value;
+  if (!authorId) throw new Error('No user exists');
+  const status = (STATUS_MAP[(param3 ?? 'draft').toLowerCase()] ?? 'DRAFT') as any;
+  const post = await this.prisma.post.upsert({
+    where: { id: explicitId },
+    update: { title: param2 ?? 'Page', slug: (param3 ?? param1).toLowerCase().replace(/\\s+/g, '-'), status },
+    create: { id: explicitId, authorId, title: param2 ?? 'Page', slug: (param3 ?? param1).toLowerCase().replace(/\\s+/g, '-'), status, type: 'PAGE', format: 'STANDARD', commentStatus: 'OPEN', pingStatus: 'OPEN' },
+  });
+  this.ids.set(param1, post.id);
+
+});

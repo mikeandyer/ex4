@@ -117,10 +117,12 @@ export async function GET(req: NextRequest) {
     where.authorId = authorParam;
   }
 
-  // Author exclude
+  // Author exclude — also include comments with no author (null authorId)
   const authorExclude = searchParams.get('author_exclude');
   if (authorExclude) {
-    where.authorId = { not: authorExclude };
+    where.AND = [...((where.AND as any[] | undefined) ?? []), {
+      OR: [{ authorId: null }, { authorId: { not: authorExclude } }],
+    }];
   }
 
   // Author email (Editor+ only)
@@ -142,20 +144,32 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // Include filter
+  // Include filter — support both 'include' (comma-sep) and 'include[]' (repeated)
   const includeParam = searchParams.get('include');
+  const includeArrayParams = searchParams.getAll('include[]');
+  let includeIds: string[] | null = null;
   if (includeParam) {
-    const includeIds = includeParam.split(',');
+    includeIds = includeParam.split(',');
+  } else if (includeArrayParams.length > 0) {
+    includeIds = includeArrayParams;
+  }
+  if (includeIds) {
     where.id = { in: includeIds };
   }
 
-  // Exclude filter
+  // Exclude filter — support both 'exclude' (comma-sep) and 'exclude[]' (repeated)
   const excludeParam = searchParams.get('exclude');
+  const excludeArrayParams = searchParams.getAll('exclude[]');
+  let excludeIds: string[] | null = null;
   if (excludeParam) {
-    const excludeIds = excludeParam.split(',');
-    if (where.id && typeof where.id === 'object' && 'in' in where.id) {
+    excludeIds = excludeParam.split(',');
+  } else if (excludeArrayParams.length > 0) {
+    excludeIds = excludeArrayParams;
+  }
+  if (excludeIds) {
+    if (includeIds) {
       // Already has include, add NOT condition
-      where.AND = [{ id: { notIn: excludeIds } }];
+      where.AND = [...((where.AND as any[] | undefined) ?? []), { id: { notIn: excludeIds } }];
     } else {
       where.id = { notIn: excludeIds };
     }
@@ -312,8 +326,8 @@ export async function POST(req: NextRequest) {
       postId: body.post,
       authorId: auth?.userId ?? null,
       authorName: body.author_name ?? (auth ? auth.userId : ''),
-      authorEmail: body.author_email ?? null,
-      authorUrl: body.author_url ?? null,
+      authorEmail: body.author_email ?? '',
+      authorUrl: body.author_url ?? '',
       content: body.content,
       status: status as any,
       type: 'COMMENT',

@@ -12,9 +12,9 @@ Then 語句描述**操作的成功或失敗結果**（驗證是否拋出異常�
 ## Task
 從 shared context error slot 判斷操作是否成功
 
-## Key Difference（與 User-Actor 的差異）
+## Key Difference（與 API-Actor 的差異）
 
-| 面向 | User-Actor | System-Actor |
+| 面向 | API-Actor | System-Actor |
 |------|-----------|-------------|
 | 成功判斷 | HTTP status code 2XX | shared context error slot 為空 |
 | 失敗判斷 | HTTP status code 4XX | shared context error slot 不為空 |

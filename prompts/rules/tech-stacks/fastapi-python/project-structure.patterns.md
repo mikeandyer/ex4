@@ -1,6 +1,6 @@
 # 專案結構 — FastAPI Python Patterns
 
-> 對應核心結構：`../../../shared/project-structure.core.md`
+> 對應核心結構：`${ARCHITECTURE_PATH}`
 
 ---
 

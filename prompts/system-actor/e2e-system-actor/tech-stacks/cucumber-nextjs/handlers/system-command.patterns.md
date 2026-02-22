@@ -268,7 +268,7 @@ When('系統為網站 {string} 設定 DNS', async function (this: CustomWorld, w
 ## Service Structure Pattern
 
 ```typescript
-// ${SERVICES_DIR}/configure-wordpress-service.ts
+// ${SRC_DIR}/services/configure-wordpress-service.ts
 
 import { WebsiteRepository } from '@/app/repositories/website-repository';
 import { DeploymentRepository } from '@/app/repositories/deployment-repository';
@@ -312,9 +312,10 @@ export interface WordPressPort {
 ## Service Directory Organization
 
 ```
+# 放置位置見 ${ARCHITECTURE_PATH}
 app/services/
-├── website-service.ts                       # 已存在（user-actor）
-└── ${SERVICE_MODULE}/                        # 匹配 API endpoint 名稱
+├── website-service.ts                       # 已存在（api-actor）
+└── <service-module>/                        # 匹配 API endpoint 名稱
     ├── index.ts
     ├── provision-infrastructure-service.ts     # ProvisionInfrastructure
     ├── install-wordpress-service.ts            # InstallWordPress

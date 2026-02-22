@@ -2,6 +2,17 @@ import { NextRequest } from 'next/server';
 import prisma from '@/lib/prisma';
 import { verifyToken, isAdministrator, errorJson } from '@/lib/auth';
 
+async function generateUniqueNavigationSlug(base: string): Promise<string> {
+  let slug = base;
+  let attempt = 1;
+  while (true) {
+    const existing = await prisma.post.findFirst({ where: { slug, type: 'WP_NAVIGATION' } });
+    if (!existing) return slug;
+    attempt++;
+    slug = `${base}-${attempt}`;
+  }
+}
+
 const fmt = (d: Date) => d.toISOString().slice(0, 19);
 
 function serializeNavigation(post: any, context = 'view') {
@@ -54,11 +65,12 @@ export async function GET(req: NextRequest) {
   if (!navigation) {
     // Auto-create a fallback navigation
     const now = new Date();
+    const slug = await generateUniqueNavigationSlug('navigation');
     navigation = await prisma.post.create({
       data: {
         authorId: auth.userId,
         title: 'Navigation',
-        slug: 'navigation',
+        slug,
         content: null,
         status: 'PUBLISH',
         type: 'WP_NAVIGATION',

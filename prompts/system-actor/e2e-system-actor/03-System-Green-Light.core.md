@@ -143,7 +143,7 @@
 - ❌ 跳過對齊分析直接開始實作
 - ❌ 在 NO-GO 狀態下開始寫綠燈程式碼
 - ❌ 忽略 DBML 與 ORM 之間的不一致
-- ❌ 建立新的 API 端點（Controller、路由）——既有端點已由 User-Actor 建立
+- ❌ 建立新的 API 端點（Controller、路由）——既有端點已由 API-Actor 建立
 - ❌ 在 Step Definition 中使用 HTTP API（context.api_client）驗證結果——System-Actor 直接查 DB 和驗證 Domain Event
 
 只有 **GO** 後，才可進入下方的核心原則與實作流程。
@@ -154,7 +154,7 @@
 
 **重要**：System-Actor 的 Domain Service 是在豐富**既有 API 端點背後**的業務邏輯，而非建立新的 API 端點。
 
-- 既有 API 端點已由 User-Actor 建立（Controller、路由都已存在）
+- 既有 API 端點已由 API-Actor 建立（Controller、路由都已存在）
 - System-Actor 實作 Domain Service 的 `execute()` 方法，為這些端點新增業務邏輯
 - **不需要建立新的 API Controller 或路由**——這些已經存在
 - **測試驗證方式**：System-Actor 的測試**不使用 HTTP API**，而是直接驗證 DB 狀態（Repository）和 Domain Event（EventCollector）
@@ -255,7 +255,7 @@
 ### NotImplementedError
 **原因**：Domain Service 的 execute() 方法尚未實作
 **修復**：
-1. 在 `${SERVICES_DIR}/` 中實作 Service 業務邏輯
+1. 在 `${SRC_DIR}/services/` 中實作 Service 業務邏輯
 2. 替換 `raise NotImplementedError` 為實際邏輯
 
 ### AssertionError（DB 狀態不符）

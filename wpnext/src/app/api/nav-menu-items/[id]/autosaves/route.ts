@@ -37,7 +37,7 @@ export async function GET(
   if (!isAdministrator(auth.role)) return errorJson('permission denied', 403);
 
   const parent = await prisma.post.findFirst({ where: { id, type: 'NAV_MENU_ITEM' } });
-  if (!parent) return errorJson('nav menu item not found', 404);
+  if (!parent) return errorJson('menu item not found', 404);
 
   const autosaves = await prisma.post.findMany({
     where: {
@@ -63,7 +63,7 @@ export async function POST(
   if (!isAdministrator(auth.role)) return errorJson('permission denied', 403);
 
   const parent = await prisma.post.findFirst({ where: { id, type: 'NAV_MENU_ITEM' } });
-  if (!parent) return errorJson('nav menu item not found', 404);
+  if (!parent) return errorJson('menu item not found', 404);
 
   const body = await req.json();
   const now = new Date();

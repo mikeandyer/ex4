@@ -1,6 +1,6 @@
 /**
  * Cucumber-js configuration.
- * cucumber-js auto-loads all .ts files matched by `require`.
+ * 從 config.cucumber.toml 讀取設定，無硬編碼路徑。
  *
  * Uses tsx for TypeScript execution (handles ESM/CJS interop seamlessly,
  * required by Prisma 7.x which generates ESM-only client).
@@ -9,10 +9,11 @@
  *   @support/* → specs/features/support/*
  */
 
-// Ensure specs/ files can resolve modules from wpnext/node_modules/
-// (specs/ is a sibling directory, not under wpnext/, so Node's default
-// resolution won't find packages installed here)
 const path = require('path');
+const fs = require('fs');
+const toml = require('toml');
+
+// Ensure specs/ files can resolve modules from wpnext/node_modules/
 process.env.NODE_PATH = path.resolve(__dirname, 'node_modules') +
   ':' + (process.env.NODE_PATH || '');
 require('module').Module._initPaths();
@@ -21,158 +22,61 @@ require('module').Module._initPaths();
 process.env.TSX_TSCONFIG_PATH = './tsconfig.cucumber.json';
 process.env.TS_NODE_PROJECT = './tsconfig.cucumber.json';
 
-// 共用設定（跨 profile）
-const base = {
-  requireModule: ['tsx/cjs', 'tsconfig-paths/register'],
-  format: ['progress-bar', 'html:reports/cucumber-report.html'],
-  publishQuiet: true,
-};
+// ══ 載入 config.cucumber.toml（專案根目錄） ══
+const projectRoot = path.resolve(__dirname, '..');
+const configPath = path.join(projectRoot, 'config.cucumber.toml');
+const raw = toml.parse(fs.readFileSync(configPath, 'utf-8'));
 
-// API Step Definitions（User-Actor / System-Actor 專用）
-const apiStepDefs = '../specs/features/steps/**/*.ts';
+/**
+ * 將專案根相對路徑轉為 wpnext 相對路徑（cucumber.js 在 wpnext/ 下執行）
+ */
+function toRequirePath(relPath) {
+  return path.join('..', relPath);
+}
 
-// Frontend Step Definitions（Frontend-Actor 專用）
-const frontendStepDefs = [
-  '../specs/features/steps/page_setup/**/*.ts',
-  '../specs/features/steps/actions/**/*.ts',
-  '../specs/features/steps/visual_then/**/*.ts',
-  '../specs/features/steps/state_then/**/*.ts',
-  '../specs/features/steps/navigation/**/*.ts',
-];
+/**
+ * 解析 support 或 step_definitions 的 paths 陣列
+ */
+function resolvePaths(section, name) {
+  const sectionObj = raw[section];
+  if (!sectionObj) return [];
+  const entry = sectionObj[name];
+  if (!entry || !entry.paths) return [];
+  const arr = Array.isArray(entry.paths) ? entry.paths : [entry.paths];
+  return arr.map((p) => toRequirePath(p));
+}
 
-// API 測試 support（hooks.ts — DB + Server 生命週期）
-const apiSupport = [
-  '../specs/features/support/world.ts',
-  '../specs/features/support/hooks.ts',
-  '../specs/features/support/jwt-helper.ts',
-];
+/**
+ * 根據 profile 組裝 cucumber 設定
+ */
+function buildProfile(profileName) {
+  const profile = raw.profiles?.[profileName];
+  if (!profile) return null;
 
-// Frontend 測試 support（frontend-hooks.ts — Browser 生命週期）
-const frontendSupport = [
-  '../specs/features/support/world.ts',
-  '../specs/features/support/frontend-hooks.ts',
-  '../specs/features/support/jwt-helper.ts',
-];
+  const supportPaths = resolvePaths('support', profile.support);
+  const stepDefPaths = resolvePaths('step_definitions', profile.step_definitions);
+  const featurePaths = (profile.paths || []).map((p) => toRequirePath(p));
 
-module.exports = {
-  // API 測試（User-Actor / System-Actor）
-  default: {
-    ...base,
-    require: [...apiSupport, apiStepDefs],
-    paths: ['../specs/features/api-endpoint/**/*.feature'],
-  },
-  comments: {
-    ...base,
-    require: [...apiSupport, apiStepDefs],
-    paths: ['../specs/features/api-endpoint/comments/*.feature'],
-  },
-  posts: {
-    ...base,
-    require: [...apiSupport, apiStepDefs],
-    paths: ['../specs/features/api-endpoint/posts/*.feature'],
-  },
-  'edit-site-export': {
-    ...base,
-    require: [...apiSupport, apiStepDefs],
-    paths: ['../specs/features/api-endpoint/edit-site-export/*.feature'],
-  },
+  return {
+    requireModule: raw.base?.require_module || ['tsx/cjs', 'tsconfig-paths/register'],
+    format: raw.base?.format || ['progress-bar', 'html:reports/cucumber-report.html'],
+    publishQuiet: raw.base?.publish_quiet ?? true,
+    require: [...supportPaths, ...stepDefPaths],
+    paths: featurePaths,
+  };
+}
 
-  // Green Light 目標功能（global-styles / global-styles-revisions / media / menu-locations）
-  'gs-media-menus': {
-    ...base,
-    require: [...apiSupport, apiStepDefs],
-    paths: [
-      '../specs/features/api-endpoint/global-styles/*.feature',
-      '../specs/features/api-endpoint/global-styles-revisions/*.feature',
-      '../specs/features/api-endpoint/media/*.feature',
-      '../specs/features/api-endpoint/menu-locations/*.feature',
-    ],
-  },
+/**
+ * 從 config 建立所有 profiles
+ */
+function buildAllProfiles() {
+  const result = {};
+  const profileNames = Object.keys(raw.profiles || {});
+  for (const name of profileNames) {
+    const profile = buildProfile(name);
+    if (profile) result[name] = profile;
+  }
+  return result;
+}
 
-  // 新 7 目錄 Green-Light 目標功能
-  'new7': {
-    ...base,
-    require: [...apiSupport, apiStepDefs],
-    paths: [
-      '../specs/features/api-endpoint/block-pattern-categories/*.feature',
-      '../specs/features/api-endpoint/block-patterns/*.feature',
-      '../specs/features/api-endpoint/block-directory-items/*.feature',
-      '../specs/features/api-endpoint/block-types/*.feature',
-      '../specs/features/api-endpoint/application-passwords/*.feature',
-      '../specs/features/api-endpoint/blocks/*.feature',
-      '../specs/features/api-endpoint/block-revisions/*.feature',
-    ],
-  },
-
-  // 新 7 目錄 Green-Light 目標功能（pages / revisions / plugins / statuses / types / patterns）
-  'pages-plugins': {
-    ...base,
-    require: [...apiSupport, apiStepDefs],
-    paths: [
-      '../specs/features/api-endpoint/pages/*.feature',
-      '../specs/features/api-endpoint/page-revisions/*.feature',
-      '../specs/features/api-endpoint/post-revisions/*.feature',
-      '../specs/features/api-endpoint/plugins/*.feature',
-      '../specs/features/api-endpoint/post-statuses/*.feature',
-      '../specs/features/api-endpoint/post-types/*.feature',
-      '../specs/features/api-endpoint/pattern-directory-items/*.feature',
-    ],
-  },
-
-  // 目標 7 目錄 Green-Light 目標功能（tags / taxonomies / themes / templates / template-parts / revisions）
-  'target7': {
-    ...base,
-    require: [...apiSupport, apiStepDefs],
-    paths: [
-      '../specs/features/api-endpoint/tags/*.feature',
-      '../specs/features/api-endpoint/taxonomies/*.feature',
-      '../specs/features/api-endpoint/themes/*.feature',
-      '../specs/features/api-endpoint/templates/*.feature',
-      '../specs/features/api-endpoint/template-revisions/*.feature',
-      '../specs/features/api-endpoint/template-parts/*.feature',
-      '../specs/features/api-endpoint/template-part-revisions/*.feature',
-    ],
-  },
-
-  // Categories Green-Light 目標功能
-  categories: {
-    ...base,
-    require: [...apiSupport, apiStepDefs],
-    paths: ['../specs/features/api-endpoint/categories/*.feature'],
-  },
-
-  // 目標 5 目錄 Green-Light 目標功能（users / widgets / widget-types / url-details / wp-site-health-tests）
-  'target5': {
-    ...base,
-    require: [...apiSupport, apiStepDefs],
-    paths: [
-      '../specs/features/api-endpoint/users/*.feature',
-      '../specs/features/api-endpoint/widgets/*.feature',
-      '../specs/features/api-endpoint/widget-types/*.feature',
-      '../specs/features/api-endpoint/url-details/*.feature',
-      '../specs/features/api-endpoint/wp-site-health-tests/*.feature',
-    ],
-  },
-
-
-  // Nav 相關功能（nav-menus / nav-menu-items / navigations / navigation-revisions / nav-menu-item-revisions / navigation-fallback）
-  nav: {
-    ...base,
-    require: [...apiSupport, apiStepDefs],
-    paths: [
-      '../specs/features/api-endpoint/nav-menus/*.feature',
-      '../specs/features/api-endpoint/nav-menu-items/*.feature',
-      '../specs/features/api-endpoint/navigations/*.feature',
-      '../specs/features/api-endpoint/navigation-revisions/*.feature',
-      '../specs/features/api-endpoint/nav-menu-item-revisions/*.feature',
-      '../specs/features/api-endpoint/navigation-fallback/*.feature',
-    ],
-  },
-
-  // Frontend 測試（Frontend-Actor — Playwright）
-  frontend: {
-    ...base,
-    require: [...frontendSupport, ...frontendStepDefs],
-    paths: ['../specs/features/frontend/**/*.feature'],
-  },
-};
+module.exports = buildAllProfiles();

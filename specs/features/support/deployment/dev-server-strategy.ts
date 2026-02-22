@@ -20,7 +20,7 @@ import { createServer } from 'net';
 // 匯入 AddressInfo 型別，用於從伺服器取得綁定的位址資訊（包含 port）
 import type { AddressInfo } from 'net';
 // 匯入 rmSync（同步刪除檔案/目錄），用於清除殘留的快取與 lock 檔案
-import { rmSync } from 'fs';
+import { rmSync, createWriteStream } from 'fs';
 // 匯入 join（路徑組合），用於安全地組合檔案路徑
 import { join } from 'path';
 // 匯入專案的測試組態（從 test-config.toml 讀取的設定值）
@@ -57,9 +57,17 @@ export class DevServerStrategy implements DeploymentStrategy {
     // 組合出 .next/dev 目錄的完整路徑
     const nextDevDir = join(config.paths.nextjsRoot, '.next', 'dev');
     try {
-      // 只清除容易損毀的 Turbopack 內部資料庫（cache/ 子目錄）
-      // 保留 server/ 目錄（已編譯的路由），加快重啟速度
+      // 清除 Turbopack 內部資料庫（cache/ 子目錄）
       rmSync(join(nextDevDir, 'cache'), { recursive: true, force: true });
+    } catch {
+      // 刪除失敗時忽略錯誤（目錄可能不存在）
+    }
+    try {
+      // 清除已編譯的路由產物（server/ 子目錄）
+      // webpack vendor chunk 名稱含 content-hash，跨 session 重用舊產物時
+      // 新版 route.js 可能引用已不存在的 vendor chunk，導致 Cannot find module 錯誤。
+      // 每次啟動時清除，確保從頭重新編譯，避免 stale vendor chunk 污染。
+      rmSync(join(nextDevDir, 'server'), { recursive: true, force: true });
     } catch {
       // 刪除失敗時忽略錯誤（目錄可能不存在）
     }
@@ -72,18 +80,22 @@ export class DevServerStrategy implements DeploymentStrategy {
 
     // ── 步驟 1：啟動 next dev 子程序 ──
     // 使用 spawn 啟動 npx next dev，加上 --webpack 旗標避免 Turbopack 在多程序並行時的快取損毀問題
+    // detached: true 建立獨立的程序群組（process group），確保 cleanup() 能透過 process.kill(-pid) 終止整個樹
+    // （next-server 是子程序的孫子程序，若不用 process group kill 會殘留，導致下次測試的 .next/dev/ 競態問題）
     this.childProcess = spawn('npx', ['next', 'dev', '--webpack', '--port', String(port)], {
       cwd: config.paths.nextjsRoot,   // 設定工作目錄為 Next.js 專案根目錄
       env: { ...process.env },         // 繼承當前程序的所有環境變數
       stdio: 'pipe',                   // 將子程序的 stdin/stdout/stderr 以 pipe 方式連接
+      detached: true,                  // 建立新的程序群組，使 process.kill(-pid) 能終止整個子樹
     });
 
     // 設定 baseUrl 為 localhost 加上分配到的 port
     this.baseUrl = `http://localhost:${port}`;
 
-    // 必須 drain（消耗）stdout/stderr 的輸出，否則 pipe buffer 滿了會阻塞子程序導致卡死
-    this.childProcess.stdout?.resume();  // 持續讀取 stdout 但不處理內容
-    this.childProcess.stderr?.resume();  // 持續讀取 stderr 但不處理內容
+    // 將 dev server 的 stdout/stderr 寫入 log 檔案，便於測試後診斷問題
+    const logStream = createWriteStream('/tmp/next-dev-server.log', { flags: 'w' });
+    this.childProcess.stdout?.pipe(logStream);
+    this.childProcess.stderr?.pipe(logStream);
 
     // ── 步驟 2：等待伺服器 ready ──
     // 透過輪詢 health check 確認 dev server 已經可以接受請求
@@ -107,13 +119,22 @@ export class DevServerStrategy implements DeploymentStrategy {
       const proc = this.childProcess;
       this.childProcess = undefined;
 
-      // 先送出 SIGTERM 訊號，請求子程序優雅地結束
-      proc.kill('SIGTERM');
-      // 等待子程序退出，若 5 秒內未退出則強制以 SIGKILL 終止
+      // 以 process group kill 終止整個子樹（npx → node next dev → next-server）
+      // 因為 spawn 使用 detached: true，proc.pid 是新程序群組的 group leader
+      // process.kill(-pid) 對整個群組發送訊號，確保 next-server 孫子程序也被終止
+      const pgid = proc.pid;
+      try {
+        if (pgid) process.kill(-pgid, 'SIGTERM');
+      } catch {
+        // 程序可能已結束，忽略錯誤
+      }
+      // 等待子程序退出，若 5 秒內未退出則強制以 SIGKILL 終止整個群組
       await new Promise<void>((resolve) => {
         // 設定 5 秒的超時計時器
         const timeout = setTimeout(() => {
-          proc.kill('SIGKILL');  // 超時後強制終止子程序
+          try {
+            if (pgid) process.kill(-pgid, 'SIGKILL');  // 超時後強制終止整個群組
+          } catch { /* 程序可能已結束 */ }
           resolve();             // 解除 Promise 等待
         }, 5_000);
         // 監聽子程序的 exit 事件
@@ -195,28 +216,35 @@ export class DevServerStrategy implements DeploymentStrategy {
     // 若沒有設定任何暖機 URL，直接跳過
     if (warmupUrls.length === 0) return;
 
-    // 暖機的最大等待時間：30 秒
-    const warmupTimeout = 30_000;
+    // 暖機的最大等待時間：60 秒（每個路由）
+    const warmupTimeout = 60_000;
     // 暖機輪詢的間隔：500 毫秒
     const warmupInterval = 500;
 
-    // 逐一對每個暖機 URL 發送請求
+    // 逐一對每個暖機 URL 發送請求（sequential，避免並行請求導致 webpack vendor chunk 競態條件）
     for (const path of warmupUrls) {
       // 組合完整的暖機 URL（baseUrl + 路由路徑）
       const url = `${this.baseUrl}${path}`;
       // 計算此路由的暖機截止時間
       const deadline = Date.now() + warmupTimeout;
 
-      // 持續輪詢直到路由回應非 404（表示已編譯完成）
+      // 持續輪詢直到路由回應非 Next.js HTML 404（表示已編譯完成）
       while (Date.now() < deadline) {
         try {
-          // 對路由發送 POST 請求
-          const res = await fetch(url, { method: 'POST' });
-          // 若狀態碼不是 404，表示路由已編譯完成且可以回應
-          if (res.status !== 404) {
+          // 對路由發送 GET 請求（不帶 auth token，觸發 401/405/200 等非錯誤回應）
+          const res = await fetch(url);
+          const contentType = res.headers.get('content-type') ?? '';
+          // 若不是 HTML 404（Next.js 路由未找到），表示路由已編譯完成
+          // 允許：200/401/403/405（正常業務回應）
+          // 允許：JSON 404（路由存在，但資源 ID 不存在）
+          // 允許：500（路由存在，但執行時出錯 - 等待重試）
+          // 繼續重試：HTML 404（路由尚未編譯）、HTML 500（編譯失敗/競態）
+          const isHtml = contentType.includes('text/html');
+          const isHtmlError = isHtml && (res.status === 404 || res.status === 500);
+          if (!isHtmlError) {
             break; // 路由已就緒，跳出輪詢迴圈
           }
-          // 404 表示路由還在編譯中，繼續等待
+          // HTML 404/500 表示路由尚未被編譯或有競態問題，繼續等待
         } catch {
           // 連線失敗（伺服器可能還在處理），繼續等待
         }

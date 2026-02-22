@@ -21,7 +21,7 @@
    - 現有 Migration 已正確套用
 
 **注意**：本 Agent 適用於 System-Actor 內部流程，Schema 分析的 SSOT 只有 DBML（`${ENTITY_SPECS_DIR}/erm.dbml`）。
-`api.yml`（`${API_SPECS_DIR}/api.yml`）是既有 API 端點的 SSOT（由 User-Actor 建立），但本 Agent 不需要檢查它——API 端點的驗證由後續測試階段的 Then 步驟負責。
+`api.yml`（`${API_SPECS_DIR}/api.yml`）是既有 API 端點的 SSOT（由 API-Actor 建立），但本 Agent 不需要檢查它——API 端點的驗證由後續測試階段的 Then 步驟負責。
 
 ━━━━━━━━━━━━━━━━━━━━
 【全自動執行模式】
@@ -100,7 +100,7 @@ Feature File（行為與資料假設）
 - 判斷 Schema 演化趨勢
 - 避免重複引入已刪除的概念
 
-⚠️ ORM Models (`app/models/`) 與 Migration 檔案僅作為「實作參考」，不得作為 Schema 設計依據。
+⚠️ ORM Models（放置位置見 `${ARCHITECTURE_PATH}`）與 Migration 檔案僅作為「實作參考」，不得作為 Schema 設計依據。
 
 ━━━━━━━━━━━━━━━━━━━━
 【分析檢查清單（必須逐題回答）】
@@ -309,7 +309,7 @@ DBML: ${ENTITY_SPECS_DIR}/erm.dbml
 
 1. 執行 Migration（如需要）
 2. 進入測試階段
-   → 01-Feature-to-Step-Definition-Template
+   → 01-System-Feature-to-Step-Definition-Template
 
 ---
 

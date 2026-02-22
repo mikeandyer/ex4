@@ -1,7 +1,7 @@
 ---
 name: frontend-infrastructure-tech-stack-discovery
 description: Discuss and decide the frontend testing infrastructure for all 4 modes. Produces ${FRONTEND_INFRA_DECISION_PATH} consumed by 06 and 07.
-args: See arguments.core.yml + ${TECH_STACK_DIR}/arguments.yml
+args: See prompts/config.toml ([shared] + [frontend-actor])
 input: Existing test fixtures + test config + Backend infra.md (if exists) + User's context
 output: ${FRONTEND_INFRA_DECISION_PATH}
 ---

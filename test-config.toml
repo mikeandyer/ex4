@@ -36,12 +36,16 @@ run_migrations = true                       # 是否在 start() 執行 prisma mi
 # ===== 部署策略（軸二） =====
 [deployment]
 strategy = "dev-server"                     # 預設策略（環境變數：DEPLOYMENT_STRATEGY）
+# domain-services 測試不透過 HTTP，可設 DEPLOYMENT_STRATEGY=noop 跳過 Next.js 啟動
+
+[deployment.noop]
+# 不啟動伺服器，適用於 domain-services（System-Actor 直接呼叫 Domain Service）
 
 [deployment.dev-server]
 port                  = 0                   # 0 = 自動分配可用 port（環境變數：SERVER_PORT）
 health_check_timeout  = 180000              # 等待伺服器啟動的逾時（毫秒）
 health_check_interval = 500                 # 輪詢間隔（毫秒）
-warmup_urls           = ["/api/edit-site/export", "/api/posts", "/api/posts/placeholder-id", "/api/posts/placeholder-id/restore"]  # Turbopack 惰性編譯暖機路由
+warmup_urls           = ["/api/edit-site/export", "/api/posts", "/api/posts/placeholder-id", "/api/posts/placeholder-id/restore", "/api/posts/placeholder-id/revisions", "/api/posts/placeholder-id/revisions/placeholder-rev", "/api/posts/placeholder-id/autosaves", "/api/media", "/api/media/placeholder-id", "/api/global-styles/placeholder-id", "/api/global-styles/placeholder-id/revisions", "/api/menu-locations/placeholder-id", "/api/pages", "/api/pages/placeholder-id", "/api/pages/placeholder-id/restore", "/api/pages/placeholder-id/revisions", "/api/pages/placeholder-id/revisions/placeholder-rev", "/api/pages/placeholder-id/autosaves", "/api/plugins", "/api/plugins/placeholder-plugin", "/api/post-statuses", "/api/post-statuses/placeholder-slug", "/api/post-types", "/api/post-types/placeholder-slug", "/api/pattern-directory-items", "/api/users", "/api/users/me", "/api/users/placeholder-id", "/api/widgets", "/api/widgets/placeholder-id", "/api/widget-types", "/api/widget-types/placeholder-id", "/api/url-details", "/api/site-health/tests/dotorg-communication", "/api/site-health/tests/background-updates", "/api/site-health/directory-sizes", "/api/tags", "/api/tags/placeholder-id", "/api/taxonomies", "/api/taxonomies/placeholder-slug", "/api/themes", "/api/themes/placeholder-stylesheet", "/api/templates", "/api/templates/placeholder-id", "/api/templates/placeholder-id/revisions", "/api/templates/placeholder-id/revisions/placeholder-rev", "/api/template-parts", "/api/template-parts/placeholder-id", "/api/template-parts/placeholder-id/revisions", "/api/nav-menus", "/api/nav-menus/placeholder-id", "/api/navigations", "/api/navigations/placeholder-id", "/api/navigations/placeholder-id/restore", "/api/navigations/placeholder-id/revisions", "/api/navigations/placeholder-id/revisions/placeholder-rev", "/api/navigations/placeholder-id/autosaves", "/api/navigation-fallback", "/api/nav-menu-items", "/api/nav-menu-items/placeholder-id", "/api/nav-menu-items/placeholder-id/revisions", "/api/nav-menu-items/placeholder-id/revisions/placeholder-rev", "/api/nav-menu-items/placeholder-id/autosaves"]  # 惰性編譯暖機路由（含 target5 / target7 profile 所需路由）
 
 [deployment.vercel]
 deployment_url = ""                         # Vercel 部署 URL（環境變數：VERCEL_URL）

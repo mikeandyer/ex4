@@ -149,24 +149,29 @@ export async function POST(req: NextRequest) {
   }
 
   const now = new Date();
-  const plugin = await prisma.plugin.create({
-    data: {
-      id: pluginId,
-      name: wpInfo.name,
-      status: statusParam ?? 'inactive',
-      version: wpInfo.version ?? null,
-      author: wpInfo.author ?? null,
-      description: wpInfo.short_description ?? null,
-      pluginUri: wpInfo.homepage ?? null,
-      authorUri: wpInfo.author_profile ?? null,
-      textdomain: wpSlug,
-      requiresWp: wpInfo.requires ?? null,
-      requiresPhp: wpInfo.requires_php ?? null,
-      networkOnly: false,
-      createdAt: now,
-      updatedAt: now,
-    },
-  });
+  try {
+    const plugin = await prisma.plugin.create({
+      data: {
+        id: pluginId,
+        name: String(wpInfo.name ?? ''),
+        status: statusParam ?? 'inactive',
+        version: wpInfo.version ? String(wpInfo.version) : null,
+        author: wpInfo.author ? String(wpInfo.author) : null,
+        description: wpInfo.short_description ? String(wpInfo.short_description) : null,
+        pluginUri: wpInfo.homepage ? String(wpInfo.homepage) : null,
+        authorUri: wpInfo.author_profile ? String(wpInfo.author_profile) : null,
+        textdomain: wpSlug,
+        requiresWp: wpInfo.requires ? String(wpInfo.requires) : null,
+        requiresPhp: wpInfo.requires_php ? String(wpInfo.requires_php) : null,
+        networkOnly: false,
+        createdAt: now,
+        updatedAt: now,
+      },
+    });
 
-  return Response.json(serializePlugin(plugin, 'edit'), { status: 201 });
+    return Response.json(serializePlugin(plugin, 'edit'), { status: 201 });
+  } catch (err) {
+    console.error('Plugin create error:', err);
+    return errorJson('failed to install plugin', 500);
+  }
 }

@@ -242,7 +242,7 @@ def step_impl(context, website_id):
 ## Service Structure Pattern
 
 ```python
-# ${SERVICES_DIR}/configure_wordpress_service.py
+# ${SRC_DIR}/services/configure_wordpress_service.py
 
 class ConfigureWordPressService:
     """設定 WordPress - System-Actor Domain Service"""
@@ -289,9 +289,10 @@ class WordPressPort(ABC):
 ## Service Directory Organization
 
 ```
+# 放置位置見 ${ARCHITECTURE_PATH}
 app/services/
-├── website_service.py                    # 已存在（user-actor）
-└── ${SERVICE_MODULE}/                     # 匹配 API endpoint 名稱
+├── website_service.py                    # 已存在（api-actor）
+└── <service-module>/                     # 匹配 API endpoint 名稱
     ├── __init__.py
     ├── provision_infrastructure_service.py   # ProvisionInfrastructure
     ├── install_wordpress_service.py          # InstallWordPress

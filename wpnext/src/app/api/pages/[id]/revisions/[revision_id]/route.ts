@@ -8,6 +8,7 @@ function serializeRevision(
     title: string;
     slug: string;
     content: string | null;
+    excerpt: string | null;
     status: string;
     type: string;
     authorId: string;
@@ -32,6 +33,9 @@ function serializeRevision(
   const content: Record<string, unknown> = { rendered: post.content ?? '' };
   if (isEdit) content.raw = post.content ?? '';
 
+  const excerpt: Record<string, unknown> = { rendered: post.excerpt ?? '' };
+  if (isEdit) excerpt.raw = post.excerpt ?? '';
+
   const base = {
     id: post.id,
     author: post.authorId,
@@ -44,10 +48,11 @@ function serializeRevision(
     guid: { rendered: `/?p=${post.id}` },
     title,
     content,
+    excerpt,
   };
 
   if (context === 'embed') {
-    return { id: base.id, author: base.author, date: base.date, parent: base.parent };
+    return { id: base.id, author: base.author, date: base.date, parent: base.parent, slug: base.slug };
   }
 
   return base;
@@ -110,7 +115,7 @@ export async function DELETE(
   const { searchParams } = req.nextUrl;
   const force = searchParams.get('force') === 'true';
 
-  if (!force) return errorJson('force parameter required to delete revision', 400);
+  if (!force) return errorJson('revisions do not support trashing', 501);
 
   const serialized = serializeRevision(revision, 'view');
   await prisma.post.delete({ where: { id: revision_id } });

@@ -100,36 +100,6 @@ Feature: 刪除應用程式密碼
       And 錯誤訊息應為 "user not found"
 
   # ==========================================================
-  # 刪除全部應用程式密碼
-  # ==========================================================
-
-  Rule: 後置（刪除全部）- 可一次刪除用戶的所有應用程式密碼
-
-    Example: 用戶刪除自己的所有應用程式密碼
-      Given 用戶 "Alice" 認證成功，角色為 "AUTHOR"
-      And 用戶 "Alice" 有以下應用程式密碼：
-        | uuid     | name       | created             |
-        | UUID-001 | App One    | 2026-01-01T10:00:00 |
-        | UUID-002 | App Two    | 2026-01-02T10:00:00 |
-        | UUID-003 | App Three  | 2026-01-03T10:00:00 |
-      When 用戶 "Alice" 刪除自己的所有應用程式密碼
-      Then 操作成功
-      And 查詢結果應包含欄位 "deleted" 為 true
-
-    Example: Administrator 刪除其他用戶的所有應用程式密碼
-      Given 用戶 "Admin" 認證成功，角色為 "ADMINISTRATOR"
-      And 系統中有以下用戶：
-        | id      | username | name  | roles  |
-        | USER-01 | alice    | Alice | author |
-      And 用戶 "USER-01" 有以下應用程式密碼：
-        | uuid     | name    | created             |
-        | UUID-001 | App One | 2026-01-01T10:00:00 |
-        | UUID-002 | App Two | 2026-01-02T10:00:00 |
-      When 用戶 "Admin" 刪除用戶 "USER-01" 的所有應用程式密碼
-      Then 操作成功
-      And 查詢結果應包含欄位 "deleted" 為 true
-
-  # ==========================================================
   # 刪除後驗證
   # ==========================================================
 

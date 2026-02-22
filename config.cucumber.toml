@@ -1,0 +1,181 @@
+# =============================================================================
+# Cucumber-js 設定檔
+# =============================================================================
+# 所有路徑相對於專案根目錄。cucumber.js 執行時會解析為 wpnext 相對路徑。
+#
+# OCP 設計：
+#   - [support] / [step_definitions] 定義可重用的元件
+#   - [profiles] 透過名稱引用，組合 support + step_definitions + paths
+#   - 新增 profile 只需在此檔案新增區塊，cucumber.js 零修改
+# =============================================================================
+
+[base]
+require_module = ["tsx/cjs", "tsconfig-paths/register"]
+format = ["progress-bar", "html:reports/cucumber-report.html"]
+publish_quiet = true
+
+# ===== Support 檔案（hooks、world、jwt-helper） =====
+[support.api]
+paths = [
+  "specs/features/support/world.ts",
+  "specs/features/support/hooks.ts",
+  "specs/features/support/jwt-helper.ts",
+]
+
+[support.frontend]
+paths = [
+  "specs/features/support/world.ts",
+  "specs/features/support/frontend-hooks.ts",
+  "specs/features/support/jwt-helper.ts",
+]
+
+# ===== Step Definitions（各 Actor 獨立，不共用） =====
+# api = api-actor（HTTP API 測試）
+[step_definitions.api]
+paths = ["specs/features/steps/api-actor/**/*.ts"]
+
+[step_definitions.system]
+paths = ["specs/features/steps/system-actor/**/*.ts"]
+
+[step_definitions.usecase]
+# UseCase-Actor 步驟 + System-Actor 的 aggregate-given（DB 前置資料設定）
+paths = [
+  "specs/features/steps/usecase-actor/**/*.ts",
+  "specs/features/steps/system-actor/aggregate-given/**/*.ts",
+]
+
+[step_definitions.frontend]
+paths = ["specs/features/steps/frontend-actor/**/*.ts"]
+
+# ===== Profiles =====
+[profiles.default]
+support = "api"
+step_definitions = "api"
+paths = ["specs/features/api-endpoint/**/*.feature"]
+
+[profiles.comments]
+support = "api"
+step_definitions = "api"
+paths = ["specs/features/api-endpoint/comments/*.feature"]
+
+[profiles.posts]
+support = "api"
+step_definitions = "api"
+paths = ["specs/features/api-endpoint/posts/*.feature"]
+
+[profiles."create-post"]
+support = "api"
+step_definitions = "system"
+paths = ["specs/features/api-endpoint/posts/create-post/*.feature"]
+
+[profiles."application-passwords-domain"]
+support = "api"
+step_definitions = "system"
+paths = ["specs/features/api-endpoint/application-passwords/domain-services/*.feature"]
+
+[profiles."posts-domain"]
+support = "api"
+step_definitions = "system"
+paths = ["specs/features/api-endpoint/posts/domain-services/*.feature"]
+
+[profiles."pages-domain"]
+support = "api"
+step_definitions = "system"
+paths = ["specs/features/api-endpoint/pages/domain-services/*.feature"]
+
+[profiles."domain-services"]
+support = "api"
+step_definitions = "system"
+paths = ["specs/features/api-endpoint/**/domain-services/*.feature"]
+
+[profiles."edit-site-export"]
+support = "api"
+step_definitions = "api"
+paths = ["specs/features/api-endpoint/edit-site-export/*.feature"]
+
+[profiles."gs-media-menus"]
+support = "api"
+step_definitions = "api"
+paths = [
+  "specs/features/api-endpoint/global-styles/*.feature",
+  "specs/features/api-endpoint/global-styles-revisions/*.feature",
+  "specs/features/api-endpoint/media/*.feature",
+  "specs/features/api-endpoint/menu-locations/*.feature",
+]
+
+[profiles.new7]
+support = "api"
+step_definitions = "api"
+paths = [
+  "specs/features/api-endpoint/block-pattern-categories/*.feature",
+  "specs/features/api-endpoint/block-patterns/*.feature",
+  "specs/features/api-endpoint/block-directory-items/*.feature",
+  "specs/features/api-endpoint/block-types/*.feature",
+  "specs/features/api-endpoint/application-passwords/*.feature",
+  "specs/features/api-endpoint/blocks/*.feature",
+  "specs/features/api-endpoint/block-revisions/*.feature",
+]
+
+[profiles."pages-plugins"]
+support = "api"
+step_definitions = "api"
+paths = [
+  "specs/features/api-endpoint/pages/*.feature",
+  "specs/features/api-endpoint/page-revisions/*.feature",
+  "specs/features/api-endpoint/post-revisions/*.feature",
+  "specs/features/api-endpoint/plugins/*.feature",
+  "specs/features/api-endpoint/post-statuses/*.feature",
+  "specs/features/api-endpoint/post-types/*.feature",
+  "specs/features/api-endpoint/pattern-directory-items/*.feature",
+]
+
+[profiles.target7]
+support = "api"
+step_definitions = "api"
+paths = [
+  "specs/features/api-endpoint/tags/*.feature",
+  "specs/features/api-endpoint/taxonomies/*.feature",
+  "specs/features/api-endpoint/themes/*.feature",
+  "specs/features/api-endpoint/templates/*.feature",
+  "specs/features/api-endpoint/template-revisions/*.feature",
+  "specs/features/api-endpoint/template-parts/*.feature",
+  "specs/features/api-endpoint/template-part-revisions/*.feature",
+]
+
+[profiles.categories]
+support = "api"
+step_definitions = "api"
+paths = ["specs/features/api-endpoint/categories/*.feature"]
+
+[profiles.target5]
+support = "api"
+step_definitions = "api"
+paths = [
+  "specs/features/api-endpoint/users/*.feature",
+  "specs/features/api-endpoint/widgets/*.feature",
+  "specs/features/api-endpoint/widget-types/*.feature",
+  "specs/features/api-endpoint/url-details/*.feature",
+  "specs/features/api-endpoint/wp-site-health-tests/*.feature",
+]
+
+[profiles.nav]
+support = "api"
+step_definitions = "api"
+paths = [
+  "specs/features/api-endpoint/nav-menus/*.feature",
+  "specs/features/api-endpoint/nav-menu-items/*.feature",
+  "specs/features/api-endpoint/navigations/*.feature",
+  "specs/features/api-endpoint/navigation-revisions/*.feature",
+  "specs/features/api-endpoint/nav-menu-item-revisions/*.feature",
+  "specs/features/api-endpoint/navigation-fallback/*.feature",
+]
+
+[profiles."application-passwords-usecase"]
+support = "api"
+step_definitions = "usecase"
+paths = ["specs/features/api-endpoint/application-passwords/usecase/*.feature"]
+
+[profiles.frontend]
+support = "frontend"
+step_definitions = "frontend"
+paths = ["specs/features/frontend/**/*.feature"]

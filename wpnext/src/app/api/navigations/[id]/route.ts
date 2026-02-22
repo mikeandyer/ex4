@@ -73,14 +73,16 @@ export async function GET(
 
   const status = post.status;
 
-  // Visibility rules
+  // Visibility rules: check auth before leaking existence for non-public navigations
   if (status === 'PUBLISH') {
-    // Public
+    // Public — no auth needed
   } else if (status === 'PRIVATE') {
-    if (!auth || !isEditorOrAbove(auth.role)) return errorJson('navigation not found', 404);
+    if (!auth) return errorJson('authentication required', 401);
+    if (!isEditorOrAbove(auth.role)) return errorJson('navigation not found', 404);
   } else if (status === 'DRAFT' || status === 'PENDING' || status === 'TRASH') {
-    if (!auth || (!isEditorOrAbove(auth.role) && post.authorId !== auth.userId)) {
-      return errorJson('navigation not found', 404);
+    if (!auth) return errorJson('authentication required', 401);
+    if (!isEditorOrAbove(auth.role) && post.authorId !== auth.userId) {
+      return errorJson('permission denied', 403);
     }
   } else {
     return errorJson('navigation not found', 404);

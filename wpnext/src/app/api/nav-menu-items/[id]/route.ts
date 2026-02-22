@@ -9,7 +9,7 @@ function getMetaValue(meta: any[], key: string): string {
   return m?.metaValue ?? '';
 }
 
-function serializeNavMenuItem(post: any, meta: any[] = [], termRelationships: any[] = []) {
+function serializeNavMenuItem(post: any, meta: any[] = [], termRelationships: any[] = [], context = 'view') {
   const classes = getMetaValue(meta, '_menu_item_classes');
   let classList: string[] = [];
   try {
@@ -21,9 +21,12 @@ function serializeNavMenuItem(post: any, meta: any[] = [], termRelationships: an
   const menuRel = termRelationships.find((tr: any) => tr.term?.taxonomy === 'NAV_MENU');
   const menus = menuRel?.termId ?? '';
 
+  const title: Record<string, unknown> = { rendered: post.title };
+  if (context === 'edit') title.raw = post.title;
+
   return {
     id: post.id,
-    title: { rendered: post.title },
+    title,
     url: getMetaValue(meta, '_menu_item_url'),
     type: getMetaValue(meta, '_menu_item_type') || 'custom',
     status: post.status.toLowerCase(),
@@ -48,6 +51,8 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  const { searchParams } = req.nextUrl;
+  const context = searchParams.get('context') ?? 'view';
   const auth = verifyToken(req);
   if (!auth) return errorJson('authentication required', 401);
   if (!isAdministrator(auth.role)) return errorJson('permission denied', 403);
@@ -60,9 +65,9 @@ export async function GET(
     },
   });
 
-  if (!post) return errorJson('nav menu item not found', 404);
+  if (!post) return errorJson('menu item not found', 404);
 
-  return Response.json(serializeNavMenuItem(post, post.meta, post.termRelationships));
+  return Response.json(serializeNavMenuItem(post, post.meta, post.termRelationships, context));
 }
 
 // ─── POST /api/nav-menu-items/[id] (update) ───
@@ -80,7 +85,7 @@ export async function POST(
     where: { id, type: 'NAV_MENU_ITEM' },
     include: { meta: true, termRelationships: { include: { term: true } } },
   });
-  if (!existing) return errorJson('nav menu item not found', 404);
+  if (!existing) return errorJson('menu item not found', 404);
 
   const body = await req.json();
   const updateData: Record<string, unknown> = {};
@@ -88,7 +93,10 @@ export async function POST(
   if (body.title !== undefined) updateData.title = body.title;
   if (body.description !== undefined) updateData.excerpt = body.description;
   if (body.menu_order !== undefined) updateData.menuOrder = body.menu_order;
-  if (body.parent !== undefined) updateData.parentId = body.parent;
+  if (body.parent !== undefined) {
+    const isZero = body.parent === 0 || body.parent === '0';
+    updateData.parentId = isZero ? null : body.parent;
+  }
   if (body.status !== undefined) updateData.status = body.status.toUpperCase();
 
   if (Object.keys(updateData).length > 0) {
@@ -103,7 +111,10 @@ export async function POST(
   if (body.object_id !== undefined) metaUpdates['_menu_item_object_id'] = body.object_id;
   if (body.target !== undefined) metaUpdates['_menu_item_target'] = body.target;
   if (body.attr_title !== undefined) metaUpdates['_menu_item_attr-title'] = body.attr_title;
-  if (body.parent !== undefined) metaUpdates['_menu_item_menu_item_parent'] = body.parent;
+  if (body.parent !== undefined) {
+    const isZero = body.parent === 0 || body.parent === '0';
+    metaUpdates['_menu_item_menu_item_parent'] = isZero ? '0' : String(body.parent);
+  }
 
   if (body.classes !== undefined) {
     const classesValue = Array.isArray(body.classes)
@@ -179,19 +190,13 @@ export async function DELETE(
     where: { id, type: 'NAV_MENU_ITEM' },
     include: { meta: true, termRelationships: { include: { term: true } } },
   });
-  if (!post) return errorJson('nav menu item not found', 404);
+  if (!post) return errorJson('menu item not found', 404);
 
-  if (force) {
-    const serialized = serializeNavMenuItem(post, post.meta, post.termRelationships);
-    await prisma.post.delete({ where: { id } });
-    return Response.json({ deleted: true, previous: serialized });
+  if (!force) {
+    return errorJson('menu items do not support trashing', 400);
   }
 
-  const trashed = await prisma.post.update({
-    where: { id },
-    data: { status: 'TRASH' },
-    include: { meta: true, termRelationships: { include: { term: true } } },
-  });
-
-  return Response.json(serializeNavMenuItem(trashed, trashed.meta, trashed.termRelationships));
+  const serialized = serializeNavMenuItem(post, post.meta, post.termRelationships);
+  await prisma.post.delete({ where: { id } });
+  return Response.json({ deleted: true, previous: serialized });
 }

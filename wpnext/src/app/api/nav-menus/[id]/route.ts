@@ -155,7 +155,7 @@ export async function DELETE(
   const force = searchParams.get('force');
 
   if (force !== 'true') {
-    return errorJson('nav menus do not support trashing', 400);
+    return errorJson('menus do not support trashing', 400);
   }
 
   const existing = await prisma.term.findFirst({

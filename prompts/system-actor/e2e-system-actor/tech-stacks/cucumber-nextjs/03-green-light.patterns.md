@@ -50,7 +50,7 @@ npx cucumber-js ${FEATURE_DIR}/ --tags "not @ignore"
 ### Domain Service 實作（綠燈）
 
 ```typescript
-// ${SERVICES_DIR}/configure-dns-service.ts
+// ${SRC_DIR}/services/configure-dns-service.ts
 
 export class ConfigureDNSService {
   constructor(

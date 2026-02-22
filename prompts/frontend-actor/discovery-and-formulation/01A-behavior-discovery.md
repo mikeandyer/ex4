@@ -2,8 +2,9 @@
 name: frontend-behavior-discovery
 description: Transform Frontend Event Storming into Gherkin Feature Files for browser-based E2E testing with Playwright. Each Feature represents a User Journey.
 args:
-  FEATURE_SPECS_DIR: ${SPECS_ROOT_DIR}/features
-  API_SPECS_PATH: ${BACKEND_SPECS_ROOT_DIR}/api.yml
+  # 完整路徑變數見 prompts/config.toml ([shared] + [frontend-actor])
+  # FEATURE_DIR = ${FRONTEND_FEATURES_DIR}/${DOMAIN}，例如 specs/features/frontend/dashboard
+  DOMAIN: <由使用者提供>
 input: User idea (raw text) | ${ES_SPEC_PATH} (Frontend Event Storming spec)
 output: ${FEATURE_SPECS_DIR}/${DOMAIN}/*.feature
 ---

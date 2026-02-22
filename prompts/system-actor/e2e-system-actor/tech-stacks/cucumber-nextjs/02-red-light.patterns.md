@@ -93,7 +93,7 @@ assert.strictEqual(
 ## Domain Service 介面（throw Error: Not yet implemented）
 
 ```typescript
-// ${SERVICES_DIR}/configure-dns-service.ts
+// ${SRC_DIR}/services/configure-dns-service.ts
 
 import { EventCollector } from '@/app/ports/event-collector';
 import { DNSPort } from '@/app/ports/dns-port';
