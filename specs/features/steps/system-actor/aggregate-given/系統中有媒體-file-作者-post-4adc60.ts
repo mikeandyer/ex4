@@ -1,16 +1,32 @@
 import { Given } from '@cucumber/cucumber';
 import { CustomWorld } from '@support/world';
-import { postRefToUuid, commentRefToUuid, attachmentRefToUuid, termRefToUuid } from '../helpers/post-given-helper';
+import { attachmentRefToUuid } from '../helpers/post-given-helper';
 
 Given('系統中有媒體 {string}，file {string}，作者 {string}，post {string}', async function (this: CustomWorld, param1: string, param2: string, param3: string, param4: string) {
   const explicitId = attachmentRefToUuid(param1);
-  const authorId = (await this.prisma.user.findFirst())?.id ?? this.ids.values().next().value;
+  const authorId = this.ids.get(param3) ?? (await this.prisma.user.findFirst())?.id;
   if (!authorId) throw new Error('No user exists');
+  const parentId = this.ids.get(param4) ?? param4;
+  const slug = `${param1.toLowerCase()}-${param2.replace(/\.[^/.]+$/, '')}`.replace(/\s+/g, '-');
   const post = await this.prisma.post.upsert({
     where: { id: explicitId },
-    update: { title: param4 ?? param3 ?? 'Media', slug: (param4 ?? param1).toLowerCase().replace(/\\s+/g, '-') },
-    create: { id: explicitId, authorId, title: param4 ?? param3 ?? 'Media', slug: (param4 ?? param1).toLowerCase().replace(/\\s+/g, '-'), type: 'ATTACHMENT', format: 'STANDARD', commentStatus: 'OPEN', pingStatus: 'OPEN' },
+    update: { authorId, title: param2, slug, parentId },
+    create: {
+      id: explicitId,
+      authorId,
+      title: param2,
+      slug,
+      parentId,
+      type: 'ATTACHMENT',
+      format: 'STANDARD',
+      commentStatus: 'OPEN',
+      pingStatus: 'OPEN',
+    },
+  });
+  await this.prisma.postMeta.upsert({
+    where: { postId_metaKey: { postId: post.id, metaKey: '_wp_attached_file' } },
+    update: { metaValue: param2 },
+    create: { id: crypto.randomUUID(), postId: post.id, metaKey: '_wp_attached_file', metaValue: param2 },
   });
   this.ids.set(param1, post.id);
-
 });

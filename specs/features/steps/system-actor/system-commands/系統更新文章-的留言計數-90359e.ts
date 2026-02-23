@@ -4,9 +4,11 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統更新文章 {string} 的留言計數',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, postIdRef: string) {
     const service = this.services.updatePost as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
+    const cmd: Record<string, unknown> = {
+      post_id: postIdRef != null && postIdRef !== '' ? (this.ids.get(String(postIdRef)) ?? postIdRef) : (postIdRef ?? null),
+    };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

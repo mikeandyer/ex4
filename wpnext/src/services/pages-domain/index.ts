@@ -12,6 +12,8 @@ export { RestorePageService } from './restore-page-service';
 export type { RestorePageCommand } from './restore-page-service';
 export { ForceDeletePageService } from './force-delete-page-service';
 export type { ForceDeletePageCommand } from './force-delete-page-service';
+export { ForceDeletePageRevisionService } from './force-delete-page-revision-service';
+export type { ForceDeletePageRevisionCommand, ForceDeletePageRevisionResult } from './force-delete-page-revision-service';
 export { ApplyPageQueryFiltersService } from './apply-page-query-filters-service';
 export type {
   ApplyPageQueryFiltersCommand,
@@ -42,3 +44,15 @@ export type {
   ResolvePagePasswordProtectionCommand,
   ResolvePagePasswordProtectionResult,
 } from './resolve-page-password-protection-service';
+export { GeneratePageUniqueSlugService } from './generate-page-unique-slug-service';
+export type { GeneratePageUniqueSlugCommand } from './generate-page-unique-slug-service';
+export { CreatePageAutosaveService } from './create-page-autosave-service';
+export type {
+  CreatePageAutosaveCommand,
+  CreatePageAutosaveResult,
+} from './create-page-autosave-service';
+export { ResolvePageListVisibilityService } from './resolve-page-list-visibility-service';
+export type {
+  ResolvePageListVisibilityCommand,
+  ResolvePageListVisibilityResult,
+} from './resolve-page-list-visibility-service';

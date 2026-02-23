@@ -5,8 +5,7 @@ When(
   '系統對用戶集合套用查詢篩選，slug {string}',
   async function (this: CustomWorld, param1: string) {
     const service = this.services.applyUserQueryFilters as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
-    cmd['slug'] = param1;
+    const cmd: Record<string, unknown> = { slug: param1, memo: this.memo };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

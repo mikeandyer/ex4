@@ -11,8 +11,17 @@ Given('系統中有以下導覽選單：', async function (this: CustomWorld, ta
   for (const row of rows) {
     const navIdRef = row['key'] ?? row['id'] ?? row['slug'];
     const title = row['title'] ?? row['name'] ?? 'Nav';
-    const slug = row['slug'] ?? `nav-${navIdRef}`.toLowerCase();
+    let slug = row['slug'] ?? `nav-${navIdRef}`.toLowerCase();
     const explicitId = navIdRef ? postRefToUuid(navIdRef) : crypto.randomUUID();
+
+    // Ensure unique slug (slug+type is unique)
+    for (let i = 2; ; i++) {
+      const conflict = await this.prisma.post.findUnique({
+        where: { slug_type: { slug, type: 'WP_NAVIGATION' } },
+      });
+      if (!conflict || conflict.id === explicitId) break;
+      slug = `${row['slug'] ?? `nav-${navIdRef}`.toLowerCase()}-${i}`;
+    }
 
     const nav = await this.prisma.post.upsert({
       where: { id: explicitId },

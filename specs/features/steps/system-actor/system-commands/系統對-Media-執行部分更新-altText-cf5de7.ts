@@ -5,9 +5,9 @@ import { CustomWorld } from '@support/world';
 When(
   '系統對 Media {string} 執行部分更新，altText {string}',
   async function (this: CustomWorld, param1, param2) {
-    const service = this.services.executeCommand as { execute(cmd: unknown): Promise<unknown> };
+    const service = this.services.updateMedia as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
-    cmd['Media'] = param1;
+    cmd['mediaId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
     cmd['altText'] = param2;
     try {
       const result = await service.execute(cmd);

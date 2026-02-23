@@ -1,12 +1,11 @@
 import { Then } from '@cucumber/cucumber';
+import assert from 'node:assert/strict';
 import { CustomWorld } from '@support/world';
 
-
 Then('查詢結果應包含用戶 {string}', async function (this: CustomWorld, param1: string) {
-    const result = this.lastResult as Record<string, unknown> | null;
-    if (!result) throw new Error('No query result');
-    const actual = result['total'];
-    if (param1 !== undefined && param1 !== null && String(actual) !== String(param1)) {
-      throw new Error(`Expected total to be ${param1}, got ${actual}`);
-    }
+  const result = this.lastResult as Record<string, unknown> | null;
+  if (!result) throw new Error('No query result');
+  const userIds = (result['userIds'] ?? []) as string[];
+  const expectedId = this.ids.get(param1) ?? param1;
+  assert.ok(userIds.includes(expectedId), `Expected userIds to contain ${param1} (${expectedId}), got ${JSON.stringify(userIds)}`);
 });

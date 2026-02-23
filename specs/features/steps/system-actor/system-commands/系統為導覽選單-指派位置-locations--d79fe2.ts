@@ -4,9 +4,11 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統為導覽選單 {string} 指派位置，locations [{string}]',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, param1, param2) {
     const service = this.services.assignNavMenuLocations as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
+    cmd['menuId'] = this.ids.get(String(param1)) ?? param1;
+    cmd['locations'] = [param2];
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

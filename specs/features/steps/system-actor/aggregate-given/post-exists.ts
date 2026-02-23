@@ -38,6 +38,21 @@ Given(
 
     const explicitId = postRefToUuid(postIdRef);
     const data = toPrismaPostData(authorId, attrs, this.ids) as Record<string, unknown>;
+    const postType = (data.type as string) ?? 'POST';
+
+    // Ensure unique slug when creating (slug+type is unique)
+    const existingById = await this.prisma.post.findUnique({ where: { id: explicitId } });
+    if (!existingById) {
+      let slug = (data.slug as string) ?? 'untitled';
+      for (let i = 2; ; i++) {
+        const conflict = await this.prisma.post.findUnique({
+          where: { slug_type: { slug, type: postType as any } },
+        });
+        if (!conflict) break;
+        slug = `${(data.slug as string) ?? 'untitled'}-${i}`;
+      }
+      data.slug = slug;
+    }
 
     const post = await this.prisma.post.upsert({
       where: { id: explicitId },
@@ -86,6 +101,19 @@ Given(
           },
         });
       }
+    }
+
+    if (attrs.comment_count != null) {
+      await this.prisma.postMeta.upsert({
+        where: { postId_metaKey: { postId: post.id, metaKey: 'comment_count' } },
+        update: { metaValue: String(attrs.comment_count) },
+        create: {
+          id: crypto.randomUUID(),
+          postId: post.id,
+          metaKey: 'comment_count',
+          metaValue: String(attrs.comment_count),
+        },
+      });
     }
   },
 );

@@ -3,10 +3,12 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統查詢字型集合 {string}，requesterId 為匿名，requesterRole {string}',
-  async function (this: CustomWorld, param1: string) {
+  async function (this: CustomWorld, param1: string, param2: string) {
     const service = this.services.queryFontCollection as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
-    cmd['requesterRole'] = param1;
+    cmd['slug'] = param1;
+    cmd['requesterId'] = null;
+    cmd['requesterRole'] = param2;
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

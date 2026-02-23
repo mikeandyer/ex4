@@ -1,2 +1,10 @@
 export { InsertTagRecordService } from './insert-tag-record-service';
 export type { InsertTagRecordCommand, InsertTagRecordResult } from './insert-tag-record-service';
+export { UpdateTagService } from './update-tag-service';
+export type { UpdateTagCommand, UpdateTagResult } from './update-tag-service';
+export { ForceDeleteTagService } from './force-delete-tag-service';
+export type { ForceDeleteTagCommand, ForceDeleteTagResult } from './force-delete-tag-service';
+export { GenerateTagUniqueSlugService } from './generate-tag-unique-slug-service';
+export type { GenerateTagUniqueSlugCommand } from './generate-tag-unique-slug-service';
+export { ApplyTagQueryFiltersService } from './apply-tag-query-filters-service';
+export type { ApplyTagQueryFiltersCommand, ApplyTagQueryFiltersResult } from './apply-tag-query-filters-service';

@@ -5,9 +5,7 @@ When(
   '系統對導覽選單集合執行分頁，page {int}，per_page {int}',
   async function (this: CustomWorld, param1: string, param2: string) {
     const service = this.services.paginateNavMenuCollection as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
-    cmd['int'] = param1;
-    cmd['int'] = param2;
+    const cmd: Record<string, unknown> = { page: param1, per_page: param2 };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

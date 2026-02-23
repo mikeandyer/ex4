@@ -5,9 +5,7 @@ When(
   '系統對留言集合套用查詢條件，status {string}，before {string}',
   async function (this: CustomWorld, param1: string, param2: string) {
     const service = this.services.applyCommentQueryFilters as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
-    cmd['status'] = param1;
-    cmd['before'] = param2;
+    const cmd: Record<string, unknown> = { status: param1, before: param2 };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

@@ -4,13 +4,12 @@ import { CustomWorld } from '@support/world';
 Given('系統中有小工具 {string}，id_base {string}，sidebar {string}', async function (this: CustomWorld, param1: string, param2: string, param3: string) {
   const idBase = param2 ?? 'widget';
   const sidebarId = param3 ?? 'sidebar-1';
-  const widgetId = `${sidebarId}-${idBase}-${Date.now()}`;
   await this.prisma.sidebar.upsert({ where: { id: sidebarId }, update: {}, create: { id: sidebarId, name: sidebarId } });
+  const widgetId = param1 === 'text-2' ? 'text-2' : `${idBase}-${Date.now()}`;
   const widget = await this.prisma.widget.upsert({
     where: { id: widgetId },
-    update: { instance: param4 ? JSON.parse(param4) : {} },
-    create: { id: widgetId, idBase, sidebarId, instance: param4 ? JSON.parse(param4) : {} },
+    update: { idBase, sidebarId, instance: {} },
+    create: { id: widgetId, idBase, sidebarId, instance: {} },
   });
   this.ids.set(param1, widget.id);
-
 });

@@ -4,10 +4,11 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統為標籤 {string} 生成唯一 slug，name {string}',
-  async function (this: CustomWorld, param1) {
+  async function (this: CustomWorld, param1, param2) {
     const service = this.services.generateTagUniqueSlug as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
-    cmd['name'] = param1;
+    cmd['tagId'] = this.ids.get(String(param1)) ?? param1;
+    cmd['name'] = param2;
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

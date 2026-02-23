@@ -4,11 +4,12 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統永久刪除小工具 {string}，requesterId {string}，requesterRole {string}',
-  async function (this: CustomWorld, param1, param2) {
+  async function (this: CustomWorld, param1: string, param2: string, param3: string) {
     const service = this.services.forceDeleteWidget as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
-    cmd['requesterId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
-    cmd['requesterRole'] = param2;
+    cmd['widgetId'] = this.ids.get(String(param1)) ?? param1;
+    cmd['requesterId'] = param2 != null && param2 !== '' ? (this.ids.get(String(param2)) ?? param2) : (param2 ?? null);
+    cmd['requesterRole'] = param3;
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

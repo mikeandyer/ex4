@@ -5,7 +5,7 @@ Then('用戶 {string} 的 locale 應為 {string}', async function (this: CustomW
     const id = this.ids.get(param1) ?? param1;
     const record = await this.prisma.user.findUnique({ where: { id } });
     if (!record) throw new Error(`User ${param1} not found`);
-    const actual = (record as Record<string, unknown>)['locale'];
+    const actual = (record as Record<string, unknown>)['locale'] ?? '';
     if (String(actual) !== String(param2)) {
       throw new Error(`Expected locale to be ${param2}, got ${actual}`);
     }

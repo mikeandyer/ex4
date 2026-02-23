@@ -1,17 +1,9 @@
 import { Given } from '@cucumber/cucumber';
 import { CustomWorld } from '@support/world';
-import { postRefToUuid, commentRefToUuid, attachmentRefToUuid, termRefToUuid } from '../helpers/post-given-helper';
 
 Given('範本 {string} 無修訂版本', async function (this: CustomWorld, param1: string) {
   const parentId = this.ids.get(param1) ?? param1;
-  const authorId = (await this.prisma.user.findFirst())?.id;
-  if (!authorId) throw new Error('No user exists');
-  const revId = postRefToUuid(param2 ?? 'rev-1');
-  await this.prisma.post.upsert({
-    where: { id: revId },
-    update: { parentId, type: 'REVISION' },
-    create: { id: revId, authorId, parentId, title: 'Revision', slug: 'rev', type: 'REVISION', format: 'STANDARD', commentStatus: 'OPEN', pingStatus: 'OPEN' },
+  await this.prisma.post.deleteMany({
+    where: { parentId, type: 'REVISION' },
   });
-  this.ids.set(param2, revId);
-
 });

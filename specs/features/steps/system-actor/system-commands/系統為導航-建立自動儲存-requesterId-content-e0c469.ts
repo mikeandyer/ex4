@@ -4,11 +4,12 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統為導航 {string} 建立自動儲存，requesterId {string}，content {string}',
-  async function (this: CustomWorld, param1, param2) {
+  async function (this: CustomWorld, param1, param2, param3) {
     const service = this.services.createNavigationAutosave as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
-    cmd['requesterId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
-    cmd['content'] = param2;
+    cmd['navigationId'] = this.ids.get(String(param1)) ?? param1;
+    cmd['requesterId'] = param2 != null && param2 !== '' ? (this.ids.get(String(param2)) ?? param2) : (param2 ?? null);
+    cmd['content'] = param3;
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

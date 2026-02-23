@@ -3,10 +3,10 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統對文章 {string} 的修訂版本套用查詢條件，search {string}',
-  async function (this: CustomWorld, param1: string) {
+  async function (this: CustomWorld, param1: string, param2: string) {
     const service = this.services.applyPostRevisionQueryFilters as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
-    cmd['search'] = param1;
+    const postId = this.ids.get(param1) ?? param1;
+    const cmd: Record<string, unknown> = { postId, search: param2 };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

@@ -13,7 +13,13 @@ Then(
       status: () => page.status,
       title: () => page.title,
       parent: () => (page.parentId === null ? '0' : this.ids.get(page.parentId) ?? page.parentId),
-      featured_media: () => page.featuredMediaId ?? '',
+      featured_media: () => {
+        if (!page.featuredMediaId) return '0';
+        for (const [ref, id] of this.ids) {
+          if (id === page.featuredMediaId) return ref;
+        }
+        return page.featuredMediaId;
+      },
       menu_order: () => page.menuOrder,
       template: () => page.template,
       'content protected': () => (page.password !== null && page.password !== '' ? 'true' : 'false'),

@@ -3,9 +3,9 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統對導覽選單集合套用查詢條件，exclude [{string}]',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, param1: string) {
     const service = this.services.applyNavMenuQueryFilters as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
+    const cmd: Record<string, unknown> = { exclude: [this.ids.get(param1) ?? param1] };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

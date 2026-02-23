@@ -1,0 +1,5758 @@
+[
+  {
+    "description": "",
+    "elements": [
+      {
+        "description": "",
+        "id": "updatepostcommentcount;前置（狀態）--文章必須存在;文章不存在時操作失敗",
+        "keyword": "Example",
+        "line": 13,
+        "name": "文章不存在時操作失敗",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 3724083
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 340523916
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 14,
+            "name": "系統更新文章 \"POST-NONEXISTENT\" 的留言計數",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統更新文章-的留言計數-90359e.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 15002458
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 15,
+            "name": "操作失敗",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/failure.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 292332
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 6086306833
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "updatepostcommentcount;前置（參數）--post_id-為必要參數;未指定-post_id-時操作失敗",
+        "keyword": "Example",
+        "line": 19,
+        "name": "未指定 post_id 時操作失敗",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 2413584
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 41611625
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 20,
+            "name": "系統更新文章 \"\" 的留言計數",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統更新文章-的留言計數-90359e.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 387833
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 21,
+            "name": "操作失敗",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/failure.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 238333
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 4507829250
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "updatepostcommentcount;後置（狀態）--文章的-comment_count-應更新為正確的留言數量;新增留言後-comment_count-遞增",
+        "keyword": "Example",
+        "line": 27,
+        "name": "新增留言後 comment_count 遞增",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1778958
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 40964375
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 28,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"，comment_count 5",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 183749833
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 29,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-7ad994.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 54943457
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 30,
+            "name": "系統更新文章 \"POST-001\" 的留言計數",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統更新文章-的留言計數-90359e.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 180247415
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 31,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 128959
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 32,
+            "name": "文章 \"POST-001\" 的 comment_count 應為 6",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/文章-的-comment_count-應為-ca68b7.ts:4"
+            },
+            "result": {
+              "status": "failed",
+              "duration": 5084500,
+              "error_message": "Error: Expected comment_count to be 6, got 1\n    at CustomWorld.<anonymous> (/Users/mikeou/works/ex4-wprebuild/specs/features/steps/system-actor/aggregate-then/文章-的-comment_count-應為-ca68b7.ts:13:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 8228615833
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      }
+    ],
+    "id": "updatepostcommentcount",
+    "line": 1,
+    "keyword": "Feature",
+    "name": "UpdatePostCommentCount",
+    "tags": [],
+    "uri": "../specs/features/api-endpoint/comments/domain-services/update-post-comment-count.feature"
+  },
+  {
+    "description": "",
+    "elements": [
+      {
+        "description": "",
+        "id": "updatemenulocations;前置（狀態）--導覽選單必須存在;導覽選單不存在時操作失敗",
+        "keyword": "Example",
+        "line": 17,
+        "name": "導覽選單不存在時操作失敗",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1185500
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 6560042
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "description"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "primary",
+                      "主要導覽"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "secondary",
+                      "次要導覽"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "footer",
+                      "頁尾導覽"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "And ",
+            "line": 7,
+            "name": "佈景主題已註冊以下選單位置：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/佈景主題已註冊以下選單位置-838a53.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 111951916
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 18,
+            "name": "系統更新導覽選單 \"MENU-NONEXISTENT\" 的位置指派，locations [\"primary\"]",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統更新導覽選單-的位置指派-locations--b73281.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 42962040
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 19,
+            "name": "操作失敗",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/failure.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 55958
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 20,
+            "name": "錯誤訊息應為 \"nav menu not found\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/error-message.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 571167
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 5689805415
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "updatemenulocations;前置（參數）--locations-為選填且每個值需為已註冊的選單位置-slug;無效的位置-slug-時操作失敗",
+        "keyword": "Example",
+        "line": 24,
+        "name": "無效的位置 slug 時操作失敗",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 2031917
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 72631583
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "description"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "primary",
+                      "主要導覽"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "secondary",
+                      "次要導覽"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "footer",
+                      "頁尾導覽"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "And ",
+            "line": 7,
+            "name": "佈景主題已註冊以下選單位置：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/佈景主題已註冊以下選單位置-838a53.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 39899540
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 25,
+            "name": "系統中有導覽選單 \"MENU-001\"，name \"主選單\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有導覽選單-name-2724c6.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 17764374
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 26,
+            "name": "系統更新導覽選單 \"MENU-001\" 的位置指派，locations [\"nonexistent\"]",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統更新導覽選單-的位置指派-locations--b73281.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 6943707
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 27,
+            "name": "操作失敗",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/failure.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 58958
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 6860821332
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "updatemenulocations;後置（狀態）--指定-locations-時應先解除所有舊指派再設定新的位置指派;取代語義更新位置指派",
+        "keyword": "Example",
+        "line": 33,
+        "name": "取代語義更新位置指派",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 600665
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 7217749
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "description"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "primary",
+                      "主要導覽"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "secondary",
+                      "次要導覽"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "footer",
+                      "頁尾導覽"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "And ",
+            "line": 7,
+            "name": "佈景主題已註冊以下選單位置：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/佈景主題已註冊以下選單位置-838a53.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 36799332
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 34,
+            "name": "系統中有導覽選單 \"MENU-001\"，name \"主選單\"，locations [\"primary\"]",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有導覽選單-name-locations--d8d417.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 186567624
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 35,
+            "name": "系統更新導覽選單 \"MENU-001\" 的位置指派，locations [\"secondary\", \"footer\"]",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統更新導覽選單-的位置指派-locations---7da870.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 170630667
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 36,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 58040
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 37,
+            "name": "導覽選單 \"MENU-001\" 的 locations 應包含 \"secondary\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/導覽選單-的-locations-應包含-185d15.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 5519333
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 38,
+            "name": "導覽選單 \"MENU-001\" 的 locations 應包含 \"footer\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/導覽選單-的-locations-應包含-185d15.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 4637624
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 39,
+            "name": "導覽選單 \"MENU-001\" 的 locations 不應包含 \"primary\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/導覽選單-的-locations-不應包含-ae63b2.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 4367207
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 5787257457
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "updatemenulocations;後置（狀態）--未指定-locations-時不進行位置指派操作;未指定-locations-時保持不變",
+        "keyword": "Example",
+        "line": 43,
+        "name": "未指定 locations 時保持不變",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 2606791
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 35471166
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "description"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "primary",
+                      "主要導覽"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "secondary",
+                      "次要導覽"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "footer",
+                      "頁尾導覽"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "And ",
+            "line": 7,
+            "name": "佈景主題已註冊以下選單位置：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/佈景主題已註冊以下選單位置-838a53.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 56373999
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 44,
+            "name": "系統中有導覽選單 \"MENU-001\"，name \"主選單\"，locations [\"primary\"]",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有導覽選單-name-locations--d8d417.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 184567166
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 45,
+            "name": "系統更新導覽選單 \"MENU-001\" 的位置指派，locations 未提供",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統更新導覽選單-的位置指派-locations-未提供-ab7d01.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 6333417
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 46,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 131915
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 47,
+            "name": "導覽選單 \"MENU-001\" 的 locations 應包含 \"primary\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/導覽選單-的-locations-應包含-185d15.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 7251415
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 6950216792
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      }
+    ],
+    "id": "updatemenulocations",
+    "line": 1,
+    "keyword": "Feature",
+    "name": "UpdateMenuLocations",
+    "tags": [],
+    "uri": "../specs/features/api-endpoint/nav-menus/domain-services/update-menu-locations.feature"
+  },
+  {
+    "description": "",
+    "elements": [
+      {
+        "description": "",
+        "id": "applysettingsupdate;前置（參數）--至少須提供一個要更新的設定欄位;提供-title-進行部分更新",
+        "keyword": "Example",
+        "line": 12,
+        "name": "提供 title 進行部分更新",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 2246624
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 182713499
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "key",
+                      "value"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "title",
+                      "My WordPress Site"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 13,
+            "name": "系統中有以下網站設定：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有以下網站設定-cd5ada.ts:4"
+            },
+            "result": {
+              "status": "failed",
+              "duration": 292874,
+              "error_message": "Error: DataTable must have key and value columns\n    at CustomWorld.<anonymous> (/Users/mikeou/works/ex4-wprebuild/specs/features/steps/system-actor/aggregate-given/系統中有以下網站設定-cd5ada.ts:9:41)"
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 16,
+            "name": "系統對網站設定執行部分更新，title \"New Site Title\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對網站設定執行部分更新-title-327921.ts:5"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 17,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 8297425125
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applysettingsupdate;後置（狀態）--僅請求中提供的欄位被更新，未提供的欄位保持原值;僅更新-title，其餘欄位保持不變",
+        "keyword": "Example",
+        "line": 23,
+        "name": "僅更新 title，其餘欄位保持不變",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 3895667
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 52457459
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "key",
+                      "value"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "title",
+                      "My WordPress Site"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "description",
+                      "Just another site"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 24,
+            "name": "系統中有以下網站設定：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有以下網站設定-cd5ada.ts:4"
+            },
+            "result": {
+              "status": "failed",
+              "duration": 325040,
+              "error_message": "Error: DataTable must have key and value columns\n    at CustomWorld.<anonymous> (/Users/mikeou/works/ex4-wprebuild/specs/features/steps/system-actor/aggregate-given/系統中有以下網站設定-cd5ada.ts:9:41)"
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 28,
+            "name": "系統對網站設定執行部分更新，title \"New Site Title\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對網站設定執行部分更新-title-327921.ts:5"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 29,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 30,
+            "name": "SiteSettings 的 title 應為 \"New Site Title\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/SiteSettings-的-title-應為-817e59.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 31,
+            "name": "SiteSettings 的 description 應為 \"Just another site\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/SiteSettings-的-description-應為-689620.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 6867730624
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applysettingsupdate;後置（狀態）--可同時更新多個欄位;同時更新-title-與-description",
+        "keyword": "Example",
+        "line": 35,
+        "name": "同時更新 title 與 description",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1021500
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 107158125
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "key",
+                      "value"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "title",
+                      "My WordPress Site"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "description",
+                      "Just another site"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 36,
+            "name": "系統中有以下網站設定：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有以下網站設定-cd5ada.ts:4"
+            },
+            "result": {
+              "status": "failed",
+              "duration": 179708,
+              "error_message": "Error: DataTable must have key and value columns\n    at CustomWorld.<anonymous> (/Users/mikeou/works/ex4-wprebuild/specs/features/steps/system-actor/aggregate-given/系統中有以下網站設定-cd5ada.ts:9:41)"
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 40,
+            "name": "系統對網站設定執行部分更新，title \"New Title\"，description \"New Tagline\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對網站設定執行部分更新-title-description-0adad9.ts:5"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 41,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 42,
+            "name": "SiteSettings 的 title 應為 \"New Title\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/SiteSettings-的-title-應為-817e59.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 43,
+            "name": "SiteSettings 的 description 應為 \"New Tagline\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/SiteSettings-的-description-應為-689620.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 7185953540
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applysettingsupdate;後置（狀態）--site_logo-設為-0-時表示清除網站-logo;清除網站-logo",
+        "keyword": "Example",
+        "line": 47,
+        "name": "清除網站 Logo",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 934374
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 61176791
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "key",
+                      "value"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "site_logo",
+                      "42"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 48,
+            "name": "系統中有以下網站設定：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有以下網站設定-cd5ada.ts:4"
+            },
+            "result": {
+              "status": "failed",
+              "duration": 130665,
+              "error_message": "Error: DataTable must have key and value columns\n    at CustomWorld.<anonymous> (/Users/mikeou/works/ex4-wprebuild/specs/features/steps/system-actor/aggregate-given/系統中有以下網站設定-cd5ada.ts:9:41)"
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 51,
+            "name": "系統對網站設定執行部分更新，site_logo 0",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對網站設定執行部分更新-site_logo-c98050.ts:5"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 52,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 53,
+            "name": "SiteSettings 的 site_logo 應為 0",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/SiteSettings-的-site_logo-應為-482898.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 7588540750
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applysettingsupdate;後置（狀態）--site_icon-設為-0-時表示清除網站圖示;清除網站圖示",
+        "keyword": "Example",
+        "line": 57,
+        "name": "清除網站圖示",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1234957
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 50983166
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "key",
+                      "value"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "site_icon",
+                      "55"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 58,
+            "name": "系統中有以下網站設定：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有以下網站設定-cd5ada.ts:4"
+            },
+            "result": {
+              "status": "failed",
+              "duration": 242417,
+              "error_message": "Error: DataTable must have key and value columns\n    at CustomWorld.<anonymous> (/Users/mikeou/works/ex4-wprebuild/specs/features/steps/system-actor/aggregate-given/系統中有以下網站設定-cd5ada.ts:9:41)"
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 61,
+            "name": "系統對網站設定執行部分更新，site_icon 0",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對網站設定執行部分更新-site_icon-749b14.ts:5"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 62,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 63,
+            "name": "SiteSettings 的 site_icon 應為 0",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/SiteSettings-的-site_icon-應為-5426ab.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 7265712958
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applysettingsupdate;後置（狀態）--更新完成後回傳完整的設定物件;更新後回傳包含所有欄位的設定物件",
+        "keyword": "Example",
+        "line": 67,
+        "name": "更新後回傳包含所有欄位的設定物件",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1045500
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 24248959
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "key",
+                      "value"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "title",
+                      "My WordPress Site"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "description",
+                      "Just another site"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "timezone",
+                      "UTC"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 68,
+            "name": "系統中有以下網站設定：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有以下網站設定-cd5ada.ts:4"
+            },
+            "result": {
+              "status": "failed",
+              "duration": 239916,
+              "error_message": "Error: DataTable must have key and value columns\n    at CustomWorld.<anonymous> (/Users/mikeou/works/ex4-wprebuild/specs/features/steps/system-actor/aggregate-given/系統中有以下網站設定-cd5ada.ts:9:41)"
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 73,
+            "name": "系統對網站設定執行部分更新，timezone \"Asia/Taipei\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對網站設定執行部分更新-timezone-18e835.ts:5"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 74,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 75,
+            "name": "查詢結果的 title 應為 \"My WordPress Site\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/readmodel-then/result-field-value.ts:18"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 76,
+            "name": "查詢結果的 description 應為 \"Just another site\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/readmodel-then/result-field-value.ts:18"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 77,
+            "name": "查詢結果的 timezone 應為 \"Asia/Taipei\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/readmodel-then/result-field-value.ts:18"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 8898749332
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      }
+    ],
+    "id": "applysettingsupdate",
+    "line": 1,
+    "keyword": "Feature",
+    "name": "ApplySettingsUpdate",
+    "tags": [],
+    "uri": "../specs/features/api-endpoint/settings/domain-services/apply-settings-update.feature"
+  },
+  {
+    "description": "",
+    "elements": [
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;前置（狀態）--留言必須存在;留言不存在時操作失敗",
+        "keyword": "Example",
+        "line": 13,
+        "name": "留言不存在時操作失敗",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1136708
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 96639208
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 14,
+            "name": "系統對留言 \"COMMENT-NONEXISTENT\" 執行部分更新，content \"Updated\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-content-75ce5e.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 119497499
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 15,
+            "name": "操作失敗",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/failure.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 133708
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 9879293750
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;前置（參數）--author_email-若提供需為有效-email-格式;無效-email-格式時操作失敗",
+        "keyword": "Example",
+        "line": 19,
+        "name": "無效 email 格式時操作失敗",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 671124
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 152307666
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 20,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 115445792
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 21,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-author-d67a2f.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 126140917
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 22,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，author_email \"invalid-email\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-author_email-fa8923.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2811916
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 23,
+            "name": "操作失敗",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/failure.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 64582
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 7101514834
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;前置（參數）--author_url-若提供需為有效-url-格式;無效-url-格式時操作失敗",
+        "keyword": "Example",
+        "line": 27,
+        "name": "無效 URL 格式時操作失敗",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1157291
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 16449584
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 28,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 7105291
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 29,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-author-d67a2f.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 98823417
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 30,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，author_url \"not-a-url\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-author_url-c11591.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2730750
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 31,
+            "name": "操作失敗",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/failure.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 61165
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 6650878957
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;前置（參數）--status-若提供必須為-approve、hold、spam-或-trash-之一;無效-status-時操作失敗",
+        "keyword": "Example",
+        "line": 35,
+        "name": "無效 status 時操作失敗",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1167083
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 95993084
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 36,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 76294374
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 37,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-author-d67a2f.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 19723417
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 38,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，status \"invalid_status\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-status-61baf6.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2123374
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 39,
+            "name": "操作失敗",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/failure.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 99916
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 9722358584
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;後置（狀態）--僅請求中提供的欄位被更新未提供的欄位保持原值;僅更新-content-時-status-保持不變",
+        "keyword": "Example",
+        "line": 45,
+        "name": "僅更新 content 時 status 保持不變",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1130708
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 278224667
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 46,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 123342499
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 47,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"，content \"Original\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-content-author-e14dc7.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 25910583
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 48,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，content \"Updated content\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-content-75ce5e.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 103453417
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 49,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 60457
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 50,
+            "name": "留言 \"COMMENT-001\" 的 content.raw 應為 \"Updated content\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/留言-的-contentraw-應為-a4edea.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 4445875
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 51,
+            "name": "留言 \"COMMENT-001\" 的 status 應為 \"approve\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/留言-的-status-應為-96bf8b.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 10421624
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 6533255457
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;後置（狀態）--指定-content-時留言內容應更新為指定值;更新留言內容",
+        "keyword": "Example",
+        "line": 55,
+        "name": "更新留言內容",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 524166
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 61581292
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 56,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 39529041
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 57,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"，content \"Old content\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-content-author-e14dc7.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 19289125
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 58,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，content \"New content\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-content-75ce5e.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 6531707
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 59,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 56500
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 60,
+            "name": "留言 \"COMMENT-001\" 的 content.raw 應為 \"New content\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/留言-的-contentraw-應為-a4edea.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 7185792
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 4921122417
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;後置（狀態）--指定-status-時留言狀態應更新為指定值;從-approve-更新為-hold",
+        "keyword": "Example",
+        "line": 64,
+        "name": "從 approve 更新為 hold",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 2066582
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 365345916
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 65,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 60231624
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 66,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-author-d67a2f.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 22238332
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 67,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，status \"hold\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-status-61baf6.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 19434792
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 68,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 98834
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 69,
+            "name": "留言 \"COMMENT-001\" 的 status 應為 \"hold\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/留言-的-status-應為-96bf8b.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 6925583
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 7135240583
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;後置（狀態）--指定-status-時留言狀態應更新為指定值;標記為-spam",
+        "keyword": "Example",
+        "line": 71,
+        "name": "標記為 spam",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1783541
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 72144041
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 72,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 26467834
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 73,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-author-d67a2f.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 21159708
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 74,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，status \"spam\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-status-61baf6.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 7617041
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 75,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 72249
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 76,
+            "name": "留言 \"COMMENT-001\" 的 status 應為 \"spam\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/留言-的-status-應為-96bf8b.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2657333
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 8983275125
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;後置（狀態）--指定-author_name-時作者名稱應更新為指定值;更新作者名稱",
+        "keyword": "Example",
+        "line": 80,
+        "name": "更新作者名稱",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 515334
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 25786208
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 81,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 26225333
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 82,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"，author_name \"Old Name\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-author_name-auth-334bd7.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 15521417
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 83,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，author_name \"New Name\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-author_name-b2b024.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 25740207
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 84,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 67416
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 85,
+            "name": "留言 \"COMMENT-001\" 的 author_name 應為 \"New Name\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/留言-的-author_name-應為-6929f7.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2640374
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 13675232374
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;後置（狀態）--指定-author_email-時作者-email-應更新為指定值;更新作者-email",
+        "keyword": "Example",
+        "line": 89,
+        "name": "更新作者 email",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1123833
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 50332166
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 90,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 526498166
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 91,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-author-d67a2f.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 18565708
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 92,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，author_email \"new@example.com\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-author_email-fa8923.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 15131708
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 93,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 63290
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 94,
+            "name": "留言 \"COMMENT-001\" 的 author_email 應為 \"new@example.com\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/留言-的-author_email-應為-49d9c7.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 21610540
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 12395583459
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;後置（狀態）--指定-date-時留言日期應更新為指定值;更新留言日期",
+        "keyword": "Example",
+        "line": 98,
+        "name": "更新留言日期",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 2879709
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 29162874
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 99,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 25358459
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 100,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-author-d67a2f.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 72944583
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 101,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，date \"2025-06-15T12:00:00\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-date-2c5966.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 16515458
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 102,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 175250
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 103,
+            "name": "留言 \"COMMENT-001\" 的 date 應為 \"2025-06-15T12:00:00\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/留言-的-date-應為-c6822a.ts:4"
+            },
+            "result": {
+              "status": "failed",
+              "duration": 3812832,
+              "error_message": "Error: Expected date to be 2025-06-15T12:00:00, got 2025-06-15T04:00:00.000Z\n    at CustomWorld.<anonymous> (/Users/mikeou/works/ex4-wprebuild/specs/features/steps/system-actor/aggregate-then/留言-的-date-應為-c6822a.ts:13:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 5564743500
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;後置（狀態）--指定-meta-時自訂中繼資料應更新為指定值;更新留言中繼資料",
+        "keyword": "Example",
+        "line": 107,
+        "name": "更新留言中繼資料",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 565583
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 13297041
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 108,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 130438832
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 109,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-author-d67a2f.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 28580207
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "key",
+                      "value"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "custom_key",
+                      "new_value"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "When ",
+            "line": 110,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，meta：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-meta-73e3fb.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 40371249
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 113,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 56333
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 114,
+            "name": "留言 \"COMMENT-001\" 的 meta \"custom_key\" 應為 \"new_value\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/留言-的-meta-應為-1ae7de.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 8084249
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 10969448417
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;後置（狀態）--可同時更新多個欄位;同時更新-content-和-status",
+        "keyword": "Example",
+        "line": 118,
+        "name": "同時更新 content 和 status",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 2333666
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 124962083
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 119,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 49182499
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 120,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"hold\"，content \"Old content\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-content-author-e14dc7.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 32586292
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 121,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，content \"New content\"，status \"approve\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-content-status-5cf9ef.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 75782875
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 122,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 68167
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 123,
+            "name": "留言 \"COMMENT-001\" 的 content.raw 應為 \"New content\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/留言-的-contentraw-應為-a4edea.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 1285333
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 124,
+            "name": "留言 \"COMMENT-001\" 的 status 應為 \"approve\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/留言-的-status-應為-96bf8b.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 899292
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 4525101542
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applycommentpartialupdate;後置（狀態）--post、author、type-不可透過更新修改;嘗試更新-post-欄位不生效",
+        "keyword": "Example",
+        "line": 128,
+        "name": "嘗試更新 post 欄位不生效",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1776209
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "EDITOR"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Bob",
+                      "AUTHOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 31416166
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 129,
+            "name": "系統中有文章 \"POST-001\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 69817083
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 130,
+            "name": "系統中有文章 \"POST-002\"，作者 \"Alice\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/post-exists.ts:10"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 11662750
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 131,
+            "name": "系統中有留言 \"COMMENT-001\"，post \"POST-001\"，status \"approve\"，author \"Bob\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有留言-post-status-author-d67a2f.ts:12"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 72699790
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 132,
+            "name": "系統對留言 \"COMMENT-001\" 執行部分更新，content \"Updated\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對留言-執行部分更新-content-75ce5e.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 12585125
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 133,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 89708
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 134,
+            "name": "留言 \"COMMENT-001\" 的 post 應為 \"POST-001\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/留言-的-post-應為-f928ca.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 3183958
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 10224190041
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      }
+    ],
+    "id": "applycommentpartialupdate",
+    "line": 1,
+    "keyword": "Feature",
+    "name": "ApplyCommentPartialUpdate",
+    "tags": [],
+    "uri": "../specs/features/api-endpoint/comments/domain-services/apply-comment-partial-update.feature"
+  },
+  {
+    "description": "",
+    "elements": [
+      {
+        "description": "",
+        "id": "insertuserrecord;前置（參數）--username-與-email-為必要寫入欄位;提供基本必填欄位建立用戶成功",
+        "keyword": "Example",
+        "line": 12,
+        "name": "提供基本必填欄位建立用戶成功",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1837832
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 9262083
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 13,
+            "name": "系統對用戶執行建立，username \"john\"，email \"john@example.com\"，password \"secret123\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶執行建立-username-email-password-4769ce.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 13488207
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 14,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 60375
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 6438010249
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "insertuserrecord;後置（狀態）--id-應由系統自動產生;建立用戶後-id-由系統自動產生",
+        "keyword": "Example",
+        "line": 20,
+        "name": "建立用戶後 id 由系統自動產生",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 2492791
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2226457
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 21,
+            "name": "系統對用戶執行建立，username \"john\"，email \"john@example.com\"，password \"secret123\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶執行建立-username-email-password-4769ce.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 3213041
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 22,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 96125
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 23,
+            "name": "用戶 \"john\" 的 id 不為空",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-id-不為空-1b213a.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 1511790
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 17374337208
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "insertuserrecord;後置（狀態）--password-應經雜湊後儲存;建立用戶後密碼以雜湊值儲存",
+        "keyword": "Example",
+        "line": 27,
+        "name": "建立用戶後密碼以雜湊值儲存",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 3189458
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 35262624
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 28,
+            "name": "系統對用戶執行建立，username \"john\"，email \"john@example.com\"，password \"secret123\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶執行建立-username-email-password-4769ce.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 8131292
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 29,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 105750
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 30,
+            "name": "用戶 \"john\" 的 password_hash 不為空",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-password_hash-不為空-1e1eee.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 11680208
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 31,
+            "name": "用戶 \"john\" 的 password_hash 不等於 \"secret123\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-password_hash-不等於-373039.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 3893332
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 8291549249
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "insertuserrecord;後置（狀態）--roles-未指定時應預設為-subscriber;未指定角色時預設為-subscriber",
+        "keyword": "Example",
+        "line": 35,
+        "name": "未指定角色時預設為 subscriber",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 537334
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 27622625
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 36,
+            "name": "系統對用戶執行建立，username \"john\"，email \"john@example.com\"，password \"secret123\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶執行建立-username-email-password-4769ce.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 20006125
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 37,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 121832
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 38,
+            "name": "用戶 \"john\" 的 roles 應為 [\"subscriber\"]",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-roles-應為--2650a9.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 9166666
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 9865250125
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "insertuserrecord;後置（狀態）--roles-指定時應為指定值;指定角色為-editor",
+        "keyword": "Example",
+        "line": 42,
+        "name": "指定角色為 editor",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 2007792
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 114832792
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 43,
+            "name": "系統對用戶執行建立，username \"john\"，email \"john@example.com\"，password \"secret123\"，roles [\"editor\"]",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶執行建立-username-email-password-r-0416a4.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 10586999
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 44,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 59707
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 45,
+            "name": "用戶 \"john\" 的 roles 應為 [\"editor\"]",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-roles-應為--2650a9.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2489707
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 10850556041
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "insertuserrecord;後置（狀態）--slug-未提供時應自動從-username-產生;自動從-username-產生-slug",
+        "keyword": "Example",
+        "line": 49,
+        "name": "自動從 username 產生 slug",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1767792
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 5231082
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 50,
+            "name": "系統對用戶執行建立，username \"john\"，email \"john@example.com\"，password \"secret123\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶執行建立-username-email-password-4769ce.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 14467042
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 51,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 108708
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 52,
+            "name": "用戶 \"john\" 的 slug 應為 \"john\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-slug-應為-8496e5.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 12278083
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 18301954374
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "insertuserrecord;後置（狀態）--slug-碰撞時應自動加數字後綴;slug-碰撞時自動加--2-後綴",
+        "keyword": "Example",
+        "line": 56,
+        "name": "slug 碰撞時自動加 -2 後綴",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1869416
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 10919333
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 57,
+            "name": "系統中有用戶 \"USR-EXISTING\"，slug \"john\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有用戶-slug-ec49ab.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 75512707
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 58,
+            "name": "系統對用戶執行建立，username \"john2\"，email \"john2@example.com\"，password \"secret123\"，slug \"john\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶執行建立-username-email-password-s-ca10f2.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 149563666
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 59,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 80124
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 60,
+            "name": "用戶 \"john2\" 的 slug 應為 \"john-2\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-slug-應為-8496e5.ts:4"
+            },
+            "result": {
+              "status": "failed",
+              "duration": 2631958,
+              "error_message": "Error: Expected slug to be john-2, got john2-2\n    at CustomWorld.<anonymous> (/Users/mikeou/works/ex4-wprebuild/specs/features/steps/system-actor/aggregate-then/用戶-的-slug-應為-8496e5.ts:14:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 12290861207
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "insertuserrecord;後置（狀態）--提供自訂-slug-時應使用指定值;自訂-slug-應正確寫入",
+        "keyword": "Example",
+        "line": 64,
+        "name": "自訂 slug 應正確寫入",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1628792
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 26549707
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 65,
+            "name": "系統對用戶執行建立，username \"john\"，email \"john@example.com\"，password \"secret123\"，slug \"custom-john\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶執行建立-username-email-password-s-ca10f2.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 30595625
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 66,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 130041
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 67,
+            "name": "用戶 \"john\" 的 slug 應為 \"custom-john\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-slug-應為-8496e5.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 14831874
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 12891506999
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "insertuserrecord;後置（狀態）--registered_date-應由系統自動設為當前時間;建立用戶後-registered_date-自動設定",
+        "keyword": "Example",
+        "line": 71,
+        "name": "建立用戶後 registered_date 自動設定",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 813958
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 7602459
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 72,
+            "name": "系統對用戶執行建立，username \"john\"，email \"john@example.com\"，password \"secret123\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶執行建立-username-email-password-4769ce.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 3767417
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 73,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 174292
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 74,
+            "name": "用戶 \"john\" 的 registered_date 不為空",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-registered_date-不為空-9379fe.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 7004416
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 8713048790
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "insertuserrecord;後置（狀態）--可選欄位若提供應設定為指定值;提供個人資料欄位時正確寫入",
+        "keyword": "Example",
+        "line": 78,
+        "name": "提供個人資料欄位時正確寫入",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1729250
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 39674291
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 79,
+            "name": "系統對用戶執行建立，username \"john\"，email \"john@example.com\"，password \"secret123\"，name \"John Doe\"，first_name \"John\"，last_name \"Doe\"，nickname \"Johnny\"，url \"https://john.example.com\"，description \"A developer\"，locale \"en_US\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶執行建立-username-email-password-n-3657ce.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 85041417
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 80,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 60667
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 81,
+            "name": "用戶 \"john\" 的 name 應為 \"John Doe\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-name-應為-a3b3d2.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2419958
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 82,
+            "name": "用戶 \"john\" 的 first_name 應為 \"John\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-first_name-應為-229950.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 1794374
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 83,
+            "name": "用戶 \"john\" 的 last_name 應為 \"Doe\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-last_name-應為-6b9448.ts:4"
+            },
+            "result": {
+              "status": "failed",
+              "duration": 1451624,
+              "error_message": "Error: Expected last_name to be Doe, got undefined\n    at CustomWorld.<anonymous> (/Users/mikeou/works/ex4-wprebuild/specs/features/steps/system-actor/aggregate-then/用戶-的-last_name-應為-6b9448.ts:10:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 84,
+            "name": "用戶 \"john\" 的 nickname 應為 \"Johnny\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-nickname-應為-b0d466.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 85,
+            "name": "用戶 \"john\" 的 url 應為 \"https://john.example.com\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-url-應為-c1a380.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 86,
+            "name": "用戶 \"john\" 的 description 應為 \"A developer\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-description-應為-0b9f5e.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 87,
+            "name": "用戶 \"john\" 的 locale 應為 \"en_US\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-locale-應為-b3588f.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 28856950624
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "insertuserrecord;後置（狀態）--meta-若提供應設定對應的自訂中繼資料;提供-meta-時正確寫入",
+        "keyword": "Example",
+        "line": 91,
+        "name": "提供 meta 時正確寫入",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 2797165
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 27555208
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 92,
+            "name": "系統對用戶執行建立，username \"john\"，email \"john@example.com\"，password \"secret123\"，meta 包含 key \"phone\" value \"0912345678\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶執行建立-username-email-password-m-573892.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 39510540
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 93,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 133874
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 94,
+            "name": "用戶 \"john\" 的 meta \"phone\" 應為 \"0912345678\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-meta-應為-b3f5f1.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 5173291
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 8692202667
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      }
+    ],
+    "id": "insertuserrecord",
+    "line": 1,
+    "keyword": "Feature",
+    "name": "InsertUserRecord",
+    "tags": [],
+    "uri": "../specs/features/api-endpoint/users/domain-services/insert-user-record.feature"
+  },
+  {
+    "description": "",
+    "elements": [
+      {
+        "description": "",
+        "id": "applyuserupdate;前置（狀態）--目標用戶必須存在;目標用戶不存在時操作失敗",
+        "keyword": "Example",
+        "line": 12,
+        "name": "目標用戶不存在時操作失敗",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1337957
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 13699458
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 13,
+            "name": "系統對用戶 \"USR-NONEXISTENT\" 執行更新，name \"New Name\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶-執行更新-name-e1cb6a.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 7340666
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 14,
+            "name": "操作失敗",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/failure.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 64000
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 14190309874
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applyuserupdate;前置（參數）--提供至少一個可更新欄位;提供-name-欄位執行更新",
+        "keyword": "Example",
+        "line": 18,
+        "name": "提供 name 欄位執行更新",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 919540
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 232966208
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 19,
+            "name": "系統中有用戶 \"USR-001\"，username \"target\"，name \"Old Name\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有用戶-username-name-b4eb9c.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 141780667
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 20,
+            "name": "系統對用戶 \"USR-001\" 執行更新，name \"New Name\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶-執行更新-name-e1cb6a.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 64506750
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 21,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 59375
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 13093715333
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applyuserupdate;後置（狀態）--僅請求中提供的欄位應被更新;僅更新-name，其他欄位保持不變",
+        "keyword": "Example",
+        "line": 27,
+        "name": "僅更新 name，其他欄位保持不變",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 512500
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 15296250
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 28,
+            "name": "系統中有用戶 \"USR-001\"，username \"target\"，name \"Old Name\"，description \"Old Desc\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有用戶-username-name-description-3d7798.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 7894249
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 29,
+            "name": "系統對用戶 \"USR-001\" 執行更新，name \"New Name\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶-執行更新-name-e1cb6a.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 7311207
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 30,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 66208
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 31,
+            "name": "用戶 \"USR-001\" 的 name 應為 \"New Name\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-name-應為-a3b3d2.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 1211542
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 32,
+            "name": "用戶 \"USR-001\" 的 description 應為 \"Old Desc\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-description-應為-0b9f5e.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 1630292
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 7355528374
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applyuserupdate;後置（狀態）--password-若提供應經雜湊後儲存;更新密碼後以雜湊值儲存",
+        "keyword": "Example",
+        "line": 36,
+        "name": "更新密碼後以雜湊值儲存",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 762625
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 39811749
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 37,
+            "name": "系統中有用戶 \"USR-001\"，username \"target\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有用戶-username-fac5b8.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 5037791
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 38,
+            "name": "系統對用戶 \"USR-001\" 執行更新，password \"newpassword123\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶-執行更新-password-5c0152.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 92320124
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 39,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 3588374
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 40,
+            "name": "用戶 \"USR-001\" 的 password_hash 不為空",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-password_hash-不為空-1e1eee.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 26309292
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 41,
+            "name": "用戶 \"USR-001\" 的 password_hash 不等於 \"newpassword123\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-password_hash-不等於-373039.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 6050291
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 10816893582
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applyuserupdate;後置（狀態）--roles-若提供應完全取代為指定值;角色完全取代",
+        "keyword": "Example",
+        "line": 45,
+        "name": "角色完全取代",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 3477875
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 9141333
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 46,
+            "name": "系統中有用戶 \"USR-001\"，username \"target\"，roles [\"author\"]",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有用戶-username-roles--8df0bc.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2778249
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 47,
+            "name": "系統對用戶 \"USR-001\" 執行更新，roles [\"editor\"]",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶-執行更新-roles--b3dc57.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 6151124
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 48,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 105167
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 49,
+            "name": "用戶 \"USR-001\" 的 roles 應為 [\"editor\"]",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-roles-應為--2650a9.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2366708
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 5594131374
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applyuserupdate;後置（狀態）--email-若提供應更新為新值;更新-email",
+        "keyword": "Example",
+        "line": 53,
+        "name": "更新 email",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 522040
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 12800541
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 54,
+            "name": "系統中有用戶 \"USR-001\"，username \"target\"，email \"old@example.com\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有用戶-username-email-db2bb2.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 16905708
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 55,
+            "name": "系統對用戶 \"USR-001\" 執行更新，email \"new@example.com\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶-執行更新-email-d36438.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 47451041
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 56,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 54833
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 57,
+            "name": "用戶 \"USR-001\" 的 email 應為 \"new@example.com\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-email-應為-013d42.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 10041957
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 8729842375
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applyuserupdate;後置（狀態）--slug-若提供應更新為指定值;更新-slug",
+        "keyword": "Example",
+        "line": 61,
+        "name": "更新 slug",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 1071832
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 11446708
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 62,
+            "name": "系統中有用戶 \"USR-001\"，username \"target\"，slug \"old-slug\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有用戶-username-slug-24088a.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 18025374
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 63,
+            "name": "系統對用戶 \"USR-001\" 執行更新，slug \"new-slug\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶-執行更新-slug-b9c4e5.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 85533208
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 64,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 77374
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 65,
+            "name": "用戶 \"USR-001\" 的 slug 應為 \"new-slug\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-slug-應為-8496e5.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 6939375
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 11659153041
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applyuserupdate;後置（狀態）--其他可更新欄位若提供應更新為指定值;更新多個個人資料欄位",
+        "keyword": "Example",
+        "line": 69,
+        "name": "更新多個個人資料欄位",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 549292
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 2301957
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 70,
+            "name": "系統中有用戶 \"USR-001\"，username \"target\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有用戶-username-fac5b8.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 1510750
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 71,
+            "name": "系統對用戶 \"USR-001\" 執行更新，first_name \"Jane\"，last_name \"Smith\"，nickname \"JSmith\"，url \"https://jane.example.com\"，description \"Updated bio\"，locale \"zh_TW\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶-執行更新-first_name-last_name-nic-c03ddf.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 21849999
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 72,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 53749
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 73,
+            "name": "用戶 \"USR-001\" 的 first_name 應為 \"Jane\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-first_name-應為-229950.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 6298667
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 74,
+            "name": "用戶 \"USR-001\" 的 last_name 應為 \"Smith\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-last_name-應為-6b9448.ts:4"
+            },
+            "result": {
+              "status": "failed",
+              "duration": 6396416,
+              "error_message": "Error: Expected last_name to be Smith, got undefined\n    at CustomWorld.<anonymous> (/Users/mikeou/works/ex4-wprebuild/specs/features/steps/system-actor/aggregate-then/用戶-的-last_name-應為-6b9448.ts:10:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 75,
+            "name": "用戶 \"USR-001\" 的 nickname 應為 \"JSmith\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-nickname-應為-b0d466.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 76,
+            "name": "用戶 \"USR-001\" 的 url 應為 \"https://jane.example.com\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-url-應為-c1a380.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 77,
+            "name": "用戶 \"USR-001\" 的 description 應為 \"Updated bio\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-description-應為-0b9f5e.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 78,
+            "name": "用戶 \"USR-001\" 的 locale 應為 \"zh_TW\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-locale-應為-b3588f.ts:4"
+            },
+            "result": {
+              "status": "skipped",
+              "duration": 0
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 7869159792
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      },
+      {
+        "description": "",
+        "id": "applyuserupdate;後置（狀態）--meta-若提供應更新為指定值;更新-meta",
+        "keyword": "Example",
+        "line": 82,
+        "name": "更新 meta",
+        "steps": [
+          {
+            "keyword": "Before",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 586416
+            }
+          },
+          {
+            "arguments": [
+              {
+                "rows": [
+                  {
+                    "cells": [
+                      "name",
+                      "role"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Alice",
+                      "ADMINISTRATOR"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "keyword": "Given ",
+            "line": 4,
+            "name": "系統中有以下用戶：",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/user-exists.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 4187959
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Given ",
+            "line": 83,
+            "name": "系統中有用戶 \"USR-001\"，username \"target\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-given/系統中有用戶-username-fac5b8.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 4678375
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 84,
+            "name": "系統對用戶 \"USR-001\" 執行更新，meta 包含 key \"phone\" value \"0987654321\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/system-commands/系統對用戶-執行更新-meta-包含-key-value-f6334d.ts:5"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 14874874
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 85,
+            "name": "操作成功",
+            "match": {
+              "location": "../specs/features/steps/system-actor/common-then/success.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 62999
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "And ",
+            "line": 86,
+            "name": "用戶 \"USR-001\" 的 meta \"phone\" 應為 \"0987654321\"",
+            "match": {
+              "location": "../specs/features/steps/system-actor/aggregate-then/用戶-的-meta-應為-b3f5f1.ts:4"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 14828542
+            }
+          },
+          {
+            "keyword": "After",
+            "hidden": true,
+            "result": {
+              "status": "passed",
+              "duration": 6846397834
+            }
+          }
+        ],
+        "tags": [],
+        "type": "scenario"
+      }
+    ],
+    "id": "applyuserupdate",
+    "line": 1,
+    "keyword": "Feature",
+    "name": "ApplyUserUpdate",
+    "tags": [],
+    "uri": "../specs/features/api-endpoint/users/domain-services/apply-user-update.feature"
+  }
+]

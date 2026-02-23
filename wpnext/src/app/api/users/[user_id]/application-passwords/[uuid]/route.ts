@@ -1,24 +1,22 @@
 import { NextRequest } from 'next/server';
 import prisma from '@/lib/prisma';
 import { verifyToken, errorJson } from '@/lib/auth';
+import { GetApplicationPasswordUseCase } from '@/usecases/get-application-password';
+import { UpdateApplicationPasswordUseCase } from '@/usecases/update-application-password';
+import { DeleteApplicationPasswordUseCase } from '@/usecases/delete-application-password';
+import {
+  GetApplicationPasswordService,
+  UpdateApplicationPasswordService,
+  DeleteApplicationPasswordService,
+} from '@/services/application-passwords';
 
-function serializeAppPassword(ap: {
-  id: string;
-  userId: string;
-  name: string;
-  appId: string | null;
-  lastUsed: Date | null;
-  lastIp: string | null;
-  createdAt: Date;
-}) {
-  return {
-    uuid: ap.id,
-    app_id: ap.appId ?? null,
-    name: ap.name,
-    created: ap.createdAt.toISOString(),
-    last_used: ap.lastUsed?.toISOString() ?? null,
-    last_ip: ap.lastIp ?? null,
-  };
+function handleError(error: unknown) {
+  const message = error instanceof Error ? error.message : 'Internal Server Error';
+  if (message === 'authentication required') return errorJson(message, 401);
+  if (message === 'permission denied') return errorJson(message, 403);
+  if (message === 'user not found') return errorJson(message, 404);
+  if (message === 'application password not found') return errorJson(message, 404);
+  return errorJson('Internal Server Error', 500);
 }
 
 // ─── GET /api/users/[user_id]/application-passwords/[uuid] ───
@@ -29,23 +27,33 @@ export async function GET(
 ) {
   const { user_id: rawUserId, uuid } = await params;
   const auth = verifyToken(req);
-  if (!auth) return errorJson('authentication required', 401);
+  const requesterId = auth?.userId ?? null;
+  const requesterRole = auth?.role ?? '';
+  const user_id = rawUserId === 'me' ? (requesterId ?? rawUserId) : rawUserId;
 
-  const user_id = rawUserId === 'me' ? auth.userId : rawUserId;
+  try {
+    const useCase = new GetApplicationPasswordUseCase({
+      getApplicationPasswordService: new GetApplicationPasswordService(prisma),
+    });
 
-  if (auth.userId !== user_id && auth.role !== 'ADMINISTRATOR') {
-    return errorJson('permission denied', 403);
+    const result = await useCase.execute({
+      requesterId,
+      requesterRole,
+      userId: user_id,
+      uuid,
+    });
+
+    return Response.json({
+      uuid: result.id,
+      app_id: result.appId ?? null,
+      name: result.name,
+      created: result.createdAt.toISOString(),
+      last_used: result.lastUsed?.toISOString() ?? null,
+      last_ip: result.lastIp ?? null,
+    });
+  } catch (error) {
+    return handleError(error);
   }
-
-  const targetUser = await prisma.user.findUnique({ where: { id: user_id } });
-  if (!targetUser) return errorJson('user not found', 404);
-
-  const appPassword = await prisma.applicationPassword.findFirst({
-    where: { id: uuid, userId: user_id },
-  });
-  if (!appPassword) return errorJson('application password not found', 404);
-
-  return Response.json(serializeAppPassword(appPassword));
 }
 
 // ─── PUT /api/users/[user_id]/application-passwords/[uuid] ───
@@ -56,33 +64,34 @@ export async function PUT(
 ) {
   const { user_id: rawUserId, uuid } = await params;
   const auth = verifyToken(req);
-  if (!auth) return errorJson('authentication required', 401);
-
-  const user_id = rawUserId === 'me' ? auth.userId : rawUserId;
-
-  if (auth.userId !== user_id && auth.role !== 'ADMINISTRATOR') {
-    return errorJson('permission denied', 403);
-  }
-
-  const targetUser = await prisma.user.findUnique({ where: { id: user_id } });
-  if (!targetUser) return errorJson('user not found', 404);
-
-  const appPassword = await prisma.applicationPassword.findFirst({
-    where: { id: uuid, userId: user_id },
-  });
-  if (!appPassword) return errorJson('application password not found', 404);
+  const requesterId = auth?.userId ?? null;
+  const requesterRole = auth?.role ?? '';
+  const user_id = rawUserId === 'me' ? (requesterId ?? rawUserId) : rawUserId;
 
   const body = await req.json();
-  const updateData: Record<string, unknown> = {};
-  if (body.name !== undefined) updateData.name = body.name;
-  if (body.app_id !== undefined) updateData.appId = body.app_id;
 
-  const updated = await prisma.applicationPassword.update({
-    where: { id: uuid },
-    data: updateData as any,
-  });
+  try {
+    const useCase = new UpdateApplicationPasswordUseCase({
+      updateApplicationPasswordService: new UpdateApplicationPasswordService(prisma),
+    });
 
-  return Response.json(serializeAppPassword(updated));
+    const result = await useCase.execute({
+      requesterId,
+      requesterRole,
+      userId: user_id,
+      uuid,
+      name: body.name,
+    });
+
+    return Response.json({
+      uuid: result.id,
+      app_id: result.appId ?? null,
+      name: result.name,
+      created: result.createdAt.toISOString(),
+    });
+  } catch (error) {
+    return handleError(error);
+  }
 }
 
 // ─── DELETE /api/users/[user_id]/application-passwords/[uuid] ───
@@ -93,33 +102,24 @@ export async function DELETE(
 ) {
   const { user_id: rawUserId, uuid } = await params;
   const auth = verifyToken(req);
-  if (!auth) return errorJson('authentication required', 401);
+  const requesterId = auth?.userId ?? null;
+  const requesterRole = auth?.role ?? '';
+  const user_id = rawUserId === 'me' ? (requesterId ?? rawUserId) : rawUserId;
 
-  const user_id = rawUserId === 'me' ? auth.userId : rawUserId;
+  try {
+    const useCase = new DeleteApplicationPasswordUseCase({
+      deleteApplicationPasswordService: new DeleteApplicationPasswordService(prisma),
+    });
 
-  if (auth.userId !== user_id && auth.role !== 'ADMINISTRATOR') {
-    return errorJson('permission denied', 403);
+    const result = await useCase.execute({
+      requesterId,
+      requesterRole,
+      userId: user_id,
+      uuid,
+    });
+
+    return Response.json({ deleted: result.deleted });
+  } catch (error) {
+    return handleError(error);
   }
-
-  const targetUser = await prisma.user.findUnique({ where: { id: user_id } });
-  if (!targetUser) return errorJson('user not found', 404);
-
-  const appPassword = await prisma.applicationPassword.findFirst({
-    where: { id: uuid, userId: user_id },
-  });
-  if (!appPassword) return errorJson('application password not found', 404);
-
-  await prisma.applicationPassword.delete({ where: { id: uuid } });
-
-  return Response.json({
-    deleted: true,
-    previous: {
-      uuid: appPassword.id,
-      app_id: appPassword.appId ?? null,
-      name: appPassword.name,
-      created: appPassword.createdAt.toISOString(),
-      last_used: appPassword.lastUsed?.toISOString() ?? null,
-      last_ip: appPassword.lastIp ?? null,
-    },
-  });
 }

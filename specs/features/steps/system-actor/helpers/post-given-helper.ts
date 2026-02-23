@@ -1,6 +1,6 @@
 import { parsePostParams } from './parse-params';
 
-const STATUS_MAP: Record<string, string> = {
+export const STATUS_MAP: Record<string, string> = {
   draft: 'DRAFT',
   publish: 'PUBLISH',
   future: 'FUTURE',
@@ -23,7 +23,7 @@ const FORMAT_MAP: Record<string, string> = {
 };
 
 export function postRefToUuid(ref: string): string {
-  const match = ref.match(/(\d+)$/);
+  const match = String(ref).match(/(\d+)$/);
   if (match) {
     const num = parseInt(match[1], 10);
     return `00000000-0000-0000-0002-${String(num).padStart(12, '0')}`;
@@ -54,12 +54,22 @@ export function commentRefToUuid(ref: string): string {
 
 /** Terms: CATEGORY=0005, TAG=0006, NAV_MENU=0007 */
 export function termRefToUuid(ref: string, segment: 5 | 6 | 7 = 6): string {
-  const match = ref.match(/(\d+)$/);
+  const match = String(ref).match(/(\d+)$/);
   if (match) {
     const num = parseInt(match[1], 10);
     return `00000000-0000-0000-000${segment}-${String(num).padStart(12, '0')}`;
   }
   return ref;
+}
+
+/** Revisions use segment 0008 to avoid collision with posts (0002) */
+export function revisionRefToUuid(ref: string): string {
+  const match = String(ref).match(/(\d+)$/);
+  if (match) {
+    const num = parseInt(match[1], 10);
+    return `00000000-0000-0000-0008-${String(num).padStart(12, '0')}`;
+  }
+  return crypto.randomUUID();
 }
 
 export interface PostAttrs {
@@ -77,6 +87,7 @@ export interface PostAttrs {
   meta?: Record<string, string>;
   modified?: string;
   hasContent?: boolean;
+  comment_count?: number;
 }
 
 export function parsePostAttrs(attrsStr: string | undefined): PostAttrs {
@@ -96,6 +107,7 @@ export function parsePostAttrs(attrsStr: string | undefined): PostAttrs {
   if (params.sticky === true || params.sticky === false) result.sticky = params.sticky;
   if (params.featured_media != null) result.featuredMedia = String(params.featured_media);
   if (params.modified != null) result.modified = String(params.modified);
+  if (params.comment_count != null) result.comment_count = Number(params.comment_count);
   if (attrsStr.includes('無密碼')) result.password = null;
   else if (params.password != null) result.password = String(params.password);
   if (attrsStr.includes('含 content')) result.hasContent = true;

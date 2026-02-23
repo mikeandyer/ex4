@@ -5,7 +5,7 @@ When(
   '系統對佈景模式集合進行分頁',
   async function (this: CustomWorld) {
     const service = this.services.paginatePatternCollection as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
+    const cmd: Record<string, unknown> = { memo: this.memo };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

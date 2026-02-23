@@ -4,9 +4,12 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統更新導覽選單 {string} 的位置指派，locations 未提供',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, menuIdRef: string) {
     const service = this.services.updateNavMenuLocations as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
+    const cmd: Record<string, unknown> = {
+      menu_id: this.ids.get(menuIdRef) ?? menuIdRef,
+      locations: undefined,
+    };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

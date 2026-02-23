@@ -4,9 +4,10 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統更新標籤 {string} 的 slug',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, param1: string) {
     const service = this.services.updateTag as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
+    cmd['tagId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

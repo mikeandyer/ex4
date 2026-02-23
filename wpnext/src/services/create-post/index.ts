@@ -8,3 +8,8 @@ export { SetPostAssociationsService } from './set-post-associations-service';
 export type { SetPostAssociationsCommand } from './set-post-associations-service';
 export { GenerateUniqueSlugService } from './generate-unique-slug-service';
 export type { GenerateUniqueSlugCommand } from './generate-unique-slug-service';
+export { CreatePostAutosaveService } from './create-post-autosave-service';
+export type {
+  CreatePostAutosaveCommand,
+  CreatePostAutosaveResult,
+} from './create-post-autosave-service';

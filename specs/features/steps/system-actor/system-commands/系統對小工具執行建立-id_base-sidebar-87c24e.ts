@@ -5,7 +5,7 @@ import { CustomWorld } from '@support/world';
 When(
   '系統對小工具執行建立，id_base {string}，sidebar {string}',
   async function (this: CustomWorld, param1, param2) {
-    const service = this.services.executeCommand as { execute(cmd: unknown): Promise<unknown> };
+    const service = this.services.createWidget as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
     cmd['id_base'] = param1;
     cmd['sidebar'] = param2;

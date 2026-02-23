@@ -5,7 +5,7 @@ import { CustomWorld } from '@support/world';
 When(
   '系統對 Media 建立記錄，file 未提供，requesterId {string}',
   async function (this: CustomWorld, param1) {
-    const service = this.services.executeCommand as { execute(cmd: unknown): Promise<unknown> };
+    const service = this.services.insertMediaRecord as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
     cmd['requesterId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
     try {

@@ -7,6 +7,7 @@ When(
     const service = this.services.resolveBlockListVisibility as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
     cmd['requesterId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
+    cmd['requesterRole'] = '';
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

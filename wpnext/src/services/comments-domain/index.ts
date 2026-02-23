@@ -1,2 +1,14 @@
 export { InsertCommentRecordService } from './insert-comment-record-service';
 export type { InsertCommentRecordCommand, InsertCommentRecordResult } from './insert-comment-record-service';
+export { UpdatePostCommentCountService } from './update-post-comment-count-service';
+export type { UpdatePostCommentCountCommand } from './update-post-comment-count-service';
+export { ApplyCommentPartialUpdateService } from './apply-comment-partial-update-service';
+export type { ApplyCommentPartialUpdateCommand } from './apply-comment-partial-update-service';
+export { TrashCommentService } from './trash-comment-service';
+export type { TrashCommentCommand, TrashCommentResult } from './trash-comment-service';
+export { ForceDeleteCommentService } from './force-delete-comment-service';
+export type { ForceDeleteCommentCommand } from './force-delete-comment-service';
+export { QueryCommentAccessService } from './query-comment-access-service';
+export type { QueryCommentAccessCommand } from './query-comment-access-service';
+export { ApplyCommentQueryFiltersService } from './apply-comment-query-filters-service';
+export type { ApplyCommentQueryFiltersCommand, ApplyCommentQueryFiltersResult } from './apply-comment-query-filters-service';

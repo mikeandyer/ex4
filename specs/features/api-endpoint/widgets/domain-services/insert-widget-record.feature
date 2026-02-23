@@ -4,6 +4,7 @@ Feature: InsertWidgetRecord
     Given 系統中有以下用戶：
       | name  | role          |
       | Alice | ADMINISTRATOR |
+    And 系統中有側邊欄 "sidebar-1"，name "Primary"
 
   # ========== 前置條件 ==========
 

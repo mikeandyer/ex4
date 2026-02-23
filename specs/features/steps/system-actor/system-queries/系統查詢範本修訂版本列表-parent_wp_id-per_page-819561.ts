@@ -3,11 +3,9 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統查詢範本修訂版本列表，parent_wp_id {int}，per_page {int}',
-  async function (this: CustomWorld, param1: string, param2: string) {
+  async function (this: CustomWorld, param1: number, param2: number) {
     const service = this.services.queryTemplateRevisionList as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
-    cmd['int'] = param1;
-    cmd['int'] = param2;
+    const cmd: Record<string, unknown> = { parent_wp_id: param1, per_page: param2 };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

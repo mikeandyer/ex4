@@ -3,10 +3,12 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統對導覽選單集合執行分頁，orderby {string}，include [{string}, {string}, {string}]',
-  async function (this: CustomWorld, param1: string) {
+  async function (this: CustomWorld, param1: string, param2: string, param3: string, param4: string) {
     const service = this.services.paginateNavMenuCollection as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
-    cmd['orderby'] = param1;
+    const cmd: Record<string, unknown> = {
+      orderby: param1,
+      include: [this.ids.get(param2) ?? param2, this.ids.get(param3) ?? param3, this.ids.get(param4) ?? param4],
+    };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

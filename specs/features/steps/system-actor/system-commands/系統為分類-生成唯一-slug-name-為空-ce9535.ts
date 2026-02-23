@@ -4,9 +4,10 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統為分類 {string} 生成唯一 slug，name 為空',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, param1) {
     const service = this.services.generateCategoryUniqueSlug as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
+    cmd['categoryId'] = this.ids.get(String(param1)) ?? param1;
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

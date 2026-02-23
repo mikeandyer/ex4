@@ -3,7 +3,7 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統查詢字型集合列表，requesterId {string}，requesterRole {string}，page {int}，per_page {int}',
-  async function (this: CustomWorld, param1: number, param2: number, param3: number, param4: number) {
+  async function (this: CustomWorld, param1: string, param2: string, param3: number, param4: number) {
     const service = this.services.queryFontCollectionList as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
     cmd['requesterId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);

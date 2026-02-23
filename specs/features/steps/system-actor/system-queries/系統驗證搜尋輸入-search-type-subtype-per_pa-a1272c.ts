@@ -3,7 +3,7 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統驗證搜尋輸入，search {string}，type {string}，subtype {string}，per_page {int}，page {int}，context {string}',
-  async function (this: CustomWorld, param1: number, param2: number, param3: number, param4: number, param5: number, param6: number) {
+  async function (this: CustomWorld, param1: string, param2: string, param3: string, param4: number, param5: number, param6: string) {
     const service = this.services.validateSearchInput as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
     cmd['search'] = param1;

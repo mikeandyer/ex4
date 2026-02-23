@@ -4,9 +4,10 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統對模板組件 {string} 執行更新',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, param1) {
     const service = this.services.updateTemplatePart as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
+    cmd['templatePartId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

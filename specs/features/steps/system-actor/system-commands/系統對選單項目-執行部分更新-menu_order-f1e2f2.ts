@@ -4,10 +4,11 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統對選單項目 {string} 執行部分更新，menu_order {int}',
-  async function (this: CustomWorld, param1) {
+  async function (this: CustomWorld, param1: string, param2: number) {
     const service = this.services.patchNavMenuItem as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
-    cmd['menu_order'] = param1;
+    cmd['navMenuItemId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
+    cmd['menu_order'] = param2;
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

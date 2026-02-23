@@ -5,8 +5,8 @@ Given('系統中有外掛 {string}，plugin {string}，name {string}，status {s
   const pluginId = param2 ?? param1;
   await this.prisma.plugin.upsert({
     where: { id: pluginId },
-    update: { status: param3 ?? 'active', name: param4 ?? pluginId },
-    create: { id: pluginId, name: param4 ?? pluginId, status: param3 ?? 'active' },
+    update: { status: param4 ?? 'active', name: param3 ?? pluginId, version: param5 ?? undefined },
+    create: { id: pluginId, name: param3 ?? pluginId, status: param4 ?? 'active', version: param5 ?? undefined },
   });
   this.ids.set(param1, pluginId);
 

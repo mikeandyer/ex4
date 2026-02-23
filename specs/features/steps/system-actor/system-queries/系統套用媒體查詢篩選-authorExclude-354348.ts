@@ -6,7 +6,7 @@ When(
   async function (this: CustomWorld, param1: string) {
     const service = this.services.applyMediaQueryFilters as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
-    cmd['authorExclude'] = param1;
+    cmd['authorExclude'] = this.ids.get(param1) ?? param1;
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

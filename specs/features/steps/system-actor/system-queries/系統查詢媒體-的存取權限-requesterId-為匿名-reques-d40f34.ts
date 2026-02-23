@@ -3,9 +3,12 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統查詢媒體 {string} 的存取權限，requesterId 為匿名，requesterRole 為匿名',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, param1: string) {
     const service = this.services.queryMedia as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
+    cmd['mediaId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : param1;
+    cmd['requesterId'] = null;
+    cmd['requesterRole'] = null;
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

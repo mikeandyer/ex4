@@ -1,12 +1,12 @@
 import { Given } from '@cucumber/cucumber';
 import { CustomWorld } from '@support/world';
-import { postRefToUuid, commentRefToUuid, attachmentRefToUuid, termRefToUuid } from '../helpers/post-given-helper';
+import { postRefToUuid, commentRefToUuid, attachmentRefToUuid, termRefToUuid, revisionRefToUuid } from '../helpers/post-given-helper';
 
 Given('導航 {string} 有修訂版本 {string}，title {string}', async function (this: CustomWorld, param1: string, param2: string, param3: string) {
   const parentId = this.ids.get(title) ?? title;
   const authorId = (await this.prisma.user.findFirst())?.id;
   if (!authorId) throw new Error('No user exists');
-  const revId = postRefToUuid(param2 ?? 'rev-1');
+  const revId = revisionRefToUuid(param2 ?? 'rev-1');
   await this.prisma.post.upsert({
     where: { id: revId },
     update: { parentId, type: 'REVISION' },

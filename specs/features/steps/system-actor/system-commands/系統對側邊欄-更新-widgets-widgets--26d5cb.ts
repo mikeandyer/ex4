@@ -5,7 +5,7 @@ import { CustomWorld } from '@support/world';
 When(
   '系統對側邊欄 {string} 更新 widgets，widgets [{string},{string}]',
   async function (this: CustomWorld) {
-    const service = this.services.executeCommand as { execute(cmd: unknown): Promise<unknown> };
+    const service = this.services.updateSidebarWidgets as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
     try {
       const result = await service.execute(cmd);

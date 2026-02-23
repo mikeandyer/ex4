@@ -5,7 +5,7 @@ When(
   '系統對分類集合套用查詢條件，hide_empty true',
   async function (this: CustomWorld) {
     const service = this.services.applyCategoryQueryFilters as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
+    const cmd: Record<string, unknown> = { hide_empty: true };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

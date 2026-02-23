@@ -5,6 +5,7 @@
 #   - page: 頁面名稱（Feature File 中使用的識別名稱）
 #   - route: URL 路徑（對應 Next.js App Router 路由）
 #   - auth: 是否需要認證
+#   - wp_admin: 對應的 WordPress 原始 wp-admin 路徑
 #   - api_calls: 此頁面會呼叫的 API 端點（須與 api.yml 一致）
 #
 # 用途：
@@ -14,13 +15,348 @@
 # =============================================================================
 
 # ==========================================================
-# Page Builder（頁面編輯器）
+# Login（登入）
 # ==========================================================
 
-- page: PageBuilderEditor
-  route: /pages/:id/edit
-  auth: true
+- page: Login
+  route: /login
+  auth: false
+  wp_admin: /wp-login.php
   api_calls:
-    - GET /api/pages/{id}          # 載入頁面內容
-    - GET /api/block-types         # 載入區塊類型（區塊面板）
-    - PATCH /api/pages/{id}        # 儲存頁面內容
+    - POST /api/auth/login
+
+# ==========================================================
+# Dashboard（控制台）
+# ==========================================================
+
+- page: DashboardHome
+  route: /console
+  auth: true
+  wp_admin: /wp-admin/index.php
+  api_calls:
+    - GET /api/posts                   # At a Glance 統計
+    - GET /api/pages                   # At a Glance 統計
+    - GET /api/comments                # At a Glance 統計 + Activity
+
+- page: Updates
+  route: /console/updates
+  auth: true
+  wp_admin: /wp-admin/update-core.php
+  api_calls: []
+
+# ==========================================================
+# Posts（文章）
+# ==========================================================
+
+- page: AllPosts
+  route: /console/posts
+  auth: true
+  wp_admin: /wp-admin/edit.php
+  api_calls:
+    - GET /api/posts
+    - DELETE /api/posts/{id}
+
+- page: AddNewPost
+  route: /console/posts/new
+  auth: true
+  wp_admin: /wp-admin/post-new.php
+  api_calls:
+    - POST /api/posts
+    - GET /api/categories
+    - GET /api/tags
+
+- page: EditPost
+  route: /console/posts/:id/edit
+  auth: true
+  wp_admin: /wp-admin/post.php?action=edit
+  api_calls:
+    - GET /api/posts/{id}
+    - PUT /api/posts/{id}
+    - GET /api/categories
+    - GET /api/tags
+
+- page: Categories
+  route: /console/posts/categories
+  auth: true
+  wp_admin: /wp-admin/edit-tags.php?taxonomy=category
+  api_calls:
+    - GET /api/categories
+    - POST /api/categories
+    - PUT /api/categories/{id}
+    - DELETE /api/categories/{id}
+
+- page: Tags
+  route: /console/posts/tags
+  auth: true
+  wp_admin: /wp-admin/edit-tags.php?taxonomy=post_tag
+  api_calls:
+    - GET /api/tags
+    - POST /api/tags
+    - PUT /api/tags/{id}
+    - DELETE /api/tags/{id}
+
+# ==========================================================
+# Media（媒體）
+# ==========================================================
+
+- page: MediaLibrary
+  route: /console/media
+  auth: true
+  wp_admin: /wp-admin/upload.php
+  api_calls:
+    - GET /api/media
+
+- page: AddNewMedia
+  route: /console/media/new
+  auth: true
+  wp_admin: /wp-admin/media-new.php
+  api_calls:
+    - POST /api/media
+
+- page: EditMedia
+  route: /console/media/:id/edit
+  auth: true
+  wp_admin: /wp-admin/post.php?post_type=attachment&action=edit
+  api_calls:
+    - GET /api/media/{id}
+    - PUT /api/media/{id}
+
+# ==========================================================
+# Pages（頁面）
+# ==========================================================
+
+- page: AllPages
+  route: /console/pages
+  auth: true
+  wp_admin: /wp-admin/edit.php?post_type=page
+  api_calls:
+    - GET /api/pages
+    - DELETE /api/pages/{id}
+
+- page: AddNewPage
+  route: /console/pages/new
+  auth: true
+  wp_admin: /wp-admin/post-new.php?post_type=page
+  api_calls:
+    - POST /api/pages
+    - GET /api/block-types
+
+- page: EditPage
+  route: /console/pages/:id/edit
+  auth: true
+  wp_admin: /wp-admin/post.php?post_type=page&action=edit
+  api_calls:
+    - GET /api/pages/{id}
+    - PUT /api/pages/{id}
+    - GET /api/block-types
+
+# ==========================================================
+# Comments（留言）
+# ==========================================================
+
+- page: Comments
+  route: /console/comments
+  auth: true
+  wp_admin: /wp-admin/edit-comments.php
+  api_calls:
+    - GET /api/comments
+    - PUT /api/comments/{id}
+    - DELETE /api/comments/{id}
+
+- page: EditComment
+  route: /console/comments/:id/edit
+  auth: true
+  wp_admin: /wp-admin/comment.php?action=editcomment
+  api_calls:
+    - GET /api/comments/{id}
+    - PUT /api/comments/{id}
+
+# ==========================================================
+# Appearance（外觀）
+# ==========================================================
+
+- page: Themes
+  route: /console/appearance/themes
+  auth: true
+  wp_admin: /wp-admin/themes.php
+  api_calls:
+    - GET /api/themes
+
+- page: SiteEditor
+  route: /console/appearance/editor
+  auth: true
+  wp_admin: /wp-admin/site-editor.php
+  api_calls:
+    - GET /api/templates
+    - GET /api/template-parts
+    - GET /api/global-styles
+
+- page: ThemeFileEditor
+  route: /console/appearance/theme-file-editor
+  auth: true
+  wp_admin: /wp-admin/theme-editor.php
+  api_calls: []
+
+# ==========================================================
+# Plugins（外掛）
+# ==========================================================
+
+- page: InstalledPlugins
+  route: /console/plugins
+  auth: true
+  wp_admin: /wp-admin/plugins.php
+  api_calls:
+    - GET /api/plugins
+    - PUT /api/plugins/{plugin}
+    - DELETE /api/plugins/{plugin}
+
+- page: AddNewPlugin
+  route: /console/plugins/new
+  auth: true
+  wp_admin: /wp-admin/plugin-install.php
+  api_calls:
+    - POST /api/plugins
+
+- page: PluginFileEditor
+  route: /console/plugins/file-editor
+  auth: true
+  wp_admin: /wp-admin/plugin-editor.php
+  api_calls: []
+
+# ==========================================================
+# Users（使用者）
+# ==========================================================
+
+- page: AllUsers
+  route: /console/users
+  auth: true
+  wp_admin: /wp-admin/users.php
+  api_calls:
+    - GET /api/users
+    - DELETE /api/users/{id}
+
+- page: AddNewUser
+  route: /console/users/new
+  auth: true
+  wp_admin: /wp-admin/user-new.php
+  api_calls:
+    - POST /api/users
+
+- page: EditUser
+  route: /console/users/:id/edit
+  auth: true
+  wp_admin: /wp-admin/user-edit.php
+  api_calls:
+    - GET /api/users/{id}
+    - PUT /api/users/{id}
+
+- page: Profile
+  route: /console/profile
+  auth: true
+  wp_admin: /wp-admin/profile.php
+  api_calls:
+    - GET /api/users/me
+    - PUT /api/users/me
+
+# ==========================================================
+# Tools（工具）
+# ==========================================================
+
+- page: AvailableTools
+  route: /console/tools
+  auth: true
+  wp_admin: /wp-admin/tools.php
+  api_calls: []
+
+- page: Import
+  route: /console/tools/import
+  auth: true
+  wp_admin: /wp-admin/import.php
+  api_calls: []
+
+- page: Export
+  route: /console/tools/export
+  auth: true
+  wp_admin: /wp-admin/export.php
+  api_calls: []
+
+- page: SiteHealth
+  route: /console/tools/site-health
+  auth: true
+  wp_admin: /wp-admin/site-health.php
+  api_calls:
+    - GET /api/site-health/tests/background
+    - GET /api/site-health/tests/foreground
+    - GET /api/site-health/directory-sizes
+
+- page: ExportPersonalData
+  route: /console/tools/export-personal-data
+  auth: true
+  wp_admin: /wp-admin/export-personal-data.php
+  api_calls: []
+
+- page: ErasePersonalData
+  route: /console/tools/erase-personal-data
+  auth: true
+  wp_admin: /wp-admin/erase-personal-data.php
+  api_calls: []
+
+# ==========================================================
+# Settings（設定）
+# ==========================================================
+
+- page: GeneralSettings
+  route: /console/settings
+  auth: true
+  wp_admin: /wp-admin/options-general.php
+  api_calls:
+    - GET /api/settings
+    - PUT /api/settings
+
+- page: WritingSettings
+  route: /console/settings/writing
+  auth: true
+  wp_admin: /wp-admin/options-writing.php
+  api_calls:
+    - GET /api/settings
+    - PUT /api/settings
+
+- page: ReadingSettings
+  route: /console/settings/reading
+  auth: true
+  wp_admin: /wp-admin/options-reading.php
+  api_calls:
+    - GET /api/settings
+    - PUT /api/settings
+
+- page: DiscussionSettings
+  route: /console/settings/discussion
+  auth: true
+  wp_admin: /wp-admin/options-discussion.php
+  api_calls:
+    - GET /api/settings
+    - PUT /api/settings
+
+- page: MediaSettings
+  route: /console/settings/media
+  auth: true
+  wp_admin: /wp-admin/options-media.php
+  api_calls:
+    - GET /api/settings
+    - PUT /api/settings
+
+- page: PermalinkSettings
+  route: /console/settings/permalinks
+  auth: true
+  wp_admin: /wp-admin/options-permalink.php
+  api_calls:
+    - GET /api/settings
+    - PUT /api/settings
+
+- page: PrivacySettings
+  route: /console/settings/privacy
+  auth: true
+  wp_admin: /wp-admin/options-privacy.php
+  api_calls:
+    - GET /api/settings
+    - PUT /api/settings

@@ -14,8 +14,15 @@ export class ForceDeleteBlockService {
       where: { id: command.blockId, type: 'WP_BLOCK' },
     });
     if (!existing) throw new Error('block not found');
-    await this.prisma.post.delete({
-      where: { id: command.blockId },
-    });
+    try {
+      await this.prisma.post.delete({
+        where: { id: command.blockId },
+      });
+    } catch (e) {
+      if (e && typeof e === 'object' && 'code' in e && (e as { code: string }).code === 'P2025') {
+        throw new Error('block not found');
+      }
+      throw e;
+    }
   }
 }

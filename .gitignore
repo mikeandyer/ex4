@@ -133,3 +133,7 @@ dmypy.json
 # Output files
 pretty.output
 *.bkp
+
+# Embedded repositories
+framely/
+gutenberg/

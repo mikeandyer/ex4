@@ -4,9 +4,10 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統為媒體 {string} 產生中繼資料，file 未提供',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, param1: string) {
     const service = this.services.generateMediaMetadata as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
+    cmd['mediaId'] = this.ids.get(String(param1)) ?? param1;
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

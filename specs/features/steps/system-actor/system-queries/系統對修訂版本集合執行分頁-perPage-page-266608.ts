@@ -3,11 +3,11 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統對修訂版本集合執行分頁，perPage {int}，page {int}',
-  async function (this: CustomWorld, param1: string, param2: string) {
+  async function (this: CustomWorld, param1: number, param2: number) {
     const service = this.services.paginateRevisionCollection as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
-    cmd['int'] = param1;
-    cmd['int'] = param2;
+    cmd['perPage'] = param1;
+    cmd['page'] = param2;
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

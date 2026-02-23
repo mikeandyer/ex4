@@ -20,17 +20,22 @@ Given('系統中有以下分類：', async function (this: CustomWorld, table: D
       }
     }
 
-    const term = await this.prisma.term.create({
-      data: {
-        ...(deterministicId ? { id: deterministicId } : {}),
-        name: row['name'],
-        slug: row['slug'] ?? row['name'].toLowerCase().replace(/\s+/g, '-'),
-        taxonomy: 'CATEGORY',
-        description: row['description'] ?? null,
-        count: row['count'] ? Number(row['count']) : 0,
-        parentId,
-      },
-    });
+    const slug = row['slug'] ?? row['name'].toLowerCase().replace(/\s+/g, '-');
+    const data = {
+      name: row['name'],
+      slug,
+      taxonomy: 'CATEGORY' as const,
+      description: row['description'] ?? null,
+      count: row['count'] ? Number(row['count']) : 0,
+      parentId,
+    };
+    const term = deterministicId
+      ? await this.prisma.term.upsert({
+          where: { id: deterministicId },
+          update: data,
+          create: { ...data, id: deterministicId },
+        })
+      : await this.prisma.term.create({ data });
 
     if (refId) {
       this.ids.set(refId, term.id);

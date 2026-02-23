@@ -4,10 +4,11 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統為頁面 {string} 建立自動儲存，requesterId {string}',
-  async function (this: CustomWorld, param1) {
+  async function (this: CustomWorld, param1, param2) {
     const service = this.services.createPageAutosave as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
-    cmd['requesterId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
+    cmd['pageId'] = this.ids.get(String(param1)) ?? param1;
+    cmd['requesterId'] = param2 != null && param2 !== '' ? (this.ids.get(String(param2)) ?? param2) : (param2 ?? null);
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

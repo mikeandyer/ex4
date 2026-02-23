@@ -3,10 +3,13 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統查詢分類 {string} 的存取權限，requesterId 為匿名，requesterRole 為匿名，context {string}',
-  async function (this: CustomWorld, param1: string) {
+  async function (this: CustomWorld, param1: string, param2: string) {
     const service = this.services.queryCategory as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
-    cmd['context'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
+    cmd['categoryId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : param1;
+    cmd['requesterId'] = null;
+    cmd['requesterRole'] = null;
+    cmd['context'] = param2 ?? 'view';
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

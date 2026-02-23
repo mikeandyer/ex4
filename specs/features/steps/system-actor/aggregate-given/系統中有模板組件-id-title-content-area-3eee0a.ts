@@ -6,7 +6,7 @@ Given('系統中有模板組件 {string}，id {string}，title {string}，conten
   const explicitId = postRefToUuid(param1);
   const authorId = (await this.prisma.user.findFirst())?.id ?? this.ids.values().next().value;
   if (!authorId) throw new Error('No user exists');
-  const area = paramNames.includes('area') ? param3 ?? 'uncategorized' : 'uncategorized';
+  const area = param5 ?? 'uncategorized';
   const post = await this.prisma.post.upsert({
     where: { id: explicitId },
     update: { title: param2 ?? 'Part', slug: (param2 ?? 'part').toLowerCase().replace(/\\s+/g, '-'), content: param4 ?? '' },

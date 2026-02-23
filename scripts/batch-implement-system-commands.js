@@ -68,7 +68,12 @@ const COMMAND_PREFIX_TO_SERVICE = {
   '系統對選單項目執行部分更新': 'patchNavMenuItem',
   '系統對網站設定執行部分更新': 'patchSiteSettings',
   '系統對範本執行更新': 'updateTemplate',
+  '系統對 Media 建立記錄': 'insertMediaRecord',
+  '系統對 Media': 'updateMedia',
+  '系統將範本': 'trashTemplate',
+  '系統將模板組件': 'trashTemplatePart',
   '系統對留言移至回收桶': 'trashComment',
+  '系統對區塊移至回收桶': 'trashBlock',
   '系統對留言執行部分更新': 'patchComment',
   '系統對用戶執行建立': 'createUser',
   '系統對用戶執行更新': 'updateUser',
@@ -76,6 +81,13 @@ const COMMAND_PREFIX_TO_SERVICE = {
   '系統對範本建立記錄': 'insertTemplateRecord',
   '系統執行 dotorg 通訊健康檢查': 'executeDotorgCommunicationTest',
   '系統執行背景更新健康檢查': 'executeBackgroundUpdatesTest',
+  // Additional mappings for executeCommand fallback (services we implemented)
+  '系統匯出區塊模板': 'exportSiteTemplates',
+  '系統對小工具執行建立': 'createWidget',
+  '系統對小工具執行更新': 'updateWidget',
+  '系統對小工具': 'updateWidget',
+  '系統對側邊欄更新': 'updateSidebarWidgets',
+  '系統對側邊欄': 'updateSidebarWidgets',
 };
 
 // Fallback: map pattern start to generic service (for any remaining)
@@ -167,14 +179,14 @@ ${body}  },
 
 let implemented = 0;
 let skipped = 0;
+let migrated = 0;
 const skippedPrefixes = new Set();
 const files = fs.readdirSync(STEP_DIR);
 
 for (const f of files) {
   if (!f.endsWith('.ts')) continue;
   const filePath = path.join(STEP_DIR, f);
-  const content = fs.readFileSync(filePath, 'utf8');
-  if (!content.includes("throw new Error('Not yet implemented')")) continue;
+  let content = fs.readFileSync(filePath, 'utf8');
 
   const stepInfo = parseStepPattern(content);
   if (!stepInfo) continue;
@@ -184,18 +196,30 @@ for (const f of files) {
     service = getFallbackService(stepInfo.fullPattern);
   }
   if (!service) {
-    skipped++;
-    const prefix = stepInfo.fullPattern.split('，')[0].split('，')[0];
-    skippedPrefixes.add(prefix);
+    if (content.includes("throw new Error('Not yet implemented')")) {
+      skipped++;
+      const prefix = stepInfo.fullPattern.split('，')[0].split('，')[0];
+      skippedPrefixes.add(prefix);
+    }
     continue;
   }
 
-  const newContent = generateImpl(service, stepInfo, content);
-  fs.writeFileSync(filePath, newContent);
-  implemented++;
+  // Migrate executeCommand to specific service when we have a better mapping
+  if (content.includes('executeCommand') && service !== 'executeCommand') {
+    content = content.replace(
+      /this\.services\.executeCommand/g,
+      `this.services.${service}`,
+    );
+    fs.writeFileSync(filePath, content);
+    migrated++;
+  } else if (content.includes("throw new Error('Not yet implemented')")) {
+    const newContent = generateImpl(service, stepInfo, content);
+    fs.writeFileSync(filePath, newContent);
+    implemented++;
+  }
 }
 
-console.log('System-commands: implemented', implemented, 'skipped', skipped);
+console.log('System-commands: implemented', implemented, 'migrated from executeCommand', migrated, 'skipped', skipped);
 if (skippedPrefixes.size > 0 && skippedPrefixes.size <= 30) {
   console.log('Skipped prefixes:', [...skippedPrefixes].slice(0, 30));
 }

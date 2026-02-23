@@ -4,10 +4,12 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統對留言 {string} 執行部分更新，date {string}',
-  async function (this: CustomWorld, param1) {
+  async function (this: CustomWorld, commentIdRef: string, param2: string) {
     const service = this.services.patchComment as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
-    cmd['date'] = param1;
+    const cmd: Record<string, unknown> = {
+      comment_id: this.ids.get(commentIdRef) ?? commentIdRef,
+      date: param2,
+    };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

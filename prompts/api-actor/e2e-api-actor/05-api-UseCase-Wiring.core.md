@@ -16,26 +16,19 @@ After (本階段):
 
 ---
 
-## 前置條件（不可跳過）
+## 前置條件 — GO / NO-GO 檢查
 
-### 1. API 測試全部通過（綠燈）
+執行以下檢查，**全部 GO 才可繼續**，任一 NO-GO 則停止並說明原因。
 
-```bash
-${TEST_CMD}
-
-✅ 所有非 @ignore 測試通過
-```
-
-若有失敗 → 先回到 03-Green-Light 或 04-Refactoring 修正。
-
-### 2. UseCase 已由 UseCase-Actor 建立並通過測試
-
-確認對應的 UseCase 檔案存在且已實作（不是骨架）：
+| # | 檢查項目 | 判定方式 | GO | NO-GO |
+|---|---------|---------|-----|-------|
+| 1 | API 測試全部通過（綠燈） | 執行 `${TEST_CMD}`，所有非 `@ignore` 測試通過 | ✅ 全數通過 | ❌ 有失敗 → 先回 03-Green-Light 或 04-Refactoring 修正 |
+| 2 | UseCase 已由 UseCase-Actor 建立並通過測試 | 檢查 `${SRC_DIR}/usecases/<usecase-name>.ts` 存在且已實作（非骨架） | ✅ 存在且已實作（UseCase-Actor 綠燈已通過） | ❌ 不存在或仍為骨架 → 先由 UseCase-Actor 完成 |
 
 ```
-檢查: ${SRC_DIR}/usecases/<usecase-name>.ts
-  → ✅ 存在且已實作（UseCase-Actor 綠燈已通過）
-  → ❌ 不存在或仍為骨架 → 先由 UseCase-Actor 完成
+判定結果：
+  全部 GO   → 進入 Step 1
+  任一 NO-GO → ⛔ 停止，輸出未滿足的項目與修正指引
 ```
 
 ---
@@ -105,15 +98,15 @@ function handleError(error: unknown) {
 }
 ```
 
-### Step 3：重新執行所有 API 測試
+### Step 3：重新執行該資源的 API 測試
 
 ```bash
-${TEST_CMD}
+${TEST_CMD}  # 只執行本次接線的 resource feature
 ```
 
-**預期結果**：所有測試仍然通過（綠燈）。
+**預期結果**：該資源的所有 Scenario 仍然通過（綠燈）。
 
-如果 UseCase 正確實作（UseCase-Actor 已驗證），且 route.ts 的參數解析和回應格式化正確，所有既有測試應該不受影響。
+**為何只跑該資源？** 本階段只修改單一 route.ts（C2），且 DI 在 route handler 內建構、無全域單例（C3），因此不可能影響其他資源的行為。只跑該資源的測試即可確認接線正確，同時加快 Step 4 的 trial-and-error 迭代速度。
 
 ### Step 4：Trial-and-Error 修正
 
@@ -128,21 +121,40 @@ ${TEST_CMD}
 
 ```
 修正循環：
-1. 執行測試 → 看失敗的 Scenario
+1. 執行該資源的測試 → 看失敗的 Scenario
 2. 分析原因（DI？參數？回應格式？錯誤映射？）
 3. 修正 route.ts（不修改 UseCase 或 Domain Services）
-4. 重新執行測試
-5. 重複直到全部通過
+4. 重新執行該資源的測試
+5. 重複直到該資源全部通過
 ```
 
 ### Step 5：驗收
 
+該資源的 API 測試已通過後，**詢問用戶是否執行完整回歸測試**：
+
+```
+詢問用戶：
+  「該資源的 API 測試已全數通過。是否執行完整回歸測試（跑所有 API feature）？」
+  - 選項 A：執行完整回歸測試（建議於最後一個資源接線完成時執行）
+  - 選項 B：跳過，僅以該資源測試結果作為驗收
+```
+
+**選項 A — 完整回歸測試**：
+
 ```bash
-${TEST_CMD}
+${FULL_TEST_CMD}  # 執行所有 API feature
 
 ✅ 所有 Scenario 通過
 ✅ route.ts 現在透過 UseCase 呼叫 Domain Services
 ✅ 行為與修改前完全一致（測試結果相同）
+```
+
+**選項 B — 僅該資源驗收**：
+
+```bash
+✅ 該資源所有 Scenario 通過
+✅ route.ts 現在透過 UseCase 呼叫 Domain Services
+✅ 該資源行為與修改前一致
 ```
 
 ---

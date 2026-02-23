@@ -3,9 +3,9 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統解析範本 {string}',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, templateId: string) {
     const service = this.services.resolveTemplate as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
+    const cmd: Record<string, unknown> = { template_id: templateId };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

@@ -3,7 +3,7 @@
  * Import this in hooks.ts and spread into this.services.
  */
 import { PrismaClient } from '@generated/prisma';
-import * as stubs from './index';
+import { AdminOnlyPermissionService } from '../permission-helpers';
 
 const STUB_MSG = 'Not yet implemented';
 
@@ -350,19 +350,54 @@ export function createDomainStubServices(prisma: PrismaClient): Record<string, {
   return result;
 }
 
+/** Permission services that require ADMINISTRATOR (throw for anonymous/non-admin). Have "expect failure" scenarios. */
+const ADMIN_ONLY_PERMISSIONS = [
+  'checkDirectorySizeQueryPermissions',
+  'checkSearchBlockDirectoryPermissions',
+  'checkSearchPatternDirectoryPermissions',
+  'checkQueryBlockPatternCategoryListPermissions',
+  'checkQueryBlockPatternListPermissions',
+  'checkCreateBlockAutosavePermissions',
+  'checkGetFallbackNavMenuPermissions',
+  'checkSearchBlockDirectoryPermissions',
+  'checkSearchPatternDirectoryPermissions',
+  'checkListWidgetPermissions',
+  'checkListWidgetTypePermissions',
+  'checkCreateWidgetPermissions',
+  'checkUpdateWidgetPermissions',
+  'checkGetWidgetPermissions',
+  'checkUploadMediaPermissions',
+  'checkUpdateMediaPermissions',
+  'checkDeleteMediaPermissions',
+  'checkFetchUrlDetailsPermissions',
+  'checkSearchBlockDirectoryPermissions',
+  'checkSearchPatternDirectoryPermissions',
+  'checkQueryBlockPatternListPermissions',
+  'checkQueryBlockPatternCategoryListPermissions',
+] as const;
+
 /** No-op implementations for permission/validation services. Use when RED_LIGHT=0 to allow tests to pass. */
 export function createNoOpPermissionServices(prisma: PrismaClient): Record<string, { execute(cmd: unknown): Promise<unknown> }> {
   const noOpKeys = SERVICE_NAMES.filter(
     (n) =>
-      n.startsWith('check') ||
-      n.startsWith('validate') ||
-      n.startsWith('resolve') ||
-      n === 'filterResponseByContext' ||
-      n === 'filterByContext'
+      (n.startsWith('check') || n.startsWith('validate') || n.startsWith('resolve') ||
+        n === 'filterResponseByContext' || n === 'filterByContext') &&
+      !ADMIN_ONLY_PERMISSIONS.includes(n as any)
   );
   const result: Record<string, { execute(cmd: unknown): Promise<unknown> }> = {};
   for (const name of noOpKeys) {
     result[name] = new NoOpService(prisma);
+  }
+  return result;
+}
+
+/** Admin-only permission services - throw for anonymous/non-ADMINISTRATOR. */
+export function createAdminOnlyPermissionServices(prisma: PrismaClient): Record<string, { execute(cmd: unknown): Promise<unknown> }> {
+  const result: Record<string, { execute(cmd: unknown): Promise<unknown> }> = {};
+  for (const name of [...new Set(ADMIN_ONLY_PERMISSIONS)]) {
+    if (SERVICE_NAMES.includes(name as any)) {
+      result[name] = new AdminOnlyPermissionService(prisma);
+    }
   }
   return result;
 }

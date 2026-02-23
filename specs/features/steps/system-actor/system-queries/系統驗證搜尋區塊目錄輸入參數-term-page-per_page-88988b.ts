@@ -3,10 +3,10 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統驗證搜尋區塊目錄輸入參數，term ，page {int}，per_page {int}',
-  async function (this: CustomWorld, param1: string, param2: string) {
+  async function (this: CustomWorld, param1: number, param2: number) {
     const service = this.services.validateBlockDirectorySearchInput as { execute(cmd: unknown): Promise<unknown> };
     try {
-      const result = await service.execute({ int: param1, int: param2 });
+      const result = await service.execute({ term: '', page: param1, per_page: param2 });
       this.lastResult = result;
       this.lastError = null;
     } catch (error) {

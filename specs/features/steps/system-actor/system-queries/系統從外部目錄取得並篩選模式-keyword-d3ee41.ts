@@ -5,8 +5,7 @@ When(
   '系統從外部目錄取得並篩選模式，keyword {string}',
   async function (this: CustomWorld, param1: string) {
     const service = this.services.getAndFilterPatternsFromDirectory as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
-    cmd['keyword'] = param1;
+    const cmd: Record<string, unknown> = { keyword: param1, memo: this.memo };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

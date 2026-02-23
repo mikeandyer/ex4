@@ -3,9 +3,9 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統查詢選單位置 {string}',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, param1: string) {
     const service = this.services.queryMenuLocation as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
+    const cmd: Record<string, unknown> = { location_name: param1 };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

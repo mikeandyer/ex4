@@ -5,7 +5,7 @@ import { CustomWorld } from '@support/world';
 When(
   '系統匯出區塊模板，requesterId {string}，requesterRole {string}',
   async function (this: CustomWorld, param1, param2) {
-    const service = this.services.executeCommand as { execute(cmd: unknown): Promise<unknown> };
+    const service = this.services.exportSiteTemplates as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
     cmd['requesterId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
     cmd['requesterRole'] = param2;

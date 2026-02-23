@@ -3,11 +3,9 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統對佈景模式集合進行分頁，per_page {int}，page {int}',
-  async function (this: CustomWorld, param1: string, param2: string) {
+  async function (this: CustomWorld, param1: number, param2: number) {
     const service = this.services.paginatePatternCollection as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
-    cmd['int'] = param1;
-    cmd['int'] = param2;
+    const cmd: Record<string, unknown> = { per_page: param1, page: param2, memo: this.memo };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

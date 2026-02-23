@@ -3,9 +3,9 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統解析佈景主題 {string}',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, stylesheet: string) {
     const service = this.services.resolveTheme as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
+    const cmd: Record<string, unknown> = { stylesheet };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

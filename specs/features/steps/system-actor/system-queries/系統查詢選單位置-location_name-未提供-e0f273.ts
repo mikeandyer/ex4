@@ -5,7 +5,7 @@ When(
   '系統查詢選單位置，location_name 未提供',
   async function (this: CustomWorld) {
     const service = this.services.queryMenuLocation as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
+    const cmd: Record<string, unknown> = { location_name: '' };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

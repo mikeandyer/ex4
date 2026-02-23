@@ -5,7 +5,7 @@ When(
   '系統對用戶集合套用查詢篩選，has_published_posts true',
   async function (this: CustomWorld) {
     const service = this.services.applyUserQueryFilters as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
+    const cmd: Record<string, unknown> = { has_published_posts: true, memo: this.memo };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

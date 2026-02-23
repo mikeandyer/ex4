@@ -1,4 +1,10 @@
+export { QueryCategoryService } from './query-category-service';
+export type { QueryCategoryCommand, QueryCategoryResult } from './query-category-service';
 export { InsertCategoryRecordService } from './insert-category-record-service';
 export type { InsertCategoryRecordCommand, InsertCategoryRecordResult } from './insert-category-record-service';
 export { ForceDeleteCategoryService } from './force-delete-category-service';
 export type { ForceDeleteCategoryCommand } from './force-delete-category-service';
+export { GenerateCategoryUniqueSlugService } from './generate-category-unique-slug-service';
+export type { GenerateCategoryUniqueSlugCommand } from './generate-category-unique-slug-service';
+export { ApplyCategoryQueryFiltersService } from './apply-category-query-filters-service';
+export type { ApplyCategoryQueryFiltersCommand, ApplyCategoryQueryFiltersResult } from './apply-category-query-filters-service';

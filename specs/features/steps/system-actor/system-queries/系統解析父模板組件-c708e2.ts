@@ -3,9 +3,9 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統解析父模板組件 {string}',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, parentTemplatePartId: string) {
     const service = this.services.resolveParentTemplatePart as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
+    const cmd: Record<string, unknown> = { parent_template_part_id: parentTemplatePartId };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

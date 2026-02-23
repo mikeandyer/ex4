@@ -4,10 +4,12 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統永久刪除用戶 {string}，force true，reassign {string}',
-  async function (this: CustomWorld, param1) {
+  async function (this: CustomWorld, param1, param2) {
     const service = this.services.forceDeleteUser as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
-    cmd['reassign'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
+    cmd['userId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
+    cmd['force'] = true;
+    cmd['reassign'] = param2 != null && param2 !== '' ? (this.ids.get(String(param2)) ?? param2) : (param2 ?? null);
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

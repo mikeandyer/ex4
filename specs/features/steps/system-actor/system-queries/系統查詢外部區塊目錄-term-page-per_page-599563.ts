@@ -3,7 +3,7 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統查詢外部區塊目錄，term {string}，page {int}，per_page {int}',
-  async function (this: CustomWorld, param1: number, param2: number, param3: number) {
+  async function (this: CustomWorld, param1: string, param2: number, param3: number) {
     const service = this.services.queryExternalBlockDirectory as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
     cmd['term'] = param1;

@@ -4,9 +4,10 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統永久刪除範本修訂版本 {string}',
-  async function (this: CustomWorld) {
+  async function (this: CustomWorld, param1: string) {
     const service = this.services.forceDeleteTemplateRevision as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
+    cmd['revisionId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

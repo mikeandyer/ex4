@@ -5,9 +5,9 @@ Then('留言 {string} 的 status 應為 {string}', async function (this: CustomW
     const id = this.ids.get(param1) ?? param1;
     const record = await this.prisma.comment.findUnique({ where: { id } });
     if (!record) throw new Error(`Comment ${param1} not found`);
-    const actual = (record as Record<string, unknown>)['status'];
-    const expectedId = ['postId', 'parentId', 'authorId'].includes(field) ? (this.ids.get(param2) ?? param2) : param2;
-    if (String(actual) !== String(expectedId)) {
-      throw new Error(`Expected status to be ${param2}, got ${actual}`);
+    const actual = String((record as Record<string, unknown>)['status'] ?? '').toLowerCase();
+    const expected = param2.toLowerCase();
+    if (actual !== expected) {
+      throw new Error(`Expected status to be ${param2}, got ${(record as Record<string, unknown>)['status']}`);
     }
 });

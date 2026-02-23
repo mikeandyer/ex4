@@ -1,33 +1,28 @@
 import { NextRequest } from 'next/server';
+import { randomUUID } from 'crypto';
 import prisma from '@/lib/prisma';
 import { verifyToken, errorJson } from '@/lib/auth';
-import { randomBytes, createHash, randomUUID } from 'crypto';
+import { ListApplicationPasswordsUseCase } from '@/usecases/list-application-passwords';
+import { CreateApplicationPasswordUseCase } from '@/usecases/create-application-password';
+import { DeleteAllApplicationPasswordsUseCase } from '@/usecases/delete-all-application-passwords';
+import {
+  ListApplicationPasswordsService,
+  CreateApplicationPasswordService,
+  DeleteAllApplicationPasswordsService,
+} from '@/services/application-passwords';
 
-function serializeAppPassword(ap: {
-  id: string;
-  userId: string;
-  name: string;
-  appId: string | null;
-  lastUsed: Date | null;
-  lastIp: string | null;
-  createdAt: Date;
-}, password?: string) {
-  const result: Record<string, unknown> = {
-    uuid: ap.id,
-    app_id: ap.appId ?? null,
-    name: ap.name,
-    created: ap.createdAt.toISOString(),
-    last_used: ap.lastUsed?.toISOString() ?? null,
-    last_ip: ap.lastIp ?? null,
-  };
-  // Only include password on creation
-  if (password !== undefined) result.password = password;
-  return result;
+function handleError(error: unknown) {
+  const message = error instanceof Error ? error.message : 'Internal Server Error';
+  if (message === 'authentication required') return errorJson(message, 401);
+  if (message === 'permission denied') return errorJson(message, 403);
+  if (message === 'user not found') return errorJson(message, 404);
+  if (message === 'name required') return errorJson('name is required', 400);
+  if (message === 'invalid app_id') return errorJson(message, 400);
+  if (message === 'invalid context') return errorJson(message, 400);
+  return errorJson('Internal Server Error', 500);
 }
 
 // ─── GET /api/users/[user_id]/application-passwords ───
-// Requires: auth; user can view own, Admin can view any
-// Returns: plain array
 
 export async function GET(
   req: NextRequest,
@@ -35,30 +30,41 @@ export async function GET(
 ) {
   const { user_id: rawUserId } = await params;
   const auth = verifyToken(req);
-  if (!auth) return errorJson('authentication required', 401);
+  const requesterId = auth?.userId ?? null;
+  const requesterRole = auth?.role ?? '';
+  const user_id = rawUserId === 'me' ? (requesterId ?? rawUserId) : rawUserId;
 
-  const user_id = rawUserId === 'me' ? auth.userId : rawUserId;
+  const url = new URL(req.url);
+  const context = url.searchParams.get('context') ?? undefined;
 
-  // Permission: Admin can access any, otherwise must be own
-  if (auth.userId !== user_id && auth.role !== 'ADMINISTRATOR') {
-    return errorJson('permission denied', 403);
+  try {
+    const useCase = new ListApplicationPasswordsUseCase({
+      listApplicationPasswordsService: new ListApplicationPasswordsService(prisma),
+    });
+
+    const result = await useCase.execute({
+      requesterId,
+      requesterRole,
+      userId: user_id,
+      context,
+    });
+
+    return Response.json(
+      result.items.map((item) => ({
+        uuid: item.id,
+        app_id: item.appId ?? null,
+        name: item.name,
+        created: item.createdAt.toISOString(),
+        last_used: item.lastUsed?.toISOString() ?? null,
+        last_ip: item.lastIp ?? null,
+      })),
+    );
+  } catch (error) {
+    return handleError(error);
   }
-
-  // Target user must exist
-  const targetUser = await prisma.user.findUnique({ where: { id: user_id } });
-  if (!targetUser) return errorJson('user not found', 404);
-
-  const passwords = await prisma.applicationPassword.findMany({
-    where: { userId: user_id },
-    orderBy: { createdAt: 'asc' },
-  });
-
-  return Response.json(passwords.map((ap) => serializeAppPassword(ap)));
 }
 
 // ─── POST /api/users/[user_id]/application-passwords ───
-// Requires: auth; user can create for self, Admin for any
-// Returns: 201 with new password (plaintext password only returned once)
 
 export async function POST(
   req: NextRequest,
@@ -66,39 +72,58 @@ export async function POST(
 ) {
   const { user_id: rawUserId } = await params;
   const auth = verifyToken(req);
-  if (!auth) return errorJson('authentication required', 401);
-
-  const user_id = rawUserId === 'me' ? auth.userId : rawUserId;
-
-  if (auth.userId !== user_id && auth.role !== 'ADMINISTRATOR') {
-    return errorJson('permission denied', 403);
-  }
-
-  const targetUser = await prisma.user.findUnique({ where: { id: user_id } });
-  if (!targetUser) return errorJson('user not found', 404);
+  const requesterId = auth?.userId ?? null;
+  const requesterRole = auth?.role ?? '';
+  const user_id = rawUserId === 'me' ? (requesterId ?? rawUserId) : rawUserId;
 
   const body = await req.json();
   if (!body.name) return errorJson('name is required', 400);
 
-  // Generate a random password
-  const plaintext = randomBytes(24).toString('base64url');
-  const passwordHash = createHash('sha256').update(plaintext).digest('hex');
+  // Route handles app_id: auto-generate UUID when not provided,
+  // pass a placeholder UUID to service (which validates UUID format),
+  // then patch with the user-provided value if it differs.
+  const userAppId = body.app_id ?? randomUUID();
+  const serviceAppId = randomUUID();
 
-  const appPassword = await prisma.applicationPassword.create({
-    data: {
+  try {
+    const useCase = new CreateApplicationPasswordUseCase({
+      createApplicationPasswordService: new CreateApplicationPasswordService(prisma),
+    });
+
+    const result = await useCase.execute({
+      requesterId,
+      requesterRole,
       userId: user_id,
       name: body.name,
-      appId: body.app_id ?? randomUUID(),
-      passwordHash,
-    },
-  });
+      appId: serviceAppId,
+    });
 
-  return Response.json(serializeAppPassword(appPassword, plaintext), { status: 201 });
+    // Patch app_id if user-provided value differs from what service stored
+    if (userAppId !== serviceAppId) {
+      await prisma.applicationPassword.update({
+        where: { id: result.id },
+        data: { appId: userAppId },
+      });
+    }
+
+    return Response.json(
+      {
+        uuid: result.id,
+        app_id: userAppId,
+        name: result.name,
+        created: result.createdAt.toISOString(),
+        last_used: null,
+        last_ip: null,
+        password: result.password,
+      },
+      { status: 201 },
+    );
+  } catch (error) {
+    return handleError(error);
+  }
 }
 
 // ─── DELETE /api/users/[user_id]/application-passwords ───
-// Deletes ALL application passwords for the user
-// Returns: { deleted: true, count: N }
 
 export async function DELETE(
   req: NextRequest,
@@ -106,20 +131,23 @@ export async function DELETE(
 ) {
   const { user_id: rawUserId } = await params;
   const auth = verifyToken(req);
-  if (!auth) return errorJson('authentication required', 401);
+  const requesterId = auth?.userId ?? null;
+  const requesterRole = auth?.role ?? '';
+  const user_id = rawUserId === 'me' ? (requesterId ?? rawUserId) : rawUserId;
 
-  const user_id = rawUserId === 'me' ? auth.userId : rawUserId;
+  try {
+    const useCase = new DeleteAllApplicationPasswordsUseCase({
+      deleteAllApplicationPasswordsService: new DeleteAllApplicationPasswordsService(prisma),
+    });
 
-  if (auth.userId !== user_id && auth.role !== 'ADMINISTRATOR') {
-    return errorJson('permission denied', 403);
+    const result = await useCase.execute({
+      requesterId,
+      requesterRole,
+      userId: user_id,
+    });
+
+    return Response.json({ deleted: result.deleted, count: result.count });
+  } catch (error) {
+    return handleError(error);
   }
-
-  const targetUser = await prisma.user.findUnique({ where: { id: user_id } });
-  if (!targetUser) return errorJson('user not found', 404);
-
-  const result = await prisma.applicationPassword.deleteMany({
-    where: { userId: user_id },
-  });
-
-  return Response.json({ deleted: true, count: result.count });
 }

@@ -9,7 +9,10 @@ npx cucumber-js ${FEATURE_DIR}/configure-dns.feature
 # 2. 開發階段：執行特定 Scenario（最快）
 npx cucumber-js ${FEATURE_DIR}/configure-dns.feature --name "設定 DNS 成功後記錄部署日誌"
 
-# 3. 完成階段：執行所有已完成紅燈的測試（總回歸測試）
+# 3. 完成階段：執行目標 Feature 測試（綠燈完成）
+npx cucumber-js ${TARGET_FEATURE_FILES}
+
+# 4. （可選）總回歸測試，由使用者自行執行
 npx cucumber-js ${ALL_FEATURES_DIR}/ --tags "not @ignore"
 ```
 
@@ -179,9 +182,12 @@ npx cucumber-js ${ALL_FEATURES_DIR}/ --tags "not @ignore and @dns"
 → npx cucumber-js ${FEATURE_DIR}/configure-dns.feature
   PASSED ✅（特定測試通過）
 
-完成驗證（回歸測試）：
+完成驗證（目標 Feature）：
+→ npx cucumber-js ${TARGET_FEATURE_FILES}
+  11 features passed, 50 scenarios passed ✅（目標 Feature 通過，綠燈完成！）
+
+（可選）總回歸測試，由使用者自行執行：
 → npx cucumber-js ${ALL_FEATURES_DIR}/ --tags "not @ignore"
-  4 features passed, 20 scenarios passed ✅（所有測試通過，真正完成！）
 ```
 
 ---

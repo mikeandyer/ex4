@@ -3,7 +3,7 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統驗證上傳媒體輸入，file 未提供，mimeType {string}，fileSize {int}',
-  async function (this: CustomWorld, param1: number, param2: number) {
+  async function (this: CustomWorld, param1: string, param2: number) {
     const service = this.services.validateUploadMediaInput as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
     cmd['mimeType'] = param1;

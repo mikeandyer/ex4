@@ -4,10 +4,11 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統設定頁面 {string} 的關聯資料，featured_media {int}',
-  async function (this: CustomWorld, param1) {
+  async function (this: CustomWorld, param1: string, param2: number) {
     const service = this.services.setPageRelatedData as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
-    cmd['featured_media'] = param1;
+    cmd['pageId'] = this.ids.get(param1) ?? param1;
+    cmd['featured_media'] = param2;
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

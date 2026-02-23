@@ -3,7 +3,7 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統驗證搜尋區塊目錄輸入參數，term {string}，page {int}，per_page {int}',
-  async function (this: CustomWorld, param1: number, param2: number, param3: number) {
+  async function (this: CustomWorld, param1: string, param2: number, param3: number) {
     const service = this.services.validateBlockDirectorySearchInput as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
     cmd['term'] = param1;

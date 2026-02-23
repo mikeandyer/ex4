@@ -5,7 +5,7 @@ Then('用戶 {string} 的 description 應為 {string}', async function (this: Cu
     const id = this.ids.get(param1) ?? param1;
     const record = await this.prisma.user.findUnique({ where: { id } });
     if (!record) throw new Error(`User ${param1} not found`);
-    const actual = (record as Record<string, unknown>)['description'];
+    const actual = (record as Record<string, unknown>)['description'] ?? '';
     if (String(actual) !== String(param2)) {
       throw new Error(`Expected description to be ${param2}, got ${actual}`);
     }

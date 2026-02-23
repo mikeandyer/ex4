@@ -6,15 +6,34 @@ Given('系統中有範本 {string}，id {string}，wp_id {int}', async function 
   const explicitId = postRefToUuid(param1);
   const authorId = (await this.prisma.user.findFirst())?.id ?? this.ids.values().next().value;
   if (!authorId) throw new Error('No user exists');
-  const slug = (param2 ?? param1).toLowerCase().replace(/\\s+/g, '-');
-  const status = (STATUS_MAP[(paramNames.find((x)=>x==='status') ? param3 : 'draft').toLowerCase()] ?? 'DRAFT') as any;
-  const data = { title: param2 ?? 'Template', slug, status, content: paramNames.includes('content') ? param4 ?? '' : '' };
+  const compoundId = param2;
+  const slug = compoundId.includes('//') ? compoundId.split('//')[1] ?? 'index' : compoundId;
+  const theme = compoundId.includes('//') ? compoundId.split('//')[0] ?? '' : '';
+  const data = { title: slug, slug, status: 'PUBLISH' as const, content: '' };
   const post = await this.prisma.post.upsert({
     where: { id: explicitId },
     update: data,
-    create: { id: explicitId, authorId, ...data, type: 'WP_TEMPLATE', format: 'STANDARD', commentStatus: 'OPEN', pingStatus: 'OPEN' },
+    create: {
+      id: explicitId,
+      authorId,
+      ...data,
+      type: 'WP_TEMPLATE' as any,
+      format: 'STANDARD' as any,
+      commentStatus: 'OPEN' as any,
+      pingStatus: 'OPEN' as any,
+    },
   });
-  if (paramNames.includes('area') || p.includes('area')) await this.prisma.postMeta.upsert({ where: { postId_metaKey: { postId: post.id, metaKey: '_wp_template_area' } }, update: { metaValue: param3 ?? 'uncategorized' }, create: { postId: post.id, metaKey: '_wp_template_area', metaValue: param3 ?? 'uncategorized' } });
+  const metaEntries = [
+    { metaKey: '_wp_template_id', metaValue: compoundId },
+    { metaKey: '_template_theme', metaValue: theme },
+    { metaKey: '_template_wp_id', metaValue: String(param3) },
+  ];
+  for (const entry of metaEntries) {
+    await this.prisma.postMeta.upsert({
+      where: { postId_metaKey: { postId: post.id, metaKey: entry.metaKey } },
+      update: { metaValue: entry.metaValue },
+      create: { postId: post.id, ...entry },
+    });
+  }
   this.ids.set(param1, post.id);
-
 });

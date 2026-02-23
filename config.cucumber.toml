@@ -88,6 +88,76 @@ support = "api"
 step_definitions = "system"
 paths = ["specs/features/api-endpoint/**/domain-services/*.feature"]
 
+# Target 15 query/apply domain services (green-light verification)
+[profiles."domain-services-target15"]
+support = "api"
+step_definitions = "system"
+paths = [
+  "specs/features/api-endpoint/taxonomies/domain-services/retrieve-taxonomy.feature",
+  "specs/features/api-endpoint/taxonomies/domain-services/apply-taxonomy-filters.feature",
+  "specs/features/api-endpoint/media/domain-services/apply-media-query-filters.feature",
+  "specs/features/api-endpoint/categories/domain-services/apply-category-query-filters.feature",
+  "specs/features/api-endpoint/pattern-directory-items/domain-services/fetch-and-filter-patterns.feature",
+  "specs/features/api-endpoint/pattern-directory-items/domain-services/build-paginated-pattern-response.feature",
+  "specs/features/api-endpoint/blocks/domain-services/apply-query-filters.feature",
+  "specs/features/api-endpoint/navigations/domain-services/apply-query-filters.feature",
+  "specs/features/api-endpoint/navigation-revisions/domain-services/apply-revision-query-filters.feature",
+  "specs/features/api-endpoint/nav-menus/domain-services/build-paginated-response.feature",
+  "specs/features/api-endpoint/nav-menus/domain-services/apply-query-filters.feature",
+  "specs/features/api-endpoint/post-revisions/domain-services/apply-revision-query-filters.feature",
+  "specs/features/api-endpoint/tags/domain-services/apply-query-filters.feature",
+  "specs/features/api-endpoint/users/domain-services/build-paginated-response.feature",
+  "specs/features/api-endpoint/users/domain-services/apply-query-filters.feature",
+  "specs/features/api-endpoint/comments/domain-services/apply-query-filters.feature",
+  "specs/features/api-endpoint/nav-menu-items/domain-services/apply-revision-query-filters.feature",
+]
+
+# 10 resolve features (System-Actor, no HTTP, DEPLOYMENT_STRATEGY=noop)
+[profiles."resolve-10"]
+support = "api"
+step_definitions = "system"
+paths = [
+  "specs/features/api-endpoint/themes/domain-services/resolve-theme.feature",
+  "specs/features/api-endpoint/themes/domain-services/resolve-list-visibility.feature",
+  "specs/features/api-endpoint/block-types/domain-services/resolve-block-type.feature",
+  "specs/features/api-endpoint/navigations/domain-services/resolve-list-visibility.feature",
+  "specs/features/api-endpoint/post-statuses/domain-services/resolve-status-list-visibility.feature",
+  "specs/features/api-endpoint/template-parts/domain-services/resolve-template-part.feature",
+  "specs/features/api-endpoint/template-part-revisions/domain-services/resolve-parent-template-part.feature",
+  "specs/features/api-endpoint/template-revisions/domain-services/resolve-parent-template.feature",
+  "specs/features/api-endpoint/templates/domain-services/resolve-template.feature",
+  "specs/features/api-endpoint/pages/domain-services/resolve-list-visibility.feature",
+]
+
+[profiles."six-domain-services"]
+support = "api"
+step_definitions = "system"
+paths = [
+  "specs/features/api-endpoint/comments/domain-services/update-post-comment-count.feature",
+  "specs/features/api-endpoint/nav-menus/domain-services/update-menu-locations.feature",
+  "specs/features/api-endpoint/settings/domain-services/apply-settings-update.feature",
+  "specs/features/api-endpoint/comments/domain-services/apply-comment-partial-update.feature",
+  "specs/features/api-endpoint/users/domain-services/insert-user-record.feature",
+  "specs/features/api-endpoint/users/domain-services/apply-user-update.feature",
+]
+
+[profiles."force-delete-domain-services"]
+support = "api"
+step_definitions = "system"
+paths = [
+  "specs/features/api-endpoint/block-revisions/domain-services/permanently-delete-revision.feature",
+  "specs/features/api-endpoint/page-revisions/domain-services/force-delete-revision.feature",
+  "specs/features/api-endpoint/nav-menu-item-revisions/domain-services/permanently-delete-revision.feature",
+  "specs/features/api-endpoint/nav-menu-items/domain-services/permanently-delete-nav-menu-item.feature",
+  "specs/features/api-endpoint/template-revisions/domain-services/force-delete-revision.feature",
+  "specs/features/api-endpoint/template-part-revisions/domain-services/force-delete-revision.feature",
+  "specs/features/api-endpoint/comments/domain-services/force-delete-comment.feature",
+  "specs/features/api-endpoint/users/domain-services/force-delete-user.feature",
+  "specs/features/api-endpoint/tags/domain-services/force-delete-tag.feature",
+  "specs/features/api-endpoint/nav-menus/domain-services/permanently-delete-nav-menu.feature",
+  "specs/features/api-endpoint/navigation-revisions/domain-services/force-delete-revision.feature",
+]
+
 [profiles."edit-site-export"]
 support = "api"
 step_definitions = "api"

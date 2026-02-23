@@ -4,10 +4,12 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統對用戶 {string} 執行更新，password {string}',
-  async function (this: CustomWorld, param1) {
+  async function (this: CustomWorld, userIdRef: string, param2: string) {
     const service = this.services.updateUser as { execute(cmd: unknown): Promise<unknown> };
-    const cmd: Record<string, unknown> = {};
-    cmd['password'] = param1;
+    const cmd: Record<string, unknown> = {
+      user_id: this.ids.get(userIdRef) ?? userIdRef,
+      password: param2,
+    };
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

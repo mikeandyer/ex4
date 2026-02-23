@@ -4,9 +4,10 @@ import { CustomWorld } from '@support/world';
 
 When(
   '系統將模板組件 {string} 移至回收桶',
-  async function (this: CustomWorld) {
-    const service = this.services.executeCommand as { execute(cmd: unknown): Promise<unknown> };
+  async function (this: CustomWorld, param1) {
+    const service = this.services.trashTemplatePart as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
+    cmd['templatePartId'] = param1 != null && param1 !== '' ? (this.ids.get(String(param1)) ?? param1) : (param1 ?? null);
     try {
       const result = await service.execute(cmd);
       this.lastResult = result;

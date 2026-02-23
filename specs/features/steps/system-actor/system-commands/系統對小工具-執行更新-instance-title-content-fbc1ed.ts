@@ -5,7 +5,7 @@ import { CustomWorld } from '@support/world';
 When(
   '系統對小工具 {string} 執行更新，instance title {string} content {string}',
   async function (this: CustomWorld, param1, param2) {
-    const service = this.services.executeCommand as { execute(cmd: unknown): Promise<unknown> };
+    const service = this.services.updateWidget as { execute(cmd: unknown): Promise<unknown> };
     const cmd: Record<string, unknown> = {};
     cmd['title'] = param1;
     cmd['content'] = param2;
